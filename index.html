@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" type="text/css" href="css/style.css" />
+  <script src="script/jquery-1.11.1.min.js"></script>
+  <!-- <link href="css/bootstrap.min.css" rel="stylesheet" id="bootstrap-css">
+  <script src="script/bootstrap.min.js"></script> -->
+  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" integrity="sha384-BVYiiSIFeK1dGmJRAkycuHAHRg32OmUcww7on3RYdg4Va+PmSTsz/K68vbdEjh4u" crossorigin="anonymous">
+  <!-- Icon library -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+  <!-- Font library -->
+  <link href='https://fonts.googleapis.com/css?family=Audiowide' rel='stylesheet'>
+  <!-- Encyption Script-->
+  <script src="script/crypto-js.min.js"></script>
+</head>
+
+
+<body>
+  <div class="template">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-5 col-md-5 col-sm-8 col-xs-9 bhoechie-tab-container">
+          <div class="col-lg-3 col-md-3 col-xs-3 col-sm-3 bhoechie-tab-menu" style="width:17%;">
+
+            <!---_______________ Start: Side Bar for Tabs ____________________________________-->
+            <div class="list-group">
+              <a href="#" class="list-group-item active text-center">
+                <h4 class="glyphicon glyphicon-user"></h4><br />Auto Login
+              </a>
+              <a href="#" class="list-group-item text-center">
+                <h4 class="glyphicon glyphicon-heart"></h4><br />Favorite Apps
+              </a>
+              <a href="#" class="list-group-item text-center">
+                <h4 class="glyphicon glyphicon-envelope"></h4><br />...
+              </a>
+            </div>
+          </div>
+          <!---_______________ End: Side Bar for Tabs ____________________________________-->
+
+
+          <!-- __________________________Start : Auto Login section___________________________ -->
+          <div class="col-lg-9 col-md-9 col-sm-9 col-xs-9 bhoechie-tab" style="margin-left: 0;padding-left: 0px;">
+            <div class="bhoechie-tab-content active" style="margin-left: 0;padding-left: 0px;">
+              <center>
+                <h3 style="margin-top: 0;color:#55518a;font-family: 'Audiowide';">Fiori Launchpad Auto Login <span style="margin-top: 0;color:#55518a;font-family: 'Audiowide';"><small><i>[Beta]</i></small></span></h3>
+                <!-- <p style="margin-top: 0;color:#55518a;font-family: 'Audiowide';"><small><i>Beta</i></small></p> -->
+              </center>
+              <br />
+              <center>
+                <div class="userselect-container" style="margin-left:0;align:center">
+                  <label for="systemselect" style="color: #5A55A3;">System:</label>
+                  <select name="systemselect" id="systemselect" class="systemselect" style="width:80px" title="System">
+                    <option value="Error">No User Data Available. Upload configuration using the template file.</option>
+                  </select>
+                  <label for="userselect" style="color: #5A55A3;">User:</label>
+                  <select name="userselect" id="userselect" class="userselect" style="width:120px" title="User">
+                    <option value="Error"></option>
+                  </select>
+                  <!-- <button id="btnAutoLogin" class="autologinbtn">Auto Login</button>  -->
+                  <button id="btnAutoLogin" class="blockbutton" title="Auto Login" style="font-size: 12px;padding: 4px 7px;"><i class="fa fa-user-o"></i> Auto Login</button>
+                </div>
+              </center>
+
+              <br /><br /><br />
+              <div style="padding-left:10px">
+                <bold>
+                  <h4 style="margin-top: 0;color:#55518a">Quick Links</h4>
+                </bold>
+                <div id="quicklinkscontainer"></div>
+              </div>
+              <br /> <br />
+              <div style="a align:right;">
+                <button id="uploadSettings" class="blockbutton" title="Upload Configuration File" style="font-size: 8px;padding: 4px 4px;"><i class="fa fa-upload"></i></button>
+                <button id="btndownloadsettingstemplate" class="blockbutton" title="Download Configuration Template" style="font-size: 8px;padding: 4px 4px;"><i class="fa fa-download"></i></button>
+                <!-- <button id="debug" style="font-size:5px;">Debug</button> -->
+              </div>
+            </div>
+            <!-- __________________________ End : Auto Login section___________________________ -->
+
+
+
+
+            <!-- _________________________ Start: Quick Links section______________________________________ -->
+            <div class="bhoechie-tab-content">
+              <center>
+                <h4 style="margin-top: 0;color:#55518a;font-family: 'Audiowide';font-size:22px;">Favorite Fiori Apps <small>Quick Links<small> Beta</small></small></h4>
+                <button id="btnAddToFav" class="blockbutton"><i class="fa fa-heart"></i> Add Current FIori App to Favorites</button>
+                <br /><br />
+                <div class="favappstest">
+                  <div id="favappscontainer" class="multi-button button-grid-container"></div>
+
+
+                </div>
+                <!-- <button id="deletefavapp" class="deletefavapp">Delete</button> -->
+              </center>
+              <br />
+
+              <button id="uploadFavApps" class="blockbutton" title="Upload Favorite Apps Settings File" style="font-size: 8px;padding: 4px 4px;"><i class="fa fa-upload"></i></button>
+              <button id="btnDownloadFavAppTemplate" class="blockbutton" title="Download Fav Apps Upload Template" style="font-size: 8px;padding: 4px 4px;"><i class="fa fa-download"></i></button>
+              <button id="btnResetFav" class="blockbutton" title="Reset Fav Apps" style="font-size: 8px;padding: 4px 4px;"><i class="fa fa-refresh"></i></button>
+              <!-- <button id="debugfav" >Debug</button> -->
+            </div>
+            <!-- _________________________ End: Quick Links section______________________________________ -->
+
+
+
+
+            <!-- _________________________ Start:New Features section______________________________________ -->
+            <div class="bhoechie-tab-content">
+              <center>
+                <h1 class="glyphicon glyphicon-home" style="font-size:12em;color:#55518a"></h1>
+                <h3 style="margin-top: 0;color:#55518a">New Features Coming Soon</h3>
+              </center>
+            </div>
+            <!-- _________________________ End: Quick Links section______________________________________ -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script/templatenav.js"></script>
+  <script src="script/autologin.js"></script>
+  <script src="script/favoriteapps.js"></script>
+</body>
+
+</html>

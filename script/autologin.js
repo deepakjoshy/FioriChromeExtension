@@ -1,0 +1,320 @@
+var globalsettingsdata;
+var globalopentabs = [];
+
+document.addEventListener(
+  "DOMContentLoaded",
+  function () {
+
+    init(); //initialise the UI on Page Load
+
+    document
+      .getElementById("btnAutoLogin")
+      .addEventListener("click", btnAutoLoginClick);
+
+    document
+      .getElementById("uploadSettings")
+      .addEventListener("click", uploadSettingsClick);
+
+    document
+      .getElementById("btndownloadsettingstemplate")
+      .addEventListener("click", btndownloadsettingstemplateClick);
+
+    if (document.getElementById("debug")) {
+      document.getElementById("debug")
+        .addEventListener("click", debugInit);
+    }
+
+  },
+  false
+);
+
+
+// initializing Object
+var currentUserSelection = {
+  system: "",
+  url: "",
+  username: "",
+  password: "",
+  tabid: ""
+};
+
+var globalcurrentURLData = {
+  url: "",
+  hash: "",
+  domain: "",
+  origin: "",
+  protocol: ""
+};
+
+
+function debugInit() {
+  debugger;
+  document.getElementById("btnAddToFav").disabled = true;
+
+  $("#btnAddToFav").removeClass("blockbutton");
+  $("#btnAddToFav").addClass("blockbuttondisabled");
+
+  // init();
+}
+
+
+//Encypt Data
+function encryptdata(message) {
+  try {
+    return CryptoJS.AES.encrypt(message, "pass").toString();
+  } catch (e) {}
+}
+
+//Decrypt Data
+function decryptdata(message) {
+  try {
+    return CryptoJS.AES.decrypt(message, "pass").toString(CryptoJS.enc.Utf8);
+  } catch (e) {}
+}
+
+
+//Upload Setting CLick Action
+function uploadSettingsClick() {
+  var fileChooser = document.createElement("input");
+  fileChooser.type = "file";
+  fileChooser.addEventListener("change", function () {
+    debugger;
+    var settingsfile = this.files[0];
+    var reader = new FileReader();
+    reader.onload = function (e) {
+      var filedata = e.target.result;
+
+      try {
+        JSON.parse(filedata);
+
+        var encryptedfiledata = encryptdata(filedata);
+        localStorage.setItem("settingsdata", encryptedfiledata)
+
+
+        init(); //initialise the UI on Page Load
+        alert("User Data Uploaded Sucessfully");
+      } catch (error) {
+        alert(error);
+      }
+    };
+    reader.readAsText(settingsfile);
+  });
+  var form = document.createElement("form");
+  form.appendChild(fileChooser);
+  fileChooser.click();
+}
+
+
+
+// Action on Click of Auto Login Button
+// Send Message to Background Script to Open New Tab and Login
+function btnAutoLoginClick() {
+
+  debugger;
+  globalcurrentURLData = {
+    url: "",
+    hash: "",
+    domain: "",
+    origin: ""
+  };
+
+  if (currentUserSelection.system != '' && currentUserSelection.password != '') {
+    chrome.tabs.getSelected(null, function (tab) {
+      currentUserSelection.tabid = tab.id;
+    });
+
+    var tempurlobj = new URL(currentUserSelection.url);
+    globalcurrentURLData.url = currentUserSelection.url;
+    globalcurrentURLData.origin = tempurlobj.origin;
+    globalcurrentURLData.domain = tempurlobj.hostname;
+    globalcurrentURLData.protocol = tempurlobj.protocol;
+
+    chrome.cookies.getAll({
+      url: globalcurrentURLData.origin
+    }, function (cookies) {
+
+      for (var j = 0; j < cookies.length; j++) {
+        chrome.cookies.remove({
+          "url": globalcurrentURLData.origin,
+          "name": cookies[j].name
+        });
+      }
+
+      chrome.runtime.sendMessage({
+          message: "AutoLoginClick",
+          username: currentUserSelection.username,
+          password: currentUserSelection.password,
+          url: currentUserSelection.url,
+          origin: globalcurrentURLData.origin,
+          tabid: currentUserSelection.tabid
+        },
+        response => {
+          console.log(response.message);
+        }
+      );
+    });
+  }
+}
+
+
+
+// Init function
+// Reads the Settings file
+// Updates the UI
+function init() {
+
+  var localusersettingsstrencypted = localStorage.getItem("settingsdata");
+  var localusersettingsstr = decryptdata(localusersettingsstrencypted);
+
+  try {
+    var localusersettings = JSON.parse(localusersettingsstr);
+  } catch (e) {
+    return;
+  }
+  if (localusersettings) { //if localStrage has settings
+    fillDetails(localusersettings);
+    createQuickLinks(localusersettings);
+  } else { //Get Settings from  settings file
+    $.getJSON(chrome.extension.getURL("./settings.json"), function (settings) {
+      fillDetails(settings);
+      createQuickLinks(settings);
+    });
+  }
+
+  function fillDetails(usersettings) { // Fill dropdown according to user data
+    debugger;
+    globalsettingsdata = usersettings;
+    $('#systemselect').empty();
+    $('#userselect').empty();
+    $(".systemselect").append($('<option></option>').val('').html('')); //empty intial row
+    if (usersettings.system)
+      $.each(usersettings.system, function (i, p) {
+        $(".systemselect").append($('<option></option>').val(p.id).html(p.id));
+      });
+  }
+}
+
+
+
+
+// Create Quick Links Anchor Tags
+function createQuickLinks(usersettings) {
+  $('#quicklinkscontainer').empty();
+  if (usersettings.system)
+    $.each(usersettings.system, function (i, p) {
+      if (p.description) {
+        $('#quicklinkscontainer').append(
+          $(document.createElement('a')).prop({
+            href: p.url,
+            innerHTML: p.description,
+            target: "_blank",
+            style: "font-size:12px;color: #5A55A3;display:block" //new line
+          })
+        );
+      }
+    });
+}
+
+
+
+
+//  On Change of System in the Dropdown -> Update User Dropdown
+$(".userselect-container").on("change", ".systemselect", function (e) {
+  $('#userselect').empty();
+  settings = globalsettingsdata;
+  if (settings.system)
+    $.each(settings.system, function (i, p) {
+      if ($('.systemselect').val() == p.id) {
+        $(".userselect").append($('<option></option>').val('').html('')); //empty intial row
+        if (p.users)
+          $.each(p.users, function (i, p) {
+            $(".userselect").append($('<option></option>').val(p.username).html(p.username));
+          });
+      }
+    });
+});
+
+
+
+
+// On change of User
+// Get current selection into global variable
+$(".userselect-container").on("change", ".userselect", function (e) {
+  currentUserSelection.username = $('.userselect').val();
+  settings = globalsettingsdata;
+  $.each(settings.system, function (i, p) {
+    if ($('.systemselect').val() == p.id) {
+      currentUserSelection.url = p.url;
+      currentUserSelection.system = $('.systemselect').val();
+      $.each(p.users, function (i, p) {
+        if ($('.userselect').val() == p.username) {
+          currentUserSelection.password = p.password;
+        }
+      });
+    }
+  });
+});
+
+
+
+// Fill System Details in the Drop Down
+function fillSystemDetails() {
+  $.getJSON(chrome.extension.getURL("./settings.json"), function (settings) {
+    globalsettingsdata = settings;
+    $('#systemselect').empty();
+    $(".systemselect").append($('<option></option>').val('').html('')); //empty intial row
+    if (settings.system)
+      $.each(settings.system, function (i, p) {
+        $(".systemselect").append($('<option></option>').val(p.id).html(p.id));
+      });
+  });
+}
+
+
+
+// Download Settings Template File
+function btndownloadsettingstemplateClick() {
+  var jsonstr = `{
+  "system": [{
+      "id": "system 1 id here",
+      "users": [{
+          "username": "sampleuserid1",
+          "password": "sampleuserid1password"
+        },
+        {
+          "username": "sampleuserid2",
+          "password": "sampleuserid2password"
+        }
+      ],
+      "url": "lauchpad url here",
+      "description": "system description here"
+
+    },
+    {
+      "id": "system 2 id here",
+      "users": [{
+          "username": "sampleuserid1",
+          "password": "sampleuserid1password"
+        },
+        {
+	  "username": "sampleuserid2",
+          "password": "sampleuserid2password"
+        }
+      ],
+      "url": "lauchpad url here",
+      "description": "system description here"
+    }
+  ]
+}
+`;
+
+  var blob = new Blob([jsonstr], {
+    type: "application/json"
+  });
+
+  var url = URL.createObjectURL(blob);
+  chrome.downloads.download({
+    url: url,
+    filename: "Settings_Template.json"
+  });
+}
