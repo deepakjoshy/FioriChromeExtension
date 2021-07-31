@@ -1,7 +1,7 @@
 {
   "name": "Fiori Launchpad Helper",
   "description": "Fiori Launchpad Helper Extension",
-  "version": "1.04",
+  "version": "1.05",
   "icons": {
     "128": "icon.png",
     "48" : "icon48.png"
