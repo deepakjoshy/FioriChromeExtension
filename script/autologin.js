@@ -1,9 +1,11 @@
 var globalsettingsdata;
 var globalopentabs = [];
 
+var sharepointlogininfo = [];
+
 document.addEventListener(
   "DOMContentLoaded",
-  function () {
+  function() {
 
     init(); //initialise the UI on Page Load
 
@@ -49,13 +51,15 @@ var globalcurrentURLData = {
 
 function debugInit() {
   debugger;
-  document.getElementById("btnAddToFav").disabled = true;
+  // document.getElementById("btnAddToFav").disabled = true;
+  // $("#btnAddToFav").removeClass("blockbutton");
+  // $("#btnAddToFav").addClass("blockbuttondisabled");
 
-  $("#btnAddToFav").removeClass("blockbutton");
-  $("#btnAddToFav").addClass("blockbuttondisabled");
+  init();
 
-  // init();
 }
+
+
 
 
 //Encypt Data
@@ -77,11 +81,11 @@ function decryptdata(message) {
 function uploadSettingsClick() {
   var fileChooser = document.createElement("input");
   fileChooser.type = "file";
-  fileChooser.addEventListener("change", function () {
+  fileChooser.addEventListener("change", function() {
     debugger;
     var settingsfile = this.files[0];
     var reader = new FileReader();
-    reader.onload = function (e) {
+    reader.onload = function(e) {
       var filedata = e.target.result;
 
       try {
@@ -111,6 +115,7 @@ function uploadSettingsClick() {
 function btnAutoLoginClick() {
 
   debugger;
+
   globalcurrentURLData = {
     url: "",
     hash: "",
@@ -119,7 +124,7 @@ function btnAutoLoginClick() {
   };
 
   if (currentUserSelection.system != '' && currentUserSelection.password != '') {
-    chrome.tabs.getSelected(null, function (tab) {
+    chrome.tabs.getSelected(null, function(tab) {
       currentUserSelection.tabid = tab.id;
     });
 
@@ -131,7 +136,7 @@ function btnAutoLoginClick() {
 
     chrome.cookies.getAll({
       url: globalcurrentURLData.origin
-    }, function (cookies) {
+    }, function(cookies) {
 
       for (var j = 0; j < cookies.length; j++) {
         chrome.cookies.remove({
@@ -154,6 +159,70 @@ function btnAutoLoginClick() {
       );
     });
   }
+
+}
+
+
+
+
+
+function sharepointFetch(usersettings) {
+  debugger;
+
+  var updatedusersettings = [];
+
+  if (usersettings.sharepoint.client_id) {
+
+    var settings = {
+      "url": "https://accounts.accesscontrol.windows.net/3cbcc3d3-094d-4006-9849-0d11d61f484d/tokens/OAuth/2/",
+      "method": "POST",
+      "timeout": 0,
+      "headers": {
+        "Content-Type": "application/x-www-form-urlencoded",
+        "Accept": "application/json;odata=verbose"
+      },
+      "data": {
+        "grant_type": "client_credentials",
+        "client_id": usersettings.sharepoint.client_id,
+        "client_secret": usersettings.sharepoint.client_secret,
+        "resource": usersettings.sharepoint.resource,
+      }
+    };
+
+    $.ajax(settings).done(function(response) {
+      var auth;
+      auth = 'Bearer ' + response.access_token;
+      var settings = {
+        "url": "https://teams.wal-mart.com/sites/FIoriLaunchpadChromeExtension/_api/Web/Lists/getbytitle('LoginInfo')/Items",
+        "method": "GET",
+        "timeout": 0,
+        "headers": {
+          "Content-Type": "application/json;odata=verbose",
+          "Accept": "application/json;odata=verbose",
+          "Authorization": auth
+        },
+      };
+
+      $.ajax(settings).done(function(response) {
+        console.log(response);
+        sharepointresponse = response;
+
+        for (var j = 0; j < sharepointresponse.d.results.length; j++) { //Loop at Sharepoint Data
+          var obj = sharepointresponse.d.results[j];
+          for (var i = 0; i < usersettings.system.length; i++) { //Loop at current settings data
+            if (usersettings.system[i].id == obj.Title) {
+              var tmp = {};
+              usersettings.system[i].users.push({
+                "username": obj.UserName,
+                "password": obj.Password
+              });
+            }
+          }
+        }
+      });
+    });
+  }
+
 }
 
 
@@ -171,11 +240,14 @@ function init() {
   } catch (e) {
     return;
   }
+
+  sharepointFetch(localusersettings);
+
   if (localusersettings) { //if localStrage has settings
     fillDetails(localusersettings);
     createQuickLinks(localusersettings);
   } else { //Get Settings from  settings file
-    $.getJSON(chrome.extension.getURL("./settings.json"), function (settings) {
+    $.getJSON(chrome.extension.getURL("./settings.json"), function(settings) {
       fillDetails(settings);
       createQuickLinks(settings);
     });
@@ -188,10 +260,11 @@ function init() {
     $('#userselect').empty();
     $(".systemselect").append($('<option></option>').val('').html('')); //empty intial row
     if (usersettings.system)
-      $.each(usersettings.system, function (i, p) {
+      $.each(usersettings.system, function(i, p) {
         $(".systemselect").append($('<option></option>').val(p.id).html(p.id));
       });
   }
+
 }
 
 
@@ -201,7 +274,7 @@ function init() {
 function createQuickLinks(usersettings) {
   $('#quicklinkscontainer').empty();
   if (usersettings.system)
-    $.each(usersettings.system, function (i, p) {
+    $.each(usersettings.system, function(i, p) {
       if (p.description) {
         $('#quicklinkscontainer').append(
           $(document.createElement('a')).prop({
@@ -219,15 +292,15 @@ function createQuickLinks(usersettings) {
 
 
 //  On Change of System in the Dropdown -> Update User Dropdown
-$(".userselect-container").on("change", ".systemselect", function (e) {
+$(".userselect-container").on("change", ".systemselect", function(e) {
   $('#userselect').empty();
   settings = globalsettingsdata;
   if (settings.system)
-    $.each(settings.system, function (i, p) {
+    $.each(settings.system, function(i, p) {
       if ($('.systemselect').val() == p.id) {
         $(".userselect").append($('<option></option>').val('').html('')); //empty intial row
         if (p.users)
-          $.each(p.users, function (i, p) {
+          $.each(p.users, function(i, p) {
             $(".userselect").append($('<option></option>').val(p.username).html(p.username));
           });
       }
@@ -239,14 +312,14 @@ $(".userselect-container").on("change", ".systemselect", function (e) {
 
 // On change of User
 // Get current selection into global variable
-$(".userselect-container").on("change", ".userselect", function (e) {
+$(".userselect-container").on("change", ".userselect", function(e) {
   currentUserSelection.username = $('.userselect').val();
   settings = globalsettingsdata;
-  $.each(settings.system, function (i, p) {
+  $.each(settings.system, function(i, p) {
     if ($('.systemselect').val() == p.id) {
       currentUserSelection.url = p.url;
       currentUserSelection.system = $('.systemselect').val();
-      $.each(p.users, function (i, p) {
+      $.each(p.users, function(i, p) {
         if ($('.userselect').val() == p.username) {
           currentUserSelection.password = p.password;
         }
@@ -259,12 +332,12 @@ $(".userselect-container").on("change", ".userselect", function (e) {
 
 // Fill System Details in the Drop Down
 function fillSystemDetails() {
-  $.getJSON(chrome.extension.getURL("./settings.json"), function (settings) {
+  $.getJSON(chrome.extension.getURL("./settings.json"), function(settings) {
     globalsettingsdata = settings;
     $('#systemselect').empty();
     $(".systemselect").append($('<option></option>').val('').html('')); //empty intial row
     if (settings.system)
-      $.each(settings.system, function (i, p) {
+      $.each(settings.system, function(i, p) {
         $(".systemselect").append($('<option></option>').val(p.id).html(p.id));
       });
   });

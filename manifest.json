@@ -10,7 +10,7 @@
     "default_popup": "index.html",
     "default_icon": "icon.png"
   },
-  "permissions": ["tabs", "activeTab", "downloads", "cookies", "http://*/*", "https://*/*"],
+  "permissions": ["tabs", "activeTab", "downloads", "cookies", "http://*/*", "https://*/*" , "https://accounts.accesscontrol.windows.net/*"],
   "manifest_version": 2,
    "incognito": "not_allowed",
   "commands": {
