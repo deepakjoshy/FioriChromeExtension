@@ -1,129 +1,324 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="stylesheet" type="text/css" href="css/style.css" />
+  <title>Fiori Tools</title>
+  <link rel="stylesheet" href="css/style.css">
   <script src="script/jquery-1.11.1.min.js"></script>
-  <!-- <link href="css/bootstrap.min.css" rel="stylesheet" id="bootstrap-css">
-  <script src="script/bootstrap.min.js"></script> -->
-  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" integrity="sha384-BVYiiSIFeK1dGmJRAkycuHAHRg32OmUcww7on3RYdg4Va+PmSTsz/K68vbdEjh4u" crossorigin="anonymous">
-  <!-- Icon library -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-  <!-- Font library -->
-  <link href='https://fonts.googleapis.com/css?family=Audiowide' rel='stylesheet'>
-  <!-- Encyption Script-->
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Google Fonts: Inter (UI) + Audiowide (brand) -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Audiowide&display=swap" rel="stylesheet">
+  <!-- Encryption -->
   <script src="script/crypto-js.min.js"></script>
+  <!-- Restore saved popup size BEFORE first paint to avoid layout flash -->
+  <script>
+    (function () {
+      try {
+        var s = JSON.parse(localStorage.getItem('popupSize'));
+        if (s && s.w && s.h) {
+          document.documentElement.style.setProperty('--saved-w', s.w + 'px');
+          document.documentElement.style.setProperty('--saved-h', s.h + 'px');
+        }
+      } catch (e) {}
+    }());
+  </script>
 </head>
 
-
 <body>
-  <div class="template">
-    <div class="container">
-      <div class="row">
-        <div class="col-lg-5 col-md-5 col-sm-8 col-xs-9 bhoechie-tab-container">
-          <div class="col-lg-3 col-md-3 col-xs-3 col-sm-3 bhoechie-tab-menu" style="width:17%;">
 
-            <!---_______________ Start: Side Bar for Tabs ____________________________________-->
-            <div class="list-group">
-              <a href="#" class="list-group-item active text-center">
-                <h4 class="glyphicon glyphicon-user"></h4><br />Auto Login
-              </a>
-              <a href="#" class="list-group-item text-center">
-                <h4 class="glyphicon glyphicon-heart"></h4><br />Favorite Apps
-              </a>
-              <a href="#" class="list-group-item text-center">
-                <h4 class="glyphicon glyphicon-envelope"></h4><br />...
-              </a>
-            </div>
-          </div>
-          <!---_______________ End: Side Bar for Tabs ____________________________________-->
+  <!-- ── Header ───────────────────────────────────── -->
+  <header class="app-header">
+    <div class="header-brand">
+      <i class="fa-solid fa-rocket"></i>
+      <span class="brand-name">Fiori Tools</span>
+    </div>
+    <span class="version-badge">v1.09</span>
+  </header>
 
+  <!-- ── App Layout ────────────────────────────────── -->
+  <div class="app-layout">
 
-          <!-- __________________________Start : Auto Login section___________________________ -->
-          <div class="col-lg-9 col-md-9 col-sm-9 col-xs-9 bhoechie-tab" style="margin-left: 0;padding-left: 0px;">
-            <div class="bhoechie-tab-content active" style="margin-left: 0;padding-left: 0px;">
-              <center>
-                <h3 style="margin-top: 0;color:#55518a;font-family: 'Audiowide';">Fiori Launchpad Auto Login <span style="margin-top: 0;color:#55518a;font-family: 'Audiowide';"><small><i>[Beta]</i></small></span></h3>
-                <!-- <p style="margin-top: 0;color:#55518a;font-family: 'Audiowide';"><small><i>Beta</i></small></p> -->
-              </center>
-              <br />
-              <center>
-                <div class="userselect-container" style="margin-left:0;align:center">
-                  <label for="systemselect" style="color: #5A55A3;">System:</label>
-                  <select name="systemselect" id="systemselect" class="systemselect" style="width:80px" title="System">
-                    <option value="Error">No User Data Available. Upload configuration using the template file.</option>
-                  </select>
-                  <label for="userselect" style="color: #5A55A3;">User:</label>
-                  <select name="userselect" id="userselect" class="userselect" style="width:120px" title="User">
-                    <option value="Error"></option>
-                  </select>
-                  <!-- <button id="btnAutoLogin" class="autologinbtn">Auto Login</button>  -->
-                  <button id="btnAutoLogin" class="blockbutton" title="Auto Login" style="font-size: 12px;padding: 4px 7px;"><i class="fa fa-user-o"></i> Auto Login</button>
-                </div>
-              </center>
+    <!-- ── Sidebar Navigation ── -->
+    <div class="bhoechie-tab-menu">
+      <div class="list-group">
 
-              <br /><br /><br />
-              <div style="padding-left:10px">
-                <bold>
-                  <h4 style="margin-top: 0;color:#55518a">Quick Links</h4>
-                </bold>
-                <div id="quicklinkscontainer"></div>
-              </div>
-              <br /> <br />
-              <div style="a align:right;">
-                <button id="uploadSettings" class="blockbutton" title="Upload Configuration File" style="font-size: 8px;padding: 4px 4px;"><i class="fa fa-upload"></i></button>
-                <button id="btndownloadsettingstemplate" class="blockbutton" title="Download Configuration Template" style="font-size: 8px;padding: 4px 4px;"><i class="fa fa-download"></i></button>
-                <button id="debug" style="font-size:5px;">Debug</button>
-              </div>
-            </div>
-            <!-- __________________________ End : Auto Login section___________________________ -->
+        <a href="#" class="list-group-item active">
+          <i class="fa-solid fa-user"></i>
+          <span>Login</span>
+        </a>
 
+        <a href="#" class="list-group-item">
+          <i class="fa-solid fa-heart"></i>
+          <span>Favorites</span>
+        </a>
 
+        <a href="#" class="list-group-item">
+          <i class="fa-solid fa-life-ring"></i>
+          <span>Support</span>
+        </a>
 
+        <a href="#" class="list-group-item">
+          <i class="fa-solid fa-ellipsis"></i>
+          <span>More</span>
+        </a>
 
-            <!-- _________________________ Start: Quick Links section______________________________________ -->
-            <div class="bhoechie-tab-content">
-              <center>
-                <h4 style="margin-top: 0;color:#55518a;font-family: 'Audiowide';font-size:22px;">Favorite Fiori Apps <small>Quick Links<small> Beta</small></small></h4>
-                <button id="btnAddToFav" class="blockbutton"><i class="fa fa-heart"></i> Add Current FIori App to Favorites</button>
-                <br /><br />
-                <div class="favappstest">
-                  <div id="favappscontainer" class="multi-button button-grid-container"></div>
-
-
-                </div>
-                <!-- <button id="deletefavapp" class="deletefavapp">Delete</button> -->
-              </center>
-              <br />
-
-              <button id="uploadFavApps" class="blockbutton" title="Upload Favorite Apps Settings File" style="font-size: 8px;padding: 4px 4px;"><i class="fa fa-upload"></i></button>
-              <button id="btnDownloadFavAppTemplate" class="blockbutton" title="Download Fav Apps Upload Template" style="font-size: 8px;padding: 4px 4px;"><i class="fa fa-download"></i></button>
-              <button id="btnResetFav" class="blockbutton" title="Reset Fav Apps" style="font-size: 8px;padding: 4px 4px;"><i class="fa fa-refresh"></i></button>
-              <!-- <button id="debugfav" >Debug</button> -->
-            </div>
-            <!-- _________________________ End: Quick Links section______________________________________ -->
-
-
-
-
-            <!-- _________________________ Start:New Features section______________________________________ -->
-            <div class="bhoechie-tab-content">
-              <center>
-                <h1 class="glyphicon glyphicon-home" style="font-size:12em;color:#55518a"></h1>
-                <h3 style="margin-top: 0;color:#55518a">New Features Coming Soon</h3>
-              </center>
-            </div>
-            <!-- _________________________ End: Quick Links section______________________________________ -->
-          </div>
-        </div>
       </div>
     </div>
-  </div>
+
+    <!-- ── Tab Content Panels ── -->
+    <div class="bhoechie-tab">
+
+
+      <!-- ─────────────────────────────────────────────
+           Tab 1 · Auto Login
+           ───────────────────────────────────────────── -->
+      <div class="bhoechie-tab-content active">
+
+        <h2 class="tab-title">
+          Auto Login
+          <span class="tab-badge">Beta</span>
+        </h2>
+
+        <div class="card userselect-container">
+          <div class="field-row">
+            <div class="field-group">
+              <label for="systemselect">System</label>
+              <select id="systemselect" name="systemselect" class="field-select systemselect" title="Select System">
+                <option value="Error">Upload config to load</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="userselect">User</label>
+              <select id="userselect" name="userselect" class="field-select userselect" title="Select User">
+                <option value="Error"></option>
+              </select>
+            </div>
+          </div>
+          <button id="btnAutoLogin" class="btn btn-primary" title="Auto Login">
+            <i class="fa-solid fa-arrow-right-to-bracket"></i>
+            Auto Login
+          </button>
+        </div>
+
+        <div class="quick-links-section">
+          <p class="section-label">Launchpad Quick Links</p>
+          <div id="quicklinkscontainer"></div>
+        </div>
+
+        <div class="toolbar">
+          <button id="btnManageConfig" class="btn btn-ghost btn-sm" title="Add or edit systems and users">
+            <i class="fa-solid fa-sliders"></i> Manage
+          </button>
+          <button id="uploadSettings" class="btn btn-ghost btn-sm" title="Upload Configuration File">
+            <i class="fa-solid fa-upload"></i> Upload
+          </button>
+          <button id="btndownloadsettingstemplate" class="btn btn-ghost btn-sm" title="Download Configuration Template">
+            <i class="fa-solid fa-download"></i> Template
+          </button>
+        </div>
+
+      </div>
+
+
+      <!-- ─────────────────────────────────────────────
+           Tab 2 · Favorite Apps
+           ───────────────────────────────────────────── -->
+      <div class="bhoechie-tab-content">
+
+        <h2 class="tab-title">
+          Favorite Apps
+          <span class="tab-subtitle">Quick Navigation</span>
+        </h2>
+
+        <button id="btnAddToFav" class="btn btn-primary blockbutton btn-full" title="Add current Fiori app to Favorites">
+          <i class="fa-solid fa-heart"></i>
+          Add Current App to Favorites
+        </button>
+
+        <div id="favappscontainer" class="fav-grid multi-button button-grid-container"></div>
+
+        <div class="toolbar">
+          <button id="uploadFavApps" class="btn btn-ghost btn-sm" title="Upload Favorite Apps Settings File">
+            <i class="fa-solid fa-upload"></i> Upload
+          </button>
+          <button id="btnDownloadFavAppTemplate" class="btn btn-ghost btn-sm" title="Download Fav Apps Template">
+            <i class="fa-solid fa-download"></i> Template
+          </button>
+          <button id="btnResetFav" class="btn btn-ghost btn-sm btn-warn" title="Reset Favorites">
+            <i class="fa-solid fa-rotate"></i> Reset
+          </button>
+        </div>
+
+      </div>
+
+
+      <!-- ─────────────────────────────────────────────
+           Tab 3 · Support Links
+           ───────────────────────────────────────────── -->
+      <div class="bhoechie-tab-content">
+
+        <h2 class="tab-title">Support Links</h2>
+
+        <p class="section-label">General</p>
+        <ul class="link-list">
+          <li>
+            <a href="https://fioriappslibrary.hana.ondemand.com/sap/fix/externalViewer/" target="_blank">
+              <i class="fa-solid fa-book-open"></i>
+              SAP Fiori Apps Reference Library
+            </a>
+          </li>
+          <li>
+            <a href="https://help.sap.com/viewer/a7b390faab1140c087b8926571e942b7/202110.000/en-US/2e034767ee0c4d43a5159ce4a4c014f5.html" target="_blank">
+              <i class="fa-solid fa-file-lines"></i>
+              Fiori Launchpad User Guide
+            </a>
+          </li>
+        </ul>
+
+        <p class="section-label">For Developers</p>
+        <ul class="link-list">
+          <li>
+            <a href="https://experience.sap.com/fiori-design-web/" target="_blank">
+              <i class="fa-solid fa-palette"></i>
+              Fiori Design Guidelines
+            </a>
+          </li>
+          <li>
+            <a href="https://wiki.scn.sap.com/wiki/display/Fiori/SAP+Fiori+for+S4HANA" target="_blank">
+              <i class="fa-solid fa-globe"></i>
+              SAP Fiori for S/4HANA Wiki
+            </a>
+          </li>
+          <li>
+            <a href="https://wiki.scn.sap.com/wiki/display/Fiori/Fiori+elements" target="_blank">
+              <i class="fa-solid fa-layer-group"></i>
+              Fiori Elements Wiki
+            </a>
+          </li>
+          <li>
+            <a href="https://sapui5.hana.ondemand.com/#/topic" target="_blank">
+              <i class="fa-solid fa-code"></i>
+              UI5 Documentation
+            </a>
+          </li>
+        </ul>
+
+        <div class="card search-card">
+          <p class="section-label">Quick App Search</p>
+          <div class="search-row">
+            <label for="FAppId" class="search-label">Fiori ID:</label>
+            <input type="text" id="FAppId" name="FAppname" maxlength="5" value="F0862"
+              class="field-input search-input" placeholder="F0000">
+            <button id="btnAppSearch" class="btn btn-primary btn-sm">
+              Open in Library
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+
+      <!-- ─────────────────────────────────────────────
+           Tab 4 · Coming Soon
+           ───────────────────────────────────────────── -->
+      <div class="bhoechie-tab-content">
+        <div class="empty-state">
+          <div class="empty-icon">
+            <i class="fa-solid fa-hammer"></i>
+          </div>
+          <h3>New Features Coming Soon</h3>
+          <p>More productivity tools are on the way.</p>
+        </div>
+      </div>
+
+
+    </div><!-- /.bhoechie-tab -->
+  </div><!-- /.app-layout -->
+
+  <footer class="app-footer">
+    <div id="resizeHandle" class="resize-handle" title="Drag to resize"></div>
+  </footer>
+
+  <!-- ── Manage Configuration Modal ─────────────────── -->
+  <div id="configModal" class="modal-overlay">
+    <div class="modal-panel">
+
+      <div class="modal-header">
+        <span class="modal-title">
+          <i class="fa-solid fa-sliders"></i> Manage Configuration
+        </span>
+        <button class="btn-close" id="btnCloseModal" title="Close">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="modal-body">
+
+        <!-- System selector row -->
+        <div class="modal-system-bar">
+          <select id="modalSystemSelect" class="field-select modal-system-select"></select>
+          <button id="btnAddSystem" class="btn btn-ghost btn-sm" title="Add new system">
+            <i class="fa-solid fa-plus"></i> New
+          </button>
+          <button id="btnDeleteSystem" class="btn btn-ghost btn-sm btn-warn" title="Delete this system">
+            <i class="fa-solid fa-trash"></i>
+          </button>
+        </div>
+
+        <!-- System fields -->
+        <div class="modal-fields">
+          <div class="field-group">
+            <label for="modalSysId">System ID</label>
+            <input type="text" id="modalSysId" class="field-input" placeholder="e.g. S4H_PROD">
+          </div>
+          <div class="field-group">
+            <label for="modalSysUrl">Launchpad URL</label>
+            <input type="text" id="modalSysUrl" class="field-input" placeholder="https://host/sap/bc/ui2/flp">
+          </div>
+          <div class="field-group">
+            <label for="modalSysDesc">Description (Quick Link label)</label>
+            <input type="text" id="modalSysDesc" class="field-input" placeholder="e.g. Production System">
+          </div>
+        </div>
+
+        <!-- Users section -->
+        <div class="modal-users-header">
+          <span class="section-label" style="margin:0">Users</span>
+          <button id="btnAddUser" class="btn btn-ghost btn-sm">
+            <i class="fa-solid fa-user-plus"></i> Add User
+          </button>
+        </div>
+
+        <div class="users-col-headers">
+          <span>Username</span>
+          <span>Password</span>
+          <span>Lang</span>
+          <span></span>
+        </div>
+
+        <div id="modalUsersContainer" class="users-container"></div>
+
+      </div><!-- /.modal-body -->
+
+      <div class="modal-footer">
+        <button id="btnCancelModal" class="btn btn-ghost">Cancel</button>
+        <button id="btnSaveConfig" class="btn btn-primary">
+          <i class="fa-solid fa-floppy-disk"></i> Save
+        </button>
+      </div>
+
+    </div><!-- /.modal-panel -->
+  </div><!-- /#configModal -->
 
   <script src="script/templatenav.js"></script>
   <script src="script/autologin.js"></script>
   <script src="script/favoriteapps.js"></script>
+  <script src="script/manageconfig.js"></script>
+  <script src="script/resize.js"></script>
+
 </body>
 
 </html>

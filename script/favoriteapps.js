@@ -52,7 +52,7 @@ function initialise() {
   if (localfavappsdata) {
     createFavAppsGrid(localfavappsdata);
   } else {
-    $.getJSON(chrome.extension.getURL("./favapps.json"), function(applist) {
+    $.getJSON(chrome.runtime.getURL("./favapps.json"), function(applist) {
       try {
         let checkvar = JSON.stringify(applist);
         JSON.parse(checkvar);
@@ -121,7 +121,11 @@ function btnAddToFavClick() {
       return;
     }
 
-    if (url.includes("/sap/bc/ui2/flp")) {} else {
+    if (url.includes("/sap/bc/ui2/flp") ) 
+    {} 
+    else if (url.includes("/sap/bc/ui5_ui5/ui2/") )
+    {}
+    else {
       return;
     }
     var localfavappsdatastr = localStorage.getItem("favappsdata");
@@ -219,7 +223,7 @@ function checkFioriPage() {
     currentWindow: true
   }, function(tabs) {
     let url = tabs[0].url;
-    if (url.includes("/sap/bc/ui2/flp")) {
+    if (url.includes("/sap/bc/ui2/flp") || url.includes("/sap/bc/ui5_ui5/ui2/")) {
       document.getElementById("btnAddToFav").disabled = false;
       $("#btnAddToFav").removeClass("blockbuttondisabled");
       $("#btnAddToFav").addClass("blockbutton");

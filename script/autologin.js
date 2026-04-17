@@ -26,6 +26,12 @@ document.addEventListener(
         .addEventListener("click", debugInit);
     }
 
+
+    document
+      .getElementById("btnAppSearch")
+      .addEventListener("click", btnAppSearchClick);
+
+
   },
   false
 );
@@ -37,6 +43,7 @@ var currentUserSelection = {
   url: "",
   username: "",
   password: "",
+  language: "",
   tabid: ""
 };
 
@@ -59,6 +66,16 @@ function debugInit() {
 
 }
 
+
+function btnAppSearchClick()
+{
+
+var AppID = document.getElementById("FAppId").value;
+var Link = "https://fioriappslibrary.hana.ondemand.com/sap/fix/externalViewer/#/detail/Apps('" + AppID + "')/S21OP";
+window.open(Link);
+
+
+}
 
 
 
@@ -124,9 +141,6 @@ function btnAutoLoginClick() {
   };
 
   if (currentUserSelection.system != '' && currentUserSelection.password != '') {
-    chrome.tabs.getSelected(null, function(tab) {
-      currentUserSelection.tabid = tab.id;
-    });
 
     var tempurlobj = new URL(currentUserSelection.url);
     globalcurrentURLData.url = currentUserSelection.url;
@@ -149,6 +163,7 @@ function btnAutoLoginClick() {
           message: "AutoLoginClick",
           username: currentUserSelection.username,
           password: currentUserSelection.password,
+          language: currentUserSelection.language,
           url: currentUserSelection.url,
           origin: globalcurrentURLData.origin,
           tabid: currentUserSelection.tabid
@@ -159,10 +174,7 @@ function btnAutoLoginClick() {
       );
     });
   }
-
 }
-
-
 
 
 
@@ -171,6 +183,8 @@ function sharepointFetch(usersettings) {
 
   var updatedusersettings = [];
 
+ if(usersettings.hasOwnProperty('sharepoint'))
+ {
   if (usersettings.sharepoint.client_id) {
 
     var settings = {
@@ -193,7 +207,7 @@ function sharepointFetch(usersettings) {
       var auth;
       auth = 'Bearer ' + response.access_token;
       var settings = {
-        "url": "https://teams.wal-mart.com/sites/FIoriLaunchpadChromeExtension/_api/Web/Lists/getbytitle('LoginInfo')/Items",
+        "url": "SHAREPOINT LIST URL HERE",
         "method": "GET",
         "timeout": 0,
         "headers": {
@@ -210,7 +224,7 @@ function sharepointFetch(usersettings) {
         for (var j = 0; j < sharepointresponse.d.results.length; j++) { //Loop at Sharepoint Data
           var obj = sharepointresponse.d.results[j];
           for (var i = 0; i < usersettings.system.length; i++) { //Loop at current settings data
-            if (usersettings.system[i].id == obj.Title) {
+            if (usersettings.system[i].sys_id == obj.Title) {
               var tmp = {};
               usersettings.system[i].users.push({
                 "username": obj.UserName,
@@ -222,7 +236,7 @@ function sharepointFetch(usersettings) {
       });
     });
   }
-
+}
 }
 
 
@@ -261,7 +275,7 @@ function init() {
     $(".systemselect").append($('<option></option>').val('').html('')); //empty intial row
     if (usersettings.system)
       $.each(usersettings.system, function(i, p) {
-        $(".systemselect").append($('<option></option>').val(p.id).html(p.id));
+        $(".systemselect").append($('<option></option>').val(p.sys_id).html(p.sys_id));
       });
   }
 
@@ -297,7 +311,7 @@ $(".userselect-container").on("change", ".systemselect", function(e) {
   settings = globalsettingsdata;
   if (settings.system)
     $.each(settings.system, function(i, p) {
-      if ($('.systemselect').val() == p.id) {
+      if ($('.systemselect').val() == p.sys_id) {
         $(".userselect").append($('<option></option>').val('').html('')); //empty intial row
         if (p.users)
           $.each(p.users, function(i, p) {
@@ -316,12 +330,17 @@ $(".userselect-container").on("change", ".userselect", function(e) {
   currentUserSelection.username = $('.userselect').val();
   settings = globalsettingsdata;
   $.each(settings.system, function(i, p) {
-    if ($('.systemselect').val() == p.id) {
+    if ($('.systemselect').val() == p.sys_id) {
       currentUserSelection.url = p.url;
       currentUserSelection.system = $('.systemselect').val();
       $.each(p.users, function(i, p) {
         if ($('.userselect').val() == p.username) {
           currentUserSelection.password = p.password;
+          if ( !!p.language )
+          {
+            currentUserSelection.language = p.language;
+          }
+
         }
       });
     }
@@ -338,7 +357,7 @@ function fillSystemDetails() {
     $(".systemselect").append($('<option></option>').val('').html('')); //empty intial row
     if (settings.system)
       $.each(settings.system, function(i, p) {
-        $(".systemselect").append($('<option></option>').val(p.id).html(p.id));
+        $(".systemselect").append($('<option></option>').val(p.sys_id).html(p.sys_id));
       });
   });
 }
@@ -348,38 +367,40 @@ function fillSystemDetails() {
 // Download Settings Template File
 function btndownloadsettingstemplateClick() {
   var jsonstr = `{
-  "system": [{
-      "id": "system 1 id here",
-      "users": [{
-          "username": "sampleuserid1",
-          "password": "sampleuserid1password"
+  "system": [
+    {
+      "sys_id": "System 1 ID Here",
+      "users": [
+        {
+          "username": "SampleUserId1",
+          "password": "SampleUserId1Password",
+          "language": "EN"    //Optional parameter, remove this for faster login with default language
         },
         {
-          "username": "sampleuserid2",
-          "password": "sampleuserid2password"
+          "username": "SampleUserId2",
+          "password": "SampleUserId2Password" 
         }
       ],
-      "url": "lauchpad url here",
-      "description": "system description here"
-
+      "url": "Lauchpad URL Here",
+      "description": "System 1 Description Here"
     },
     {
-      "id": "system 2 id here",
-      "users": [{
-          "username": "sampleuserid1",
-          "password": "sampleuserid1password"
+      "sys_id": "System 2 ID Here",
+      "users": [
+        {
+          "username": "SampleUserId1",
+          "password": "SampleUserId1Password" 
         },
         {
-	  "username": "sampleuserid2",
-          "password": "sampleuserid2password"
+          "username": "SampleUserId2",
+          "password": "SampleUserId2Password" 
         }
       ],
-      "url": "lauchpad url here",
-      "description": "system description here"
+      "url": "Lauchpad URL Here",
+      "description": "System 2 Description Here"
     }
   ]
-}
-`;
+}`;
 
   var blob = new Blob([jsonstr], {
     type: "application/json"

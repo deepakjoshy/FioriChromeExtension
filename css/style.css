@@ -1,220 +1,867 @@
-div.template {
-  width: 550px;
-  height: 215px;
-  margin: 2px auto 6px;
+/* ══════════════════════════════════════════════════════
+   Fiori Tools Extension  ·  Modern UI
+   ══════════════════════════════════════════════════════ */
+
+/* ── Design Tokens ─────────────────────────────────── */
+:root {
+  --brand:        #5A55A3;
+  --brand-hover:  #4a4593;
+  --brand-light:  #7a75c3;
+  --brand-muted:  rgba(90, 85, 163, 0.08);
+
+  --accent:       #17959c;
+  --accent-bg:    rgba(23, 149, 156, 0.10);
+
+  --bg:           #f0eff8;
+  --surface:      #ffffff;
+  --surface-alt:  #f8f7fb;
+
+  --border:       #e2e1ef;
+  --border-focus: #a09dd8;
+
+  --text:         #1e1b3a;
+  --text-sub:     #5e5b82;
+  --text-muted:   #9896b5;
+
+  --warn:         #dc2626;
+  --warn-bg:      #fef2f2;
+
+  --shadow-xs:    0 1px 3px rgba(90, 85, 163, 0.07);
+  --shadow-sm:    0 2px 8px rgba(90, 85, 163, 0.11);
+  --shadow-md:    0 4px 16px rgba(90, 85, 163, 0.15);
+
+  --r-sm:   6px;
+  --r-md:   10px;
+
+  --ease:   cubic-bezier(0.215, 0.61, 0.355, 1);
+  --dur:    150ms;
+
+  --font:       'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-brand: 'Audiowide', sans-serif;
 }
 
-/* -------------Start: Template Style----- */
-/*  bhoechie tab */
-div.bhoechie-tab-container {
-  width: 590px;
-  z-index: 10;
-  background-color: #ffffff;
-  padding: 0 !important;
-  border-radius: 4px;
-  -moz-border-radius: 4px;
-  border: 1px solid #ddd;
-  margin-top: 0px;
-  margin-left: 0px;
-  margin-right: 0px;
-  -webkit-box-shadow: 0 6px 12px rgba(0, 0, 0, .175);
-  box-shadow: 0 6px 12px rgba(0, 0, 0, .175);
-  -moz-box-shadow: 0 6px 12px rgba(0, 0, 0, .175);
-  background-clip: padding-box;
-  opacity: 0.97;
-  filter: alpha(opacity=97);
+/* ── Reset ──────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
-div.bhoechie-tab-menu {
-  padding-right: 0;
-  padding-left: 0;
-  padding-bottom: 0;
+body {
+  font-family: var(--font);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+  /* Size is driven by CSS vars set from localStorage before first paint.
+     Fallbacks (540 × 340) are the default popup dimensions.             */
+  width:  var(--saved-w, 540px);
+  height: var(--saved-h, 340px);
+  min-width:  400px;
+  min-height: 260px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
-div.bhoechie-tab-menu div.list-group {
+/* ── Header ─────────────────────────────────────────── */
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  height: 46px;
+  background: linear-gradient(120deg, var(--brand) 0%, #31518a 100%);
+  box-shadow: 0 2px 8px rgba(49, 81, 138, 0.28);
+}
+
+.header-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #fff;
+}
+
+.header-brand i {
+  font-size: 15px;
+  opacity: 0.85;
+}
+
+.brand-name {
+  font-family: var(--font-brand);
+  font-size: 14px;
+  letter-spacing: 0.4px;
+  color: #fff;
+}
+
+.version-badge {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.7);
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  padding: 2px 8px;
+  border-radius: 20px;
+}
+
+/* ── App Layout ──────────────────────────────────────── */
+.app-layout {
+  display: flex;
+  flex: 1;          /* fills all vertical space between header and footer */
+  min-height: 0;    /* allows flex children to shrink below content size  */
+  background: var(--surface);
+  overflow: hidden;
+}
+
+/* ── Sidebar ─────────────────────────────────────────── */
+.bhoechie-tab-menu {
+  width: 72px;
+  background: var(--surface-alt);
+  border-right: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.bhoechie-tab-menu .list-group {
+  display: flex;
+  flex-direction: column;
+  padding: 6px 0;
   margin-bottom: 0;
 }
 
-div.bhoechie-tab-menu div.list-group>a {
-  margin-bottom: 0;
+.bhoechie-tab-menu .list-group-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 11px 6px;
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 9.5px;
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: center;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  cursor: pointer;
+  transition: color var(--dur) var(--ease),
+              background var(--dur) var(--ease);
 }
 
-div.bhoechie-tab-menu div.list-group>a .glyphicon,
-div.bhoechie-tab-menu div.list-group>a .fa {
-  color: #5A55A3;
+.bhoechie-tab-menu .list-group-item i {
+  font-size: 15px;
+  line-height: 1;
 }
 
-div.bhoechie-tab-menu div.list-group>a:first-child {
-  border-top-right-radius: 0;
-  -moz-border-top-right-radius: 0;
+.bhoechie-tab-menu .list-group-item:hover {
+  background: var(--brand-muted);
+  color: var(--brand);
 }
 
-div.bhoechie-tab-menu div.list-group>a:last-child {
-  border-bottom-right-radius: 0;
-  -moz-border-bottom-right-radius: 0;
+.bhoechie-tab-menu .list-group-item.active,
+.bhoechie-tab-menu .list-group-item.active .fa {
+  background: rgba(90, 85, 163, 0.10);
+  color: var(--brand);
 }
 
-div.bhoechie-tab-menu div.list-group>a.active,
-div.bhoechie-tab-menu div.list-group>a.active .glyphicon,
-div.bhoechie-tab-menu div.list-group>a.active .fa {
-  background-color: #5A55A3;
-  background-image: #5A55A3;
-  color: #ffffff;
-}
-
-div.bhoechie-tab-menu div.list-group>a.active:after {
+/* Active left accent stripe */
+.bhoechie-tab-menu .list-group-item.active::before {
   content: '';
   position: absolute;
-  left: 100%;
-  top: 50%;
-  margin-top: -13px;
-  border-left: 0;
-  border-bottom: 13px solid transparent;
-  border-top: 13px solid transparent;
-  border-left: 10px solid #5A55A3;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+  background: var(--brand);
+  border-radius: 0 3px 3px 0;
 }
 
-div.bhoechie-tab-content {
-  background-color: #ffffff;
-  /* border: 1px solid #eeeeee; */
-  padding-left: 20px;
-  padding-top: 10px;
+/* Active right chevron — required by templatenav.js visual contract */
+.bhoechie-tab-menu .list-group-item.active::after {
+  content: '';
+  position: absolute;
+  right: -1px; top: 50%;
+  transform: translateY(-50%);
+  border: 5px solid transparent;
+  border-left-color: rgba(90, 85, 163, 0.18);
+  border-right-width: 0;
+}
+
+/* ── Tab Content Area ────────────────────────────────── */
+.bhoechie-tab {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.bhoechie-tab-content {
+  display: none;
+  padding: 16px 18px 14px;
+  animation: tabIn var(--dur) var(--ease);
+}
+
+.bhoechie-tab-content.active {
+  display: block;
 }
 
 div.bhoechie-tab div.bhoechie-tab-content:not(.active) {
   display: none;
 }
 
-/* -------------End: Template Style----- */
-/* ------------Start: Auto Login Button------------------------------------------------------ */
-.autologinbtn {
-  border-color: $blue;
-  color: #5f5aa6;
-  box-shadow: 0 0 40px 40px $blue inset, 0 0 0 0 $blue;
-  transition: all 150ms ease-in-out;
-
-  &:hover {
-    box-shadow: 0 0 10px 0 $blue inset, 0 0 10px 4px $blue;
-  }
+@keyframes tabIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
-/* ------------End: Auto Login Button------------------------------------------------------ */
-/* ------------Start: Favorite Apps Grid------------------------------------------------------ */
-:root {
-  --border-size: 0.125rem;
-  --duration: 250ms;
-  --ease: cubic-bezier(0.215, 0.61, 0.355, 1);
-  --font-family: monospace;
-  --color-primary: white;
-  --color-secondary: #5A55A3;
-  --color-tertiary: dodgerblue;
-  --shadow: rgba(0, 0, 0, 0.1);
-  --space: 1rem;
+/* ── Typography ──────────────────────────────────────── */
+.tab-title {
+  font-family: var(--font-brand);
+  font-size: 15px;
+  color: var(--brand);
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  line-height: 1.2;
 }
 
-* {
-  box-sizing: border-box;
+.tab-badge {
+  font-family: var(--font);
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--accent);
+  background: var(--accent-bg);
+  padding: 2px 7px;
+  border-radius: 20px;
 }
 
+.tab-subtitle {
+  font-family: var(--font);
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.section-label {
+  font-size: 10.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  color: var(--text-muted);
+  margin: 12px 0 5px;
+}
+
+/* ── Card ────────────────────────────────────────────── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: 12px 14px;
+  box-shadow: var(--shadow-xs);
+}
+
+/* ── Form Controls ───────────────────────────────────── */
+.field-row {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.field-group {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.field-group label {
+  font-size: 10.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-sub);
+}
+
+.field-select,
+.field-input {
+  width: 100%;
+  padding: 6px 9px;
+  font-size: 12px;
+  font-family: var(--font);
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  outline: none;
+  transition: border-color var(--dur), box-shadow var(--dur);
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.field-select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%239896b5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 9px center;
+  padding-right: 26px;
+  cursor: pointer;
+}
+
+.field-select:focus,
+.field-input:focus {
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 3px rgba(90, 85, 163, 0.11);
+}
+
+/* ── Buttons ─────────────────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 14px;
+  font-size: 12px;
+  font-weight: 500;
+  font-family: var(--font);
+  line-height: 1.4;
+  border: none;
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background var(--dur) var(--ease),
+              box-shadow var(--dur) var(--ease),
+              transform 80ms var(--ease);
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn-primary {
+  background: var(--brand);
+  color: #fff;
+  box-shadow: var(--shadow-xs);
+}
+
+.btn-primary:hover {
+  background: var(--brand-hover);
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-sub);
+  border: 1px solid var(--border);
+}
+
+.btn-ghost:hover {
+  background: var(--surface-alt);
+  color: var(--brand);
+  border-color: var(--brand-light);
+}
+
+.btn-ghost.btn-warn:hover {
+  background: var(--warn-bg);
+  color: var(--warn);
+  border-color: #fca5a5;
+}
+
+.btn-sm {
+  padding: 5px 10px;
+  font-size: 11px;
+}
+
+.btn-full {
+  width: 100%;
+  padding: 9px 14px;
+}
+
+/* ── blockbutton / blockbuttondisabled ────────────────
+   favoriteapps.js toggles these on #btnAddToFav —
+   use !important to override .btn-primary when swapped
+   ──────────────────────────────────────────────────── */
+.blockbutton {
+  background: var(--brand) !important;
+  color: #fff !important;
+  cursor: pointer !important;
+  opacity: 1 !important;
+  box-shadow: var(--shadow-xs) !important;
+}
+
+.blockbutton:hover {
+  background: var(--brand-hover) !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+
+.blockbuttondisabled {
+  background: var(--border) !important;
+  color: var(--text-muted) !important;
+  cursor: not-allowed !important;
+  box-shadow: none !important;
+  opacity: 0.72 !important;
+}
+
+.blockbuttondisabled:hover {
+  background: var(--border) !important;
+}
+
+/* ── Quick Links ─────────────────────────────────────── */
+.quick-links-section {
+  margin-top: 12px;
+}
+
+#quicklinkscontainer a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--brand);
+  font-size: 12px;
+  text-decoration: none;
+  padding: 3px 2px;
+  border-radius: 4px;
+  transition: color var(--dur);
+}
+
+/* JS sets display:block via inline style — arrow still renders inline */
+#quicklinkscontainer a::before {
+  content: '›';
+  font-size: 15px;
+  line-height: 1;
+  opacity: 0.45;
+  flex-shrink: 0;
+}
+
+#quicklinkscontainer a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+/* ── Toolbar ─────────────────────────────────────────── */
+.toolbar {
+  display: flex;
+  gap: 6px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+/* ── Favorite Apps Grid ──────────────────────────────── */
+
+/* Grid override — fav-grid must win over .multi-button flex */
+.fav-grid,
+.fav-grid.multi-button {
+  display: grid !important;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  width: 100%;
+  margin-top: 12px;
+  box-shadow: none;
+}
+
+/* btn-styled is set by favoriteapps.js on dynamically created buttons */
+.btn-styled,
+.multi-button button {
+  cursor: pointer;
+  padding: 7px 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  color: var(--brand);
+  background: var(--surface);
+  font-size: 11px;
+  font-family: var(--font);
+  font-weight: 500;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background var(--dur) var(--ease),
+              color var(--dur) var(--ease),
+              box-shadow var(--dur) var(--ease);
+}
+
+.btn-styled:hover,
+.btn-styled:focus,
+.multi-button button:hover,
+.multi-button button:focus {
+  background: var(--brand);
+  color: #fff;
+  box-shadow: var(--shadow-sm);
+  outline: none;
+  z-index: 1;
+}
+
+.btn-styled:active,
+.multi-button button:active {
+  transform: translateY(1px);
+}
+
+/* Fallback: non-fav-grid usage of .multi-button keeps flex */
 .multi-button {
   display: flex;
   width: 100%;
-  box-shadow: var(--shadow) 4px 4px;
+  box-shadow: var(--shadow-xs);
 }
 
 .multi-button button {
   flex-grow: 1;
-  cursor: pointer;
-  position: relative;
-  padding:
-    calc(var(--space) / 1.125) var(--space) var(--space);
-  border: var(--border-size) solid black;
-  color: var(--color-secondary);
-  background-color: var(--color-primary);
-  font-size: 1.5rem;
-  font-family: var(--font-family);
-  /* text-transform: lowercase; */
-  text-shadow: var(--shadow) 2px 2px;
-  transition: flex-grow var(--duration) var(--ease);
 }
 
-.multi-button button+button {
-  border-left: var(--border-size) solid black;
-  margin-left: calc(var(--border-size) * -1);
-}
-
-.multi-button button:hover,
-.multi-button button:focus {
-  flex-grow: 2;
-  color: white;
-  outline: none;
-  text-shadow: none;
-  background-color: var(--color-secondary);
-}
-
-.multi-button button:focus {
-  outline: var(--border-size) dashed var(--color-primary);
-  outline-offset: calc(var(--border-size) * -3);
-}
-
-.multi-button:hover button:focus:not(:hover) {
-  flex-grow: 1;
-  color: var(--color-secondary);
-  background-color: var(--color-primary);
-  outline-color: var(--color-tertiary);
-}
-
-.multi-button button:active {
-  transform: translateY(var(--border-size));
+.multi-button button + button {
+  border-left: none;
 }
 
 .button-grid-container {
   display: grid;
-  grid-template-columns: auto auto auto;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
 }
 
+/* ── Support Links ───────────────────────────────────── */
+.link-list {
+  list-style: none;
+  margin-bottom: 4px;
+}
 
-/* ----POC-Start */
+.link-list li + li {
+  margin-top: 1px;
+}
 
-div[id=deletefavapp]{
+.link-list li a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  color: var(--text);
+  text-decoration: none;
+  font-size: 12px;
+  border-radius: var(--r-sm);
+  transition: background var(--dur), color var(--dur);
+}
+
+.link-list li a i {
+  width: 14px;
+  text-align: center;
+  color: var(--brand);
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.link-list li a:hover {
+  background: var(--brand-muted);
+  color: var(--brand);
+}
+
+/* ── Search Card ─────────────────────────────────────── */
+.search-card {
+  margin-top: 14px;
+}
+
+.search-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.search-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-sub);
+  white-space: nowrap;
+}
+
+.search-row .field-input.search-input {
+  width: 68px;
+  text-align: center;
+  letter-spacing: 1.5px;
+  font-weight: 600;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+/* ── Empty / Coming-Soon State ───────────────────────── */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 38px 20px;
+  color: var(--text-muted);
+}
+
+.empty-icon {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: var(--brand-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+
+.empty-icon i {
+  font-size: 24px;
+  color: var(--brand-light);
+}
+
+.empty-state h3 {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-sub);
+  margin-bottom: 5px;
+}
+
+.empty-state p {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+/* ── Footer + Resize Handle ──────────────────────────── */
+.app-footer {
+  position: relative;
+  height: 10px;                   /* slightly taller to give handle room  */
+  flex-shrink: 0;
+  background: linear-gradient(120deg, var(--brand) 0%, #31518a 100%);
+}
+
+.resize-handle {
   position: absolute;
-  background-color: red;
+  right: 0;
+  bottom: 0;
+  width: 20px;
+  height: 20px;
+  cursor: se-resize;
+  z-index: 10;
+  /* Three-line grip pattern in the corner */
+  background-image:
+    linear-gradient(135deg,
+      transparent        40%,
+      rgba(255,255,255,.55) 40%, rgba(255,255,255,.55) 50%,
+      transparent        50%,
+      transparent        65%,
+      rgba(255,255,255,.55) 65%, rgba(255,255,255,.55) 75%,
+      transparent        75%,
+      transparent        88%,
+      rgba(255,255,255,.55) 88%, rgba(255,255,255,.55) 96%,
+      transparent        96%
+    );
+  transition: opacity var(--dur);
+  opacity: 0.7;
+}
+
+.resize-handle:hover {
+  opacity: 1;
+}
+
+/* ── Manage Config Modal ─────────────────────────────── */
+.modal-overlay {
   display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(30, 27, 58, 0.50);
+  z-index: 200;
+  align-items: flex-start;        /* anchor panel to top so footer is never clipped */
+  justify-content: center;
+  padding: 10px;                  /* gap between panel edges and popup viewport       */
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
 }
-/* ----POC-End */
 
-/* ------------End: Favorite Apps Grid------------------------------------------------------ */
+.modal-overlay.active {
+  display: flex;
+}
 
+.modal-panel {
+  background: var(--surface);
+  border-radius: var(--r-md);
+  width: 100%;
+  max-height: calc(100vh - 20px); /* never taller than the popup viewport (minus padding) */
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-md), 0 0 0 1px var(--border);
+  animation: modalIn 180ms var(--ease);
+  overflow: hidden;
+}
 
+@keyframes modalIn {
+  from { opacity: 0; transform: scale(0.96) translateY(-6px); }
+  to   { opacity: 1; transform: scale(1)    translateY(0); }
+}
 
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-alt);
+  flex-shrink: 0;
+}
 
-/* ------------Start: Add to Favorite Button------------------------------------------------------ */
-.blockbutton {
-  background-color: #5A55A3;
-  /* background-color: white; */
+.modal-title {
+  font-family: var(--font-brand);
+  font-size: 13px;
+  color: var(--brand);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.btn-close {
+  width: 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   border: none;
-  color: white;
-  padding: 12px 16px;
-  font-size: 16px;
+  background: transparent;
+  color: var(--text-muted);
   cursor: pointer;
+  border-radius: var(--r-sm);
+  font-size: 14px;
+  transition: background var(--dur), color var(--dur);
+  padding: 0;
 }
 
-.blockbutton:hover {
-  background-color: #17959c;
+.btn-close:hover {
+  background: var(--warn-bg);
+  color: var(--warn);
 }
 
-.blockbuttondisabled:hover {
-  background-color: white;
+.modal-body {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+  padding: 14px 16px 10px;
 }
 
-.blockbuttondisabled {
-  /* background-color: #5A55A3; */
-  background-color: white;
+.modal-system-bar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 12px;
+}
+
+.modal-system-select {
+  flex: 1;
+  min-width: 0;
+}
+
+.modal-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 11px 12px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  margin-bottom: 14px;
+}
+
+.modal-users-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 5px;
+}
+
+.users-col-headers {
+  display: grid;
+  grid-template-columns: 1fr 1fr 50px 30px;
+  gap: 6px;
+  padding-bottom: 4px;
+  font-size: 9.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-muted);
+}
+
+.users-container {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 150px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.user-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 50px 30px;
+  gap: 6px;
+  align-items: center;
+}
+
+.user-row .field-input {
+  padding: 5px 7px;
+  font-size: 11.5px;
+}
+
+/* Password field with eye toggle */
+.pw-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.pw-field .field-input {
+  width: 100%;
+  padding-right: 26px;
+}
+
+.btn-eye {
+  position: absolute;
+  right: 5px;
+  width: 18px;
+  height: 18px;
   border: none;
-  color: white;
-  padding: 12px 16px;
-  font-size: 16px;
+  background: transparent;
+  color: var(--text-muted);
   cursor: pointer;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  border-radius: 3px;
+  transition: color var(--dur);
+  flex-shrink: 0;
 }
 
-/* ------------End: Add to Favorite Button------------------------------------------------------ */
+.btn-eye:hover { color: var(--brand); }
+
+.btn-icon-only {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--border);
+  background: var(--surface-alt);
+  flex-shrink: 0;
+}
+
+/* ── Scrollbar ───────────────────────────────────────── */
+.bhoechie-tab::-webkit-scrollbar { width: 4px; }
+.bhoechie-tab::-webkit-scrollbar-track { background: transparent; }
+.bhoechie-tab::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 2px;
+}
+.bhoechie-tab::-webkit-scrollbar-thumb:hover {
+  background: var(--brand-light);
+}
