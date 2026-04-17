@@ -1,32 +1,15 @@
 {
-"system": [{
-    "id": "system 1 id here",
-    "users": [{
-        "username": "sampleuser1",
-        "password": "samplepassword1"
-      },
-      {
-        "username": "sampleuser2",
-        "password": "samplepassword2"
-      }
-    ],
-    "url": "lauchpad url here",
-    "description": "system description here"
-
-  },
-  {
-    "id": "system 2 id here",
-    "users": [{
-        "username": "sampleuser1",
-        "password": "samplepassword1"
-      },
-      {
-  "username": "sampleuser2",
-        "password": "samplepassword2"
-      }
-    ],
-    "url": "lauchpad url here",
-    "description": "system description here"
-  }
-]
+  "system": [
+    {
+      "sys_id": "",
+      "users": [
+        {
+          "username": "",
+          "password": ""
+        }
+      ],
+      "url": "",
+      "description": ""
+    }
+  ]
 }

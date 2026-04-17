@@ -1,324 +1,673 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self' https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data:; connect-src https://fioriappslibrary.hana.ondemand.com; object-src 'none'; frame-src 'none';"
+    />
+    <title>Fiori Tools</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <!-- Font Awesome 6 -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+    <!-- Google Fonts: Inter (UI) + Audiowide (brand) -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Audiowide&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Restore saved popup size BEFORE first paint to avoid layout flash -->
+    <script src="script/popup-init.js"></script>
+  </head>
 
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Fiori Tools</title>
-  <link rel="stylesheet" href="css/style.css">
-  <script src="script/jquery-1.11.1.min.js"></script>
-  <!-- Font Awesome 6 -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <!-- Google Fonts: Inter (UI) + Audiowide (brand) -->
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Audiowide&display=swap" rel="stylesheet">
-  <!-- Encryption -->
-  <script src="script/crypto-js.min.js"></script>
-  <!-- Restore saved popup size BEFORE first paint to avoid layout flash -->
-  <script>
-    (function () {
-      try {
-        var s = JSON.parse(localStorage.getItem('popupSize'));
-        if (s && s.w && s.h) {
-          document.documentElement.style.setProperty('--saved-w', s.w + 'px');
-          document.documentElement.style.setProperty('--saved-h', s.h + 'px');
-        }
-      } catch (e) {}
-    }());
-  </script>
-</head>
-
-<body>
-
-  <!-- ── Header ───────────────────────────────────── -->
-  <header class="app-header">
-    <div class="header-brand">
-      <i class="fa-solid fa-rocket"></i>
-      <span class="brand-name">Fiori Tools</span>
-    </div>
-    <span class="version-badge">v1.09</span>
-  </header>
-
-  <!-- ── App Layout ────────────────────────────────── -->
-  <div class="app-layout">
-
-    <!-- ── Sidebar Navigation ── -->
-    <div class="bhoechie-tab-menu">
-      <div class="list-group">
-
-        <a href="#" class="list-group-item active">
-          <i class="fa-solid fa-user"></i>
-          <span>Login</span>
-        </a>
-
-        <a href="#" class="list-group-item">
-          <i class="fa-solid fa-heart"></i>
-          <span>Favorites</span>
-        </a>
-
-        <a href="#" class="list-group-item">
-          <i class="fa-solid fa-life-ring"></i>
-          <span>Support</span>
-        </a>
-
-        <a href="#" class="list-group-item">
-          <i class="fa-solid fa-ellipsis"></i>
-          <span>More</span>
-        </a>
-
+  <body>
+    <!-- ── Header ───────────────────────────────────── -->
+    <header class="app-header">
+      <div class="header-brand">
+        <i class="fa-solid fa-rocket"></i>
+        <span class="brand-name">Fiori Launchpad Helper</span>
       </div>
-    </div>
+    </header>
 
-    <!-- ── Tab Content Panels ── -->
-    <div class="bhoechie-tab">
+    <!-- ── App Layout ────────────────────────────────── -->
+    <div class="app-layout">
+      <!-- ── Sidebar Navigation ── -->
+      <nav class="bhoechie-tab-menu" role="navigation" aria-label="Main Navigation">
+        <div class="list-group" role="tablist">
+          <button
+            type="button"
+            id="tab-login-btn"
+            class="list-group-item active"
+            role="tab"
+            aria-selected="true"
+            aria-controls="tab-login"
+          >
+            <i class="fa-solid fa-user" aria-hidden="true"></i>
+            <span>Auto Login</span>
+          </button>
 
+          <button
+            type="button"
+            id="tab-apps-btn"
+            class="list-group-item"
+            role="tab"
+            aria-selected="false"
+            aria-controls="tab-apps"
+          >
+            <i class="fa-solid fa-bookmark" aria-hidden="true"></i>
+            <span>Bookmarks</span>
+          </button>
 
-      <!-- ─────────────────────────────────────────────
+          <button
+            type="button"
+            id="tab-appinfo-btn"
+            class="list-group-item"
+            role="tab"
+            aria-selected="false"
+            aria-controls="tab-appinfo"
+          >
+            <i class="fa-solid fa-info-circle" aria-hidden="true"></i>
+            <span>Fiori App Info</span>
+          </button>
+
+          <button
+            type="button"
+            id="tab-health-btn"
+            class="list-group-item"
+            role="tab"
+            aria-selected="false"
+            aria-controls="tab-health"
+          >
+            <i class="fa-solid fa-heart-pulse" aria-hidden="true"></i>
+            <span>System Health</span>
+          </button>
+
+          <button
+            type="button"
+            id="tab-support-btn"
+            class="list-group-item"
+            role="tab"
+            aria-selected="false"
+            aria-controls="tab-support"
+          >
+            <i class="fa-solid fa-life-ring" aria-hidden="true"></i>
+            <span>Support</span>
+          </button>
+
+          <button
+            type="button"
+            id="tab-more-btn"
+            class="list-group-item"
+            role="tab"
+            aria-selected="false"
+            aria-controls="tab-more"
+          >
+            <i class="fa-solid fa-ellipsis" aria-hidden="true"></i>
+            <span>More</span>
+          </button>
+        </div>
+      </nav>
+
+      <!-- ── Tab Content Panels ── -->
+      <div class="bhoechie-tab">
+        <!-- ─────────────────────────────────────────────
            Tab 1 · Auto Login
            ───────────────────────────────────────────── -->
-      <div class="bhoechie-tab-content active">
+        <div
+          class="bhoechie-tab-content active"
+          id="tab-login"
+          role="tabpanel"
+          aria-labelledby="tab-login-btn"
+        >
+          <h2 class="tab-title">Auto Login</h2>
 
-        <h2 class="tab-title">
-          Auto Login
-          <span class="tab-badge">Beta</span>
-        </h2>
-
-        <div class="card userselect-container">
-          <div class="field-row">
-            <div class="field-group">
-              <label for="systemselect">System</label>
-              <select id="systemselect" name="systemselect" class="field-select systemselect" title="Select System">
-                <option value="Error">Upload config to load</option>
-              </select>
+          <div class="card userselect-container">
+            <div class="field-row">
+              <div class="field-group">
+                <label for="systemselect">System</label>
+                <div class="custom-select systemselect" id="systemselect-wrapper">
+                  <div class="custom-select-trigger field-select" id="systemselect-trigger" tabindex="0" title="Select System">
+                    <span class="custom-select-value" id="systemselect-label"></span>
+                  </div>
+                  <input type="hidden" id="systemselect" name="systemselect" value="">
+                  <ul class="custom-select-options" id="systemselect-options"></ul>
+                </div>
+              </div>
+              <div class="field-group">
+                <label for="userselect">User</label>
+                <div class="custom-select userselect" id="userselect-wrapper">
+                  <div class="custom-select-trigger field-select" id="userselect-trigger" tabindex="0" title="Select User">
+                    <span class="custom-select-value" id="userselect-label"></span>
+                  </div>
+                  <input type="hidden" id="userselect" name="userselect" value="">
+                  <ul class="custom-select-options" id="userselect-options"></ul>
+                </div>
+              </div>
             </div>
-            <div class="field-group">
-              <label for="userselect">User</label>
-              <select id="userselect" name="userselect" class="field-select userselect" title="Select User">
-                <option value="Error"></option>
-              </select>
-            </div>
+            <button id="btnAutoLogin" class="btn btn-primary" title="Auto Login" disabled>
+              <i class="fa-solid fa-arrow-right-to-bracket"></i>
+              Auto Login
+            </button>
           </div>
-          <button id="btnAutoLogin" class="btn btn-primary" title="Auto Login">
-            <i class="fa-solid fa-arrow-right-to-bracket"></i>
-            Auto Login
-          </button>
-        </div>
 
-        <div class="quick-links-section">
-          <p class="section-label">Launchpad Quick Links</p>
-          <div id="quicklinkscontainer"></div>
-        </div>
+          <div class="quick-links-section">
+            <p class="section-label">Fiori Launchpad Links</p>
+            <div id="quicklinkscontainer"></div>
+          </div>
 
-        <div class="toolbar">
-          <button id="btnManageConfig" class="btn btn-ghost btn-sm" title="Add or edit systems and users">
-            <i class="fa-solid fa-sliders"></i> Manage
-          </button>
-          <button id="uploadSettings" class="btn btn-ghost btn-sm" title="Upload Configuration File">
-            <i class="fa-solid fa-upload"></i> Upload
-          </button>
-          <button id="btndownloadsettingstemplate" class="btn btn-ghost btn-sm" title="Download Configuration Template">
-            <i class="fa-solid fa-download"></i> Template
-          </button>
-        </div>
-
-      </div>
-
-
-      <!-- ─────────────────────────────────────────────
-           Tab 2 · Favorite Apps
-           ───────────────────────────────────────────── -->
-      <div class="bhoechie-tab-content">
-
-        <h2 class="tab-title">
-          Favorite Apps
-          <span class="tab-subtitle">Quick Navigation</span>
-        </h2>
-
-        <button id="btnAddToFav" class="btn btn-primary blockbutton btn-full" title="Add current Fiori app to Favorites">
-          <i class="fa-solid fa-heart"></i>
-          Add Current App to Favorites
-        </button>
-
-        <div id="favappscontainer" class="fav-grid multi-button button-grid-container"></div>
-
-        <div class="toolbar">
-          <button id="uploadFavApps" class="btn btn-ghost btn-sm" title="Upload Favorite Apps Settings File">
-            <i class="fa-solid fa-upload"></i> Upload
-          </button>
-          <button id="btnDownloadFavAppTemplate" class="btn btn-ghost btn-sm" title="Download Fav Apps Template">
-            <i class="fa-solid fa-download"></i> Template
-          </button>
-          <button id="btnResetFav" class="btn btn-ghost btn-sm btn-warn" title="Reset Favorites">
-            <i class="fa-solid fa-rotate"></i> Reset
-          </button>
-        </div>
-
-      </div>
-
-
-      <!-- ─────────────────────────────────────────────
-           Tab 3 · Support Links
-           ───────────────────────────────────────────── -->
-      <div class="bhoechie-tab-content">
-
-        <h2 class="tab-title">Support Links</h2>
-
-        <p class="section-label">General</p>
-        <ul class="link-list">
-          <li>
-            <a href="https://fioriappslibrary.hana.ondemand.com/sap/fix/externalViewer/" target="_blank">
-              <i class="fa-solid fa-book-open"></i>
-              SAP Fiori Apps Reference Library
-            </a>
-          </li>
-          <li>
-            <a href="https://help.sap.com/viewer/a7b390faab1140c087b8926571e942b7/202110.000/en-US/2e034767ee0c4d43a5159ce4a4c014f5.html" target="_blank">
-              <i class="fa-solid fa-file-lines"></i>
-              Fiori Launchpad User Guide
-            </a>
-          </li>
-        </ul>
-
-        <p class="section-label">For Developers</p>
-        <ul class="link-list">
-          <li>
-            <a href="https://experience.sap.com/fiori-design-web/" target="_blank">
-              <i class="fa-solid fa-palette"></i>
-              Fiori Design Guidelines
-            </a>
-          </li>
-          <li>
-            <a href="https://wiki.scn.sap.com/wiki/display/Fiori/SAP+Fiori+for+S4HANA" target="_blank">
-              <i class="fa-solid fa-globe"></i>
-              SAP Fiori for S/4HANA Wiki
-            </a>
-          </li>
-          <li>
-            <a href="https://wiki.scn.sap.com/wiki/display/Fiori/Fiori+elements" target="_blank">
-              <i class="fa-solid fa-layer-group"></i>
-              Fiori Elements Wiki
-            </a>
-          </li>
-          <li>
-            <a href="https://sapui5.hana.ondemand.com/#/topic" target="_blank">
-              <i class="fa-solid fa-code"></i>
-              UI5 Documentation
-            </a>
-          </li>
-        </ul>
-
-        <div class="card search-card">
-          <p class="section-label">Quick App Search</p>
-          <div class="search-row">
-            <label for="FAppId" class="search-label">Fiori ID:</label>
-            <input type="text" id="FAppId" name="FAppname" maxlength="5" value="F0862"
-              class="field-input search-input" placeholder="F0000">
-            <button id="btnAppSearch" class="btn btn-primary btn-sm">
-              Open in Library
+          <div class="toolbar">
+            <button
+              id="btnManageConfig"
+              class="btn btn-ghost btn-sm"
+              title="Add or edit systems and users"
+            >
+              <i class="fa-solid fa-sliders"></i> Manage
             </button>
           </div>
         </div>
 
-      </div>
+        <!-- ─────────────────────────────────────────────
+           Tab 2 · Favorite Apps
+           ───────────────────────────────────────────── -->
+        <div
+          class="bhoechie-tab-content"
+          id="tab-apps"
+          role="tabpanel"
+          aria-labelledby="tab-apps-btn"
+        >
+          <h2 class="tab-title">
+            Bookmarks
+            <span class="tab-subtitle">Quick Navigation</span>
+          </h2>
 
+          <button
+            id="btnAddToFav"
+            class="btn btn-warning blockbutton btn-full"
+            title="Add current Fiori app to Favorites"
+          >
+            <i class="fa-solid fa-bookmark"></i>
+            Bookmark Current App
+          </button>
 
-      <!-- ─────────────────────────────────────────────
+          <div id="favappscontainer" class="fav-grid multi-button button-grid-container"></div>
+
+          <div class="toolbar">
+            <button id="btnManageBookmarks" class="btn btn-ghost btn-sm" title="Manage Bookmarks">
+              <i class="fa-solid fa-bookmark"></i> Manage Bookmarks
+            </button>
+          </div>
+        </div>
+
+        <!-- ─────────────────────────────────────────────
+           Tab 3 · System Health
+           ───────────────────────────────────────────── -->
+        <div
+          class="bhoechie-tab-content"
+          id="tab-health"
+          role="tabpanel"
+          aria-labelledby="tab-health-btn"
+        >
+          <h2 class="tab-title">
+            System Health Check
+            <span class="tab-badge">Beta</span>
+            <span class="tab-subtitle">Status of Configured Systems</span>
+          </h2>
+          <div class="card">
+            <div class="health-toolbar">
+              <span id="healthSummary" class="health-summary"></span>
+              <button
+                id="btnCheckAllHealth"
+                class="btn btn-ghost btn-sm ml-auto"
+                title="Check all systems"
+              >
+                <i class="fa-solid fa-rotate"></i> Check All
+              </button>
+            </div>
+            <div id="healthSystemsList" class="health-list"></div>
+            <div id="healthDisclaimer" class="health-disclaimer hidden">
+              <i class="fa-solid fa-triangle-exclamation"></i>
+              <div>
+                <strong>Note:</strong> A "Down" result may not mean the system is unavailable.
+                Systems using self-signed or untrusted certificates are reported as down because
+                the browser cannot complete a secure connection from the extension.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ─────────────────────────────────────────────
+           Tab 4 · Support Links
+           ───────────────────────────────────────────── -->
+        <div
+          class="bhoechie-tab-content"
+          id="tab-support"
+          role="tabpanel"
+          aria-labelledby="tab-support-btn"
+        >
+          <h2 class="tab-title">Support Links</h2>
+          <p class="section-label">General</p>
+          <ul class="link-list">
+            <li>
+              <a
+                href="https://fioriappslibrary.hana.ondemand.com/sap/fix/externalViewer/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <i class="fa-solid fa-book-open"></i>
+                SAP Fiori Apps Reference Library
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://help.sap.com/viewer/a7b390faab1140c087b8926571e942b7/202110.000/en-US/2e034767ee0c4d43a5159ce4a4c014f5.html"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <i class="fa-solid fa-file-lines"></i>
+                Fiori Launchpad User Guide
+              </a>
+            </li>
+          </ul>
+          <p class="section-label">For Developers</p>
+          <ul class="link-list">
+            <li>
+              <a
+                href="https://experience.sap.com/fiori-design-web/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <i class="fa-solid fa-palette"></i>
+                Fiori Design Guidelines
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://wiki.scn.sap.com/wiki/display/Fiori/SAP+Fiori+for+S4HANA"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <i class="fa-solid fa-globe"></i>
+                SAP Fiori for S/4HANA Wiki
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://wiki.scn.sap.com/wiki/display/Fiori/Fiori+elements"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <i class="fa-solid fa-layer-group"></i>
+                Fiori Elements Wiki
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://sapui5.hana.ondemand.com/#/topic"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <i class="fa-solid fa-code"></i>
+                UI5 Documentation
+              </a>
+            </li>
+          </ul>
+        </div>
+        <!-- ─────────────────────────────────────────────
+           Tab 2.5 · Fiori App Info
+           ───────────────────────────────────────────── -->
+        <div
+          class="bhoechie-tab-content"
+          id="tab-appinfo"
+          role="tabpanel"
+          aria-labelledby="tab-appinfo-btn"
+        >
+          <h2 class="tab-title">Fiori Application Information</h2>
+
+          <div class="card">
+            <div class="field-row appinfo-primary-row">
+              <div class="field-group">
+                <label for="appIdInput">Fiori App ID</label>
+                <input
+                  type="text"
+                  id="appIdInput"
+                  class="field-input"
+                  placeholder="e.g. F0842"
+                  maxlength="5"
+                  list="appIdHistoryList"
+                />
+                <datalist id="appIdHistoryList"></datalist>
+              </div>
+              <div class="appinfo-actions">
+                <button id="btnReadCurrentTab" type="button" class="btn btn-ghost btn-sm">
+                  <i class="fa-solid fa-wand-magic-sparkles"></i>
+                  Read Current Tab
+                </button>
+                <button id="btnGetDetails" type="button" class="btn btn-primary">
+                  <i class="fa-solid fa-info-circle"></i>
+                  Get App Details
+                </button>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field-group">
+                <label for="versionSelect">Available Versions</label>
+                <select id="versionSelect" class="field-select" disabled>
+                  <option value="">Click Get App Details to load versions</option>
+                </select>
+              </div>
+            </div>
+
+            <hr class="section-divider" />
+
+            <div class="field-row">
+              <div class="field-group app-search-wrapper">
+                <label for="appNameSearch">Search by App Name</label>
+                <input
+                  type="text"
+                  id="appNameSearch"
+                  class="field-input"
+                  placeholder="e.g. Purchase Order, Manage Sales..."
+                  autocomplete="off"
+                />
+                <div id="appSearchResults" class="app-search-results hidden"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- App Details Section -->
+          <div id="appDetailsSection" class="card hidden">
+            <h3>App Details</h3>
+            <div id="appDetailsContent">
+              <!-- Details will be populated here -->
+            </div>
+          </div>
+        </div>
+
+        <!-- ─────────────────────────────────────────────
+           Tab 3 · Support Links
+           ───────────────────────────────────────────── -->
+        <div
+          class="bhoechie-tab-content"
+          id="tab-support"
+          role="tabpanel"
+          aria-labelledby="tab-support-btn"
+        >
+          <h2 class="tab-title">Support Links</h2>
+
+          <p class="section-label">General</p>
+          <ul class="link-list">
+            <li>
+              <a
+                href="https://fioriappslibrary.hana.ondemand.com/sap/fix/externalViewer/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <i class="fa-solid fa-book-open"></i>
+                SAP Fiori Apps Reference Library
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://help.sap.com/viewer/a7b390faab1140c087b8926571e942b7/202110.000/en-US/2e034767ee0c4d43a5159ce4a4c014f5.html"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <i class="fa-solid fa-file-lines"></i>
+                Fiori Launchpad User Guide
+              </a>
+            </li>
+          </ul>
+
+          <p class="section-label">For Developers</p>
+          <ul class="link-list">
+            <li>
+              <a
+                href="https://experience.sap.com/fiori-design-web/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <i class="fa-solid fa-palette"></i>
+                Fiori Design Guidelines
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://wiki.scn.sap.com/wiki/display/Fiori/SAP+Fiori+for+S4HANA"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <i class="fa-solid fa-globe"></i>
+                SAP Fiori for S/4HANA Wiki
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://wiki.scn.sap.com/wiki/display/Fiori/Fiori+elements"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <i class="fa-solid fa-layer-group"></i>
+                Fiori Elements Wiki
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://sapui5.hana.ondemand.com/#/topic"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <i class="fa-solid fa-code"></i>
+                UI5 Documentation
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- ─────────────────────────────────────────────
            Tab 4 · Coming Soon
            ───────────────────────────────────────────── -->
-      <div class="bhoechie-tab-content">
-        <div class="empty-state">
-          <div class="empty-icon">
-            <i class="fa-solid fa-hammer"></i>
+        <div
+          class="bhoechie-tab-content"
+          id="tab-more"
+          role="tabpanel"
+          aria-labelledby="tab-more-btn"
+        >
+          <div class="empty-state">
+            <div class="empty-icon">
+              <i class="fa-solid fa-hammer"></i>
+            </div>
+            <h3>New Features Coming Soon</h3>
+            <p>More productivity tools are on the way.</p>
           </div>
-          <h3>New Features Coming Soon</h3>
-          <p>More productivity tools are on the way.</p>
         </div>
       </div>
+      <!-- /.bhoechie-tab -->
+    </div>
+    <!-- /.app-layout -->
 
+    <footer class="app-footer">
+      <div id="resizeHandle" class="resize-handle" title="Drag to resize"></div>
+    </footer>
 
-    </div><!-- /.bhoechie-tab -->
-  </div><!-- /.app-layout -->
-
-  <footer class="app-footer">
-    <div id="resizeHandle" class="resize-handle" title="Drag to resize"></div>
-  </footer>
-
-  <!-- ── Manage Configuration Modal ─────────────────── -->
-  <div id="configModal" class="modal-overlay">
-    <div class="modal-panel">
-
-      <div class="modal-header">
-        <span class="modal-title">
-          <i class="fa-solid fa-sliders"></i> Manage Configuration
-        </span>
-        <button class="btn-close" id="btnCloseModal" title="Close">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-
-      <div class="modal-body">
-
-        <!-- System selector row -->
-        <div class="modal-system-bar">
-          <select id="modalSystemSelect" class="field-select modal-system-select"></select>
-          <button id="btnAddSystem" class="btn btn-ghost btn-sm" title="Add new system">
-            <i class="fa-solid fa-plus"></i> New
-          </button>
-          <button id="btnDeleteSystem" class="btn btn-ghost btn-sm btn-warn" title="Delete this system">
-            <i class="fa-solid fa-trash"></i>
+    <!-- ── Manage Configuration Modal ─────────────────── -->
+    <div
+      id="configModal"
+      class="modal-overlay"
+      role="dialog"
+      aria-modal="false"
+      aria-labelledby="configModalTitle"
+    >
+      <div class="modal-panel">
+        <div class="modal-header">
+          <span class="modal-title" id="configModalTitle">
+            <i class="fa-solid fa-sliders"></i> Manage Auto Login Configuration
+          </span>
+          <button class="btn-close" id="btnCloseModal" title="Close" aria-label="Close">
+            <i class="fa-solid fa-xmark"></i>
           </button>
         </div>
 
-        <!-- System fields -->
-        <div class="modal-fields">
-          <div class="field-group">
-            <label for="modalSysId">System ID</label>
-            <input type="text" id="modalSysId" class="field-input" placeholder="e.g. S4H_PROD">
+        <div class="modal-body">
+          <!-- System selector row -->
+          <div class="modal-system-bar">
+            <select id="modalSystemSelect" class="field-select modal-system-select"></select>
+            <button id="btnAddSystem" class="btn btn-ghost btn-sm" title="Add new system">
+              <i class="fa-solid fa-plus"></i> New
+            </button>
+            <button
+              id="btnDeleteSystem"
+              class="btn btn-ghost btn-sm btn-warn"
+              title="Delete this system"
+            >
+              <i class="fa-solid fa-trash"></i>
+            </button>
           </div>
-          <div class="field-group">
-            <label for="modalSysUrl">Launchpad URL</label>
-            <input type="text" id="modalSysUrl" class="field-input" placeholder="https://host/sap/bc/ui2/flp">
+
+          <!-- System fields -->
+          <div class="modal-fields">
+            <div class="field-group">
+              <label for="modalSysId">System ID</label>
+              <input type="text" id="modalSysId" class="field-input" placeholder="e.g. S4H_PROD" />
+            </div>
+            <div class="field-group">
+              <label for="modalSysUrl">Launchpad URL</label>
+              <input
+                type="text"
+                id="modalSysUrl"
+                class="field-input"
+                placeholder="https://host/sap/bc/ui2/flp"
+              />
+            </div>
+            <div class="field-group">
+              <label for="modalSysDesc">Description (Quick Link label)</label>
+              <input
+                type="text"
+                id="modalSysDesc"
+                class="field-input"
+                placeholder="e.g. Production System"
+              />
+            </div>
           </div>
-          <div class="field-group">
-            <label for="modalSysDesc">Description (Quick Link label)</label>
-            <input type="text" id="modalSysDesc" class="field-input" placeholder="e.g. Production System">
+
+          <!-- Users section -->
+          <div class="modal-users-header">
+            <span class="section-label">Users</span>
+            <button id="btnAddUser" class="btn btn-ghost btn-sm">
+              <i class="fa-solid fa-user-plus"></i> Add User
+            </button>
+          </div>
+
+          <div class="users-col-headers">
+            <span>Username</span>
+            <span>Password</span>
+            <span>Lang</span>
+            <span></span>
+          </div>
+
+          <div id="modalUsersContainer" class="users-container"></div>
+        </div>
+        <!-- /.modal-body -->
+
+        <div class="modal-footer">
+          <div class="modal-footer-left">
+            <button id="uploadSettings" class="btn btn-ghost" title="Upload Configuration File">
+              <i class="fa-solid fa-upload"></i> Upload
+            </button>
+            <button
+              id="btndownloadsettingstemplate"
+              class="btn btn-ghost"
+              title="Download Configuration Template"
+            >
+              <i class="fa-solid fa-download"></i> Download
+            </button>
+          </div>
+          <div class="modal-footer-right">
+            <button id="btnCancelModal" class="btn btn-ghost">Cancel</button>
+            <button id="btnSaveConfig" class="btn btn-primary">
+              <i class="fa-solid fa-floppy-disk"></i> Save
+            </button>
           </div>
         </div>
+      </div>
+      <!-- /.modal-panel -->
+    </div>
+    <!-- /#configModal -->
 
-        <!-- Users section -->
-        <div class="modal-users-header">
-          <span class="section-label" style="margin:0">Users</span>
-          <button id="btnAddUser" class="btn btn-ghost btn-sm">
-            <i class="fa-solid fa-user-plus"></i> Add User
+    <!-- ── Manage Bookmarks Modal ────────────────────── -->
+    <div
+      id="bookmarksModal"
+      class="modal-overlay"
+      role="dialog"
+      aria-modal="false"
+      aria-labelledby="bookmarksModalTitle"
+    >
+      <div class="modal-panel">
+        <div class="modal-header">
+          <span class="modal-title" id="bookmarksModalTitle">
+            <i class="fa-solid fa-bookmark"></i> Manage Bookmarks
+          </span>
+          <button class="btn-close" id="btnCloseBookmarksModal" title="Close" aria-label="Close">
+            <i class="fa-solid fa-xmark"></i>
           </button>
         </div>
 
-        <div class="users-col-headers">
-          <span>Username</span>
-          <span>Password</span>
-          <span>Lang</span>
-          <span></span>
+        <div class="modal-body">
+          <div class="toolbar">
+            <button
+              id="uploadFavApps"
+              class="btn btn-ghost btn-sm"
+              title="Upload Favorite Apps Settings File"
+            >
+              <i class="fa-solid fa-upload"></i> Upload
+            </button>
+            <button
+              id="btnDownloadFavAppTemplate"
+              class="btn btn-ghost btn-sm"
+              title="Download Bookmarks"
+            >
+              <i class="fa-solid fa-download"></i> Download
+            </button>
+            <button id="btnResetFav" class="btn btn-ghost btn-sm btn-warn" title="Clear Bookmarks">
+              <i class="fa-solid fa-rotate"></i> Clear Bookmarks
+            </button>
+          </div>
         </div>
-
-        <div id="modalUsersContainer" class="users-container"></div>
-
-      </div><!-- /.modal-body -->
-
-      <div class="modal-footer">
-        <button id="btnCancelModal" class="btn btn-ghost">Cancel</button>
-        <button id="btnSaveConfig" class="btn btn-primary">
-          <i class="fa-solid fa-floppy-disk"></i> Save
-        </button>
       </div>
+      <!-- /.modal-panel -->
+    </div>
+    <!-- /#bookmarksModal -->
 
-    </div><!-- /.modal-panel -->
-  </div><!-- /#configModal -->
+    <!-- ── Confirm Dialog ─────────────────────────────────── -->
+    <div
+      id="confirmDialog"
+      class="modal-overlay"
+      role="alertdialog"
+      aria-modal="false"
+      aria-labelledby="confirmTitle"
+      aria-describedby="confirmMessage"
+    >
+      <div class="modal-panel confirm-panel">
+        <div class="modal-header">
+          <span class="modal-title">
+            <i class="fa-solid fa-triangle-exclamation"></i> <span id="confirmTitle">Confirm</span>
+          </span>
+        </div>
+        <div class="modal-body">
+          <p id="confirmMessage"></p>
+        </div>
+        <div class="modal-footer">
+          <div class="modal-footer-right">
+            <button id="confirmCancel" class="btn btn-ghost">Cancel</button>
+            <button id="confirmOk" class="btn btn-primary btn-warn-solid">Delete</button>
+          </div>
+        </div>
+      </div>
+    </div>
 
-  <script src="script/templatenav.js"></script>
-  <script src="script/autologin.js"></script>
-  <script src="script/favoriteapps.js"></script>
-  <script src="script/manageconfig.js"></script>
-  <script src="script/resize.js"></script>
-
-</body>
-
+    <!-- All modules loaded via ES6 entry point -->
+    <script type="module" src="script/main.js"></script>
+  </body>
 </html>

@@ -1,7 +1,8 @@
 {
-  "favapps": [{
+  "favapps": [
+    {
       "appname": "Home",
       "apphash": "#Shell-home"
-    } 
+    }
   ]
 }

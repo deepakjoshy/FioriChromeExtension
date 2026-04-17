@@ -1,414 +1,457 @@
-var globalsettingsdata;
-var globalopentabs = [];
+import { FioriCrypto } from './crypto.js';
+import { Toast } from './notification.js';
+import { Logger } from './logger.js';
+import Validators from './validators.js';
+import { refreshModalSettings } from './manageconfig.js';
+import { STORAGE_KEYS } from './constants.js';
+import { downloadJson } from './download.js';
 
-var sharepointlogininfo = [];
+// Module namespace for AutoLogin functionality
+export const AutoLoginModule = {
+  settingsData: null,
+  currentUserSelection: {
+    system: '',
+    url: '',
+    username: '',
+    password: '',
+    language: '',
+    tabid: '',
+  },
+  currentURLData: {
+    url: '',
+    hash: '',
+    domain: '',
+    origin: '',
+    protocol: '',
+  },
+};
 
-document.addEventListener(
-  "DOMContentLoaded",
-  function() {
+export function initAutoLogin() {
+  refreshAutoLogin();
 
-    init(); //initialise the UI on Page Load
+  document.getElementById('btnAutoLogin').addEventListener('click', btnAutoLoginClick);
+  document.getElementById('uploadSettings').addEventListener('click', uploadSettingsClick);
+  document
+    .getElementById('btndownloadsettingstemplate')
+    .addEventListener('click', btndownloadsettingstemplateClick);
 
-    document
-      .getElementById("btnAutoLogin")
-      .addEventListener("click", btnAutoLoginClick);
+  // Custom dropdown behavior
+  initCustomSelect('systemselect', onSystemSelectChange);
+  initCustomSelect('userselect', onUserSelectChange);
+}
 
-    document
-      .getElementById("uploadSettings")
-      .addEventListener("click", uploadSettingsClick);
+// Generic custom dropdown helpers
+function initCustomSelect(name, onChange) {
+  const wrapper = document.getElementById(name + '-wrapper');
+  const trigger = document.getElementById(name + '-trigger');
+  const optionsList = document.getElementById(name + '-options');
 
-    document
-      .getElementById("btndownloadsettingstemplate")
-      .addEventListener("click", btndownloadsettingstemplateClick);
+  trigger.addEventListener('click', () => {
+    // Close any other open custom selects first
+    document.querySelectorAll('.custom-select.open').forEach((el) => {
+      if (el !== wrapper) el.classList.remove('open');
+    });
+    wrapper.classList.toggle('open');
+  });
 
-    if (document.getElementById("debug")) {
-      document.getElementById("debug")
-        .addEventListener("click", debugInit);
+  trigger.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      wrapper.classList.toggle('open');
+    } else if (e.key === 'Escape') {
+      wrapper.classList.remove('open');
+    }
+  });
+
+  optionsList.addEventListener('click', (e) => {
+    const li = e.target.closest('li');
+    if (!li) return;
+    setCustomSelectValue(name, li.dataset.value);
+    wrapper.classList.remove('open');
+    onChange();
+  });
+
+  // Close on outside click
+  document.addEventListener('click', (e) => {
+    if (!wrapper.contains(e.target)) {
+      wrapper.classList.remove('open');
+    }
+  });
+}
+
+function setCustomSelectValue(name, value) {
+  const hidden = document.getElementById(name);
+  hidden.value = value;
+  const label = document.getElementById(name + '-label');
+  const optionsList = document.getElementById(name + '-options');
+  const li = optionsList.querySelector(`li[data-value="${CSS.escape(value)}"]`);
+  label.innerHTML = li ? li.innerHTML : '';
+}
+
+function clearCustomSelect(name) {
+  document.getElementById(name).value = '';
+  document.getElementById(name + '-label').innerHTML = '';
+  document.getElementById(name + '-options').innerHTML = '';
+}
+
+function addCustomOption(name, value, text) {
+  const optionsList = document.getElementById(name + '-options');
+  const li = document.createElement('li');
+  li.dataset.value = value;
+  li.textContent = text;
+  optionsList.appendChild(li);
+}
+
+function addUserOption(username, language, index) {
+  const optionsList = document.getElementById('userselect-options');
+  const li = document.createElement('li');
+  li.dataset.value = String(index);
+
+  const nameSpan = document.createElement('span');
+  nameSpan.textContent = username;
+  li.appendChild(nameSpan);
+
+  if (language) {
+    const langSpan = document.createElement('span');
+    langSpan.className = 'lang-tag';
+    langSpan.textContent = language;
+    li.appendChild(langSpan);
+  }
+
+  optionsList.appendChild(li);
+}
+
+// Upload Settings Click Action
+function uploadSettingsClick() {
+  const fileChooser = document.createElement('input');
+  fileChooser.type = 'file';
+  fileChooser.accept = '.json';
+  fileChooser.addEventListener('change', function () {
+    const settingsfile = this.files[0];
+
+    if (settingsfile.size > 1024 * 1024) {
+      Toast.error('File size exceeds 1MB');
+      return;
     }
 
-
-    document
-      .getElementById("btnAppSearch")
-      .addEventListener("click", btnAppSearchClick);
-
-
-  },
-  false
-);
-
-
-// initializing Object
-var currentUserSelection = {
-  system: "",
-  url: "",
-  username: "",
-  password: "",
-  language: "",
-  tabid: ""
-};
-
-var globalcurrentURLData = {
-  url: "",
-  hash: "",
-  domain: "",
-  origin: "",
-  protocol: ""
-};
-
-
-function debugInit() {
-  debugger;
-  // document.getElementById("btnAddToFav").disabled = true;
-  // $("#btnAddToFav").removeClass("blockbutton");
-  // $("#btnAddToFav").addClass("blockbuttondisabled");
-
-  init();
-
-}
-
-
-function btnAppSearchClick()
-{
-
-var AppID = document.getElementById("FAppId").value;
-var Link = "https://fioriappslibrary.hana.ondemand.com/sap/fix/externalViewer/#/detail/Apps('" + AppID + "')/S21OP";
-window.open(Link);
-
-
-}
-
-
-
-//Encypt Data
-function encryptdata(message) {
-  try {
-    return CryptoJS.AES.encrypt(message, "pass").toString();
-  } catch (e) {}
-}
-
-//Decrypt Data
-function decryptdata(message) {
-  try {
-    return CryptoJS.AES.decrypt(message, "pass").toString(CryptoJS.enc.Utf8);
-  } catch (e) {}
-}
-
-
-//Upload Setting CLick Action
-function uploadSettingsClick() {
-  var fileChooser = document.createElement("input");
-  fileChooser.type = "file";
-  fileChooser.addEventListener("change", function() {
-    debugger;
-    var settingsfile = this.files[0];
-    var reader = new FileReader();
-    reader.onload = function(e) {
-      var filedata = e.target.result;
+    if (!settingsfile.name.endsWith('.json')) {
+      Toast.error('Please upload a valid JSON file');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      const filedata = e.target.result;
 
       try {
-        JSON.parse(filedata);
+        const parsed = JSON.parse(filedata);
 
-        var encryptedfiledata = encryptdata(filedata);
-        localStorage.setItem("settingsdata", encryptedfiledata)
+        const structureCheck = Validators.settingsStructure(parsed);
+        if (!structureCheck.valid) {
+          Toast.error(structureCheck.error);
+          return;
+        }
 
-
-        init(); //initialise the UI on Page Load
-        alert("User Data Uploaded Sucessfully");
+        const encrypted = await FioriCrypto.encryptSettings(filedata);
+        await chrome.storage.local.set({ [STORAGE_KEYS.SETTINGS]: encrypted });
+        await refreshAutoLogin();
+        Toast.success('Settings uploaded successfully');
+        Logger.info('Settings file uploaded and encrypted');
+        if (document.getElementById('configModal').classList.contains('active')) {
+          refreshModalSettings();
+        }
       } catch (error) {
-        alert(error);
+        if (error instanceof SyntaxError) {
+          Toast.error('Invalid JSON: ' + error.message);
+          Logger.error('Settings file parsing failed', error);
+        } else {
+          Toast.error('Failed to encrypt or save settings.');
+          Logger.error('Settings encryption/storage failed', error);
+        }
       }
     };
     reader.readAsText(settingsfile);
   });
-  var form = document.createElement("form");
-  form.appendChild(fileChooser);
   fileChooser.click();
 }
 
-
-
 // Action on Click of Auto Login Button
-// Send Message to Background Script to Open New Tab and Login
-function btnAutoLoginClick() {
-
-  debugger;
-
-  globalcurrentURLData = {
-    url: "",
-    hash: "",
-    domain: "",
-    origin: ""
+async function btnAutoLoginClick() {
+  AutoLoginModule.currentURLData = {
+    url: '',
+    hash: '',
+    domain: '',
+    origin: '',
   };
 
-  if (currentUserSelection.system != '' && currentUserSelection.password != '') {
-
-    var tempurlobj = new URL(currentUserSelection.url);
-    globalcurrentURLData.url = currentUserSelection.url;
-    globalcurrentURLData.origin = tempurlobj.origin;
-    globalcurrentURLData.domain = tempurlobj.hostname;
-    globalcurrentURLData.protocol = tempurlobj.protocol;
-
-    chrome.cookies.getAll({
-      url: globalcurrentURLData.origin
-    }, function(cookies) {
-
-      for (var j = 0; j < cookies.length; j++) {
-        chrome.cookies.remove({
-          "url": globalcurrentURLData.origin,
-          "name": cookies[j].name
-        });
-      }
-
-      chrome.runtime.sendMessage({
-          message: "AutoLoginClick",
-          username: currentUserSelection.username,
-          password: currentUserSelection.password,
-          language: currentUserSelection.language,
-          url: currentUserSelection.url,
-          origin: globalcurrentURLData.origin,
-          tabid: currentUserSelection.tabid
-        },
-        response => {
-          console.log(response.message);
-        }
-      );
-    });
-  }
-}
-
-
-
-function sharepointFetch(usersettings) {
-  debugger;
-
-  var updatedusersettings = [];
-
- if(usersettings.hasOwnProperty('sharepoint'))
- {
-  if (usersettings.sharepoint.client_id) {
-
-    var settings = {
-      "url": "https://accounts.accesscontrol.windows.net/3cbcc3d3-094d-4006-9849-0d11d61f484d/tokens/OAuth/2/",
-      "method": "POST",
-      "timeout": 0,
-      "headers": {
-        "Content-Type": "application/x-www-form-urlencoded",
-        "Accept": "application/json;odata=verbose"
-      },
-      "data": {
-        "grant_type": "client_credentials",
-        "client_id": usersettings.sharepoint.client_id,
-        "client_secret": usersettings.sharepoint.client_secret,
-        "resource": usersettings.sharepoint.resource,
-      }
-    };
-
-    $.ajax(settings).done(function(response) {
-      var auth;
-      auth = 'Bearer ' + response.access_token;
-      var settings = {
-        "url": "SHAREPOINT LIST URL HERE",
-        "method": "GET",
-        "timeout": 0,
-        "headers": {
-          "Content-Type": "application/json;odata=verbose",
-          "Accept": "application/json;odata=verbose",
-          "Authorization": auth
-        },
-      };
-
-      $.ajax(settings).done(function(response) {
-        console.log(response);
-        sharepointresponse = response;
-
-        for (var j = 0; j < sharepointresponse.d.results.length; j++) { //Loop at Sharepoint Data
-          var obj = sharepointresponse.d.results[j];
-          for (var i = 0; i < usersettings.system.length; i++) { //Loop at current settings data
-            if (usersettings.system[i].sys_id == obj.Title) {
-              var tmp = {};
-              usersettings.system[i].users.push({
-                "username": obj.UserName,
-                "password": obj.Password
-              });
-            }
-          }
-        }
-      });
-    });
-  }
-}
-}
-
-
-
-// Init function
-// Reads the Settings file
-// Updates the UI
-function init() {
-
-  var localusersettingsstrencypted = localStorage.getItem("settingsdata");
-  var localusersettingsstr = decryptdata(localusersettingsstrencypted);
-
-  try {
-    var localusersettings = JSON.parse(localusersettingsstr);
-  } catch (e) {
+  if (
+    AutoLoginModule.currentUserSelection.system === '' ||
+    AutoLoginModule.currentUserSelection.password === ''
+  ) {
+    Toast.warning('Please select a system and user before logging in.');
+    Logger.warn('Auto-login skipped: system or password not set');
     return;
   }
 
-  sharepointFetch(localusersettings);
+  const urlValidation = Validators.url(AutoLoginModule.currentUserSelection.url);
+  if (!urlValidation.valid) {
+    Toast.error(urlValidation.error);
+    Logger.error('Invalid URL for auto-login', AutoLoginModule.currentUserSelection.url);
+    return;
+  }
 
-  if (localusersettings) { //if localStrage has settings
-    fillDetails(localusersettings);
-    createQuickLinks(localusersettings);
-  } else { //Get Settings from  settings file
-    $.getJSON(chrome.extension.getURL("./settings.json"), function(settings) {
+  let tempurlobj;
+  try {
+    tempurlobj = new URL(AutoLoginModule.currentUserSelection.url);
+  } catch (e) {
+    Toast.error('Invalid URL format. Please check your system configuration.');
+    Logger.error('URL parsing failed', e);
+    return;
+  }
+
+  AutoLoginModule.currentURLData.url = AutoLoginModule.currentUserSelection.url;
+  AutoLoginModule.currentURLData.origin = tempurlobj.origin;
+  AutoLoginModule.currentURLData.domain = tempurlobj.hostname;
+  AutoLoginModule.currentURLData.protocol = tempurlobj.protocol;
+
+  Logger.info('Auto-login initiated', {
+    system: AutoLoginModule.currentUserSelection.system,
+    user: AutoLoginModule.currentUserSelection.username,
+  });
+
+  if (chrome?.cookies?.getAll) {
+    try {
+      const cookies = await chrome.cookies.getAll({ url: AutoLoginModule.currentURLData.origin });
+      await Promise.all(
+        cookies.map((cookie) =>
+          chrome.cookies
+            .remove({ url: AutoLoginModule.currentURLData.origin, name: cookie.name })
+            .catch((err) => Logger.warn('Cookie removal failed', err))
+        )
+      );
+    } catch (e) {
+      Logger.warn('Cookie clearing failed, proceeding with login', e);
+    }
+  }
+
+  try {
+    const response = await chrome.runtime.sendMessage({
+      message: 'AutoLoginClick',
+      username: AutoLoginModule.currentUserSelection.username,
+      password: AutoLoginModule.currentUserSelection.password,
+      language: AutoLoginModule.currentUserSelection.language,
+      url: AutoLoginModule.currentUserSelection.url,
+      origin: AutoLoginModule.currentURLData.origin,
+      tabid: AutoLoginModule.currentUserSelection.tabid,
+    });
+    if (response) Logger.info('Service worker response', response.message);
+  } catch (err) {
+    Logger.error('Auto-login message failed', err);
+  } finally {
+    // Credentials handed off to service worker — scrub from popup memory
+    AutoLoginModule.currentUserSelection.password = '';
+  }
+}
+
+// Read stored settings and refresh UI. Exported for manageconfig.js after save.
+export async function refreshAutoLogin() {
+  const result = await chrome.storage.local.get(STORAGE_KEYS.SETTINGS);
+  const raw = result[STORAGE_KEYS.SETTINGS] || null;
+
+  if (!raw) {
+    try {
+      const r = await fetch(chrome.runtime.getURL('./settings.json'));
+      if (!r.ok) throw new Error('Failed to load bundled settings: HTTP ' + r.status);
+      const settings = await r.json();
       fillDetails(settings);
       createQuickLinks(settings);
+      Logger.info('Loaded default settings');
+    } catch (error) {
+      Toast.error('Could not load default settings.');
+      Logger.error('Default settings fetch failed', error);
+    }
+    updateAutoLoginButtonState();
+    return;
+  }
+
+  try {
+    const jsonStr = await FioriCrypto.decryptSettings(raw);
+    const localusersettings = JSON.parse(jsonStr);
+    fillDetails(localusersettings);
+    createQuickLinks(localusersettings);
+    updateAutoLoginButtonState();
+    Logger.info('Settings loaded successfully', {
+      systemCount: localusersettings.system.length,
     });
+  } catch {
+    Toast.error('Failed to decrypt settings. Please re-upload your settings file.');
+    Logger.error('Settings decryption failed');
+    chrome.storage.local.remove(STORAGE_KEYS.SETTINGS);
   }
-
-  function fillDetails(usersettings) { // Fill dropdown according to user data
-    debugger;
-    globalsettingsdata = usersettings;
-    $('#systemselect').empty();
-    $('#userselect').empty();
-    $(".systemselect").append($('<option></option>').val('').html('')); //empty intial row
-    if (usersettings.system)
-      $.each(usersettings.system, function(i, p) {
-        $(".systemselect").append($('<option></option>').val(p.sys_id).html(p.sys_id));
-      });
-  }
-
 }
 
+function fillDetails(usersettings) {
+  AutoLoginModule.settingsData = usersettings;
+  clearCustomSelect('systemselect');
+  clearCustomSelect('userselect');
+  if (usersettings.system && usersettings.system.length > 0) {
+    usersettings.system.forEach((p) => addCustomOption('systemselect', p.sys_id, p.sys_id));
+    // Select the first system by default
+    setCustomSelectValue('systemselect', usersettings.system[0].sys_id);
+    // Populate user dropdown for the first system
+    if (usersettings.system[0].users && usersettings.system[0].users.length > 0) {
+      usersettings.system[0].users.forEach((u, i) => addUserOption(u.username, u.language || '', i));
+      // Select the first user by default
+      setCustomSelectValue('userselect', '0');
+      // Populate currentUserSelection so the first Auto Login click works
+      // without requiring the user to manually re-open the dropdowns.
+      onUserSelectChange();
+    }
+  }
+  updateAutoLoginButtonState();
+}
 
+function updateAutoLoginButtonState() {
+  const systemEl = document.getElementById('systemselect');
+  const userEl = document.getElementById('userselect');
+  const systemSelected = systemEl.value && systemEl.value !== '';
+  const userSelected = userEl.value && userEl.value !== '';
+  const btn = document.getElementById('btnAutoLogin');
+  btn.disabled = !(systemSelected && userSelected);
+}
 
-
-// Create Quick Links Anchor Tags
 function createQuickLinks(usersettings) {
-  $('#quicklinkscontainer').empty();
-  if (usersettings.system)
-    $.each(usersettings.system, function(i, p) {
+  const container = document.getElementById('quicklinkscontainer');
+  container.innerHTML = '';
+  if (usersettings.system) {
+    usersettings.system.forEach((p) => {
       if (p.description) {
-        $('#quicklinkscontainer').append(
-          $(document.createElement('a')).prop({
-            href: p.url,
-            innerHTML: p.description,
-            target: "_blank",
-            style: "font-size:12px;color: #5A55A3;display:block" //new line
-          })
-        );
+        const a = document.createElement('a');
+        a.href = p.url;
+        a.textContent = p.description;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.className = 'quick-link';
+        container.appendChild(a);
       }
     });
+  }
 }
 
-
-
-
-//  On Change of System in the Dropdown -> Update User Dropdown
-$(".userselect-container").on("change", ".systemselect", function(e) {
-  $('#userselect').empty();
-  settings = globalsettingsdata;
-  if (settings.system)
-    $.each(settings.system, function(i, p) {
-      if ($('.systemselect').val() == p.sys_id) {
-        $(".userselect").append($('<option></option>').val('').html('')); //empty intial row
-        if (p.users)
-          $.each(p.users, function(i, p) {
-            $(".userselect").append($('<option></option>').val(p.username).html(p.username));
-          });
+function onSystemSelectChange() {
+  const systemEl = document.getElementById('systemselect');
+  clearCustomSelect('userselect');
+  const settings = AutoLoginModule.settingsData;
+  if (settings.system) {
+    settings.system.forEach((p) => {
+      if (systemEl.value === p.sys_id) {
+        if (p.users) {
+          p.users.forEach((u, i) => addUserOption(u.username, u.language || '', i));
+        }
       }
     });
-});
+  }
 
+  AutoLoginModule.currentUserSelection.username = '';
+  AutoLoginModule.currentUserSelection.password = '';
+  AutoLoginModule.currentUserSelection.language = '';
 
+  Logger.info('System selection changed', { system: systemEl.value });
+  updateAutoLoginButtonState();
+}
 
+function onUserSelectChange() {
+  const systemEl = document.getElementById('systemselect');
+  const userEl = document.getElementById('userselect');
+  const userIndex = parseInt(userEl.value, 10);
+  const settings = AutoLoginModule.settingsData;
 
-// On change of User
-// Get current selection into global variable
-$(".userselect-container").on("change", ".userselect", function(e) {
-  currentUserSelection.username = $('.userselect').val();
-  settings = globalsettingsdata;
-  $.each(settings.system, function(i, p) {
-    if ($('.systemselect').val() == p.sys_id) {
-      currentUserSelection.url = p.url;
-      currentUserSelection.system = $('.systemselect').val();
-      $.each(p.users, function(i, p) {
-        if ($('.userselect').val() == p.username) {
-          currentUserSelection.password = p.password;
-          if ( !!p.language )
+  AutoLoginModule.currentUserSelection.username = '';
+  AutoLoginModule.currentUserSelection.password = '';
+  AutoLoginModule.currentUserSelection.language = '';
+
+  settings.system.forEach((p) => {
+    if (systemEl.value === p.sys_id) {
+      AutoLoginModule.currentUserSelection.url = p.url;
+      AutoLoginModule.currentUserSelection.system = systemEl.value;
+      if (p.users && p.users[userIndex]) {
+        const u = p.users[userIndex];
+        AutoLoginModule.currentUserSelection.username = u.username;
+        AutoLoginModule.currentUserSelection.password = u.password;
+        if (u.language) {
+          AutoLoginModule.currentUserSelection.language = u.language;
+        }
+      }
+    }
+  });
+
+  Logger.info('User selection changed', {
+    system: systemEl.value,
+    user: userEl.value,
+  });
+  updateAutoLoginButtonState();
+}
+
+// Download Settings: configured data if available, otherwise a template
+async function btndownloadsettingstemplateClick() {
+  try {
+    const result = await chrome.storage.local.get(STORAGE_KEYS.SETTINGS);
+    const raw = result[STORAGE_KEYS.SETTINGS] || null;
+
+    if (raw) {
+      try {
+        const jsonStr = await FioriCrypto.decryptSettings(raw);
+        await downloadJson(jsonStr, 'Settings.json');
+        Logger.info('Settings downloaded');
+      } catch {
+        Toast.error('Failed to decrypt settings. Downloading template instead.');
+        Logger.warn('Settings decryption failed during download');
+        await downloadTemplate();
+      }
+    } else {
+      await downloadTemplate();
+    }
+  } catch (error) {
+    Toast.error('Could not read stored settings.');
+    Logger.error('Storage read failed during download', error);
+    await downloadTemplate();
+  }
+}
+
+function downloadTemplate() {
+  const templateObj = {
+    system: [
+      {
+        sys_id: 'System 1 ID Here',
+        users: [
           {
-            currentUserSelection.language = p.language;
-          }
-
-        }
-      });
-    }
-  });
-});
-
-
-
-// Fill System Details in the Drop Down
-function fillSystemDetails() {
-  $.getJSON(chrome.extension.getURL("./settings.json"), function(settings) {
-    globalsettingsdata = settings;
-    $('#systemselect').empty();
-    $(".systemselect").append($('<option></option>').val('').html('')); //empty intial row
-    if (settings.system)
-      $.each(settings.system, function(i, p) {
-        $(".systemselect").append($('<option></option>').val(p.sys_id).html(p.sys_id));
-      });
-  });
-}
-
-
-
-// Download Settings Template File
-function btndownloadsettingstemplateClick() {
-  var jsonstr = `{
-  "system": [
-    {
-      "sys_id": "System 1 ID Here",
-      "users": [
-        {
-          "username": "SampleUserId1",
-          "password": "SampleUserId1Password",
-          "language": "EN"    //Optional parameter, remove this for faster login with default language
-        },
-        {
-          "username": "SampleUserId2",
-          "password": "SampleUserId2Password" 
-        }
-      ],
-      "url": "Lauchpad URL Here",
-      "description": "System 1 Description Here"
-    },
-    {
-      "sys_id": "System 2 ID Here",
-      "users": [
-        {
-          "username": "SampleUserId1",
-          "password": "SampleUserId1Password" 
-        },
-        {
-          "username": "SampleUserId2",
-          "password": "SampleUserId2Password" 
-        }
-      ],
-      "url": "Lauchpad URL Here",
-      "description": "System 2 Description Here"
-    }
-  ]
-}`;
-
-  var blob = new Blob([jsonstr], {
-    type: "application/json"
-  });
-
-  var url = URL.createObjectURL(blob);
-  chrome.downloads.download({
-    url: url,
-    filename: "Settings_Template.json"
-  });
+            username: 'SampleUserId1',
+            password: 'SampleUserId1Password',
+            language: 'EN',
+          },
+          {
+            username: 'SampleUserId2',
+            password: 'SampleUserId2Password',
+          },
+        ],
+        url: 'Launchpad URL Here',
+        description: 'System 1 Description Here',
+      },
+      {
+        sys_id: 'System 2 ID Here',
+        users: [
+          {
+            username: 'SampleUserId1',
+            password: 'SampleUserId1Password',
+          },
+          {
+            username: 'SampleUserId2',
+            password: 'SampleUserId2Password',
+          },
+        ],
+        url: 'Launchpad URL Here',
+        description: 'System 2 Description Here',
+      },
+    ],
+  };
+  return downloadJson(JSON.stringify(templateObj, null, 2), 'Settings_Template.json');
 }

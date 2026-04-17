@@ -1,0 +1,262 @@
+/**
+ * service-worker.js
+ * Background service worker for Fiori Tools (MV3 module worker).
+ */
+
+import { Logger } from './script/logger.js';
+
+chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
+  switch (msg.message) {
+  case 'AutoLoginClick':
+    handleAutoLoginClick(msg, sendResponse);
+    return true; // keep the channel open for the async response
+
+  case 'hashchanger':
+    handleHashChanger(msg);
+    sendResponse('');
+    return false;
+
+  case 'PingSystem':
+    handlePingSystem(msg, sendResponse);
+    return true; // async response
+
+  default:
+    sendResponse('');
+    return false;
+  }
+});
+
+async function handleAutoLoginClick(msg, sendResponse) {
+  Logger.info('Auto-login initiated for', msg.origin);
+
+  try {
+    const existingTabs = await chrome.tabs.query({ url: msg.origin + '/*' });
+    if (existingTabs.length > 0) {
+      Logger.info('Closing existing tab(s) for origin', existingTabs.length);
+      await Promise.all(
+        existingTabs.map((t) =>
+          chrome.tabs.remove(t.id).catch((err) => Logger.warn('Could not close tab', err.message))
+        )
+      );
+    }
+  } catch (err) {
+    Logger.warn('Tab query failed', err.message);
+  }
+
+  let createdTab;
+  try {
+    createdTab = await chrome.tabs.create({ active: true, url: msg.url });
+  } catch (err) {
+    Logger.error('Tab creation failed', err);
+    sendResponse({ message: 'Tab creation failed' });
+    return;
+  }
+  Logger.info('New tab created', createdTab.id);
+
+  const config = {
+    username: msg.username,
+    password: msg.password,
+    language: msg.language,
+  };
+  msg.password = '';
+  const scrub = () => {
+    config.password = '';
+  };
+
+  try {
+    await waitForTabComplete(createdTab.id, 30000);
+  } catch (err) {
+    scrub();
+    Logger.warn('Tab load wait failed', err.message);
+    sendResponse({ message: err.message });
+    return;
+  }
+
+  Logger.info('Tab loaded, injecting login script');
+  try {
+    await chrome.scripting.executeScript({
+      target: { tabId: createdTab.id },
+      func: executeLogonScript,
+      args: [config],
+    });
+    sendResponse({ message: 'Login script injected' });
+  } catch (err) {
+    Logger.error('Script injection failed', err);
+    sendResponse({ message: 'Script injection failed: ' + err.message });
+  } finally {
+    scrub();
+  }
+}
+
+function waitForTabComplete(tabId, timeoutMs) {
+  return new Promise((resolve, reject) => {
+    const timeoutId = setTimeout(() => {
+      chrome.tabs.onUpdated.removeListener(onUpdated);
+      reject(new Error('Tab load timed out'));
+    }, timeoutMs);
+
+    function onUpdated(updatedTabId, changeInfo) {
+      if (updatedTabId !== tabId) return;
+      if (changeInfo.status !== 'complete') return;
+      chrome.tabs.onUpdated.removeListener(onUpdated);
+      clearTimeout(timeoutId);
+      resolve();
+    }
+
+    chrome.tabs.onUpdated.addListener(onUpdated);
+  });
+}
+
+async function handlePingSystem(msg, sendResponse) {
+  const url = msg && msg.url;
+  const timeoutMs = typeof msg.timeoutMs === 'number' ? msg.timeoutMs : 8000;
+
+  if (!url) {
+    sendResponse({ ok: false, error: 'missing url' });
+    return;
+  }
+
+  let parsed;
+  try {
+    parsed = new URL(url);
+  } catch {
+    sendResponse({ ok: false, error: 'invalid url' });
+    return;
+  }
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+    sendResponse({ ok: false, error: 'unsupported protocol' });
+    return;
+  }
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+  const start = Date.now();
+
+  try {
+    // `mode: 'no-cors'` makes the response opaque, but the promise still
+    // resolves on any successful network exchange. That is exactly what
+    // a reachability check needs — we don't care about the response body,
+    // just whether the server answered. Network errors (DNS, TLS, refused,
+    // timeout) continue to reject the promise.
+    const response = await fetch(url, {
+      method: 'GET',
+      mode: 'no-cors',
+      cache: 'no-store',
+      redirect: 'follow',
+      credentials: 'omit',
+      signal: controller.signal,
+    });
+    const latency = Date.now() - start;
+    // In no-cors, status is 0 and type is 'opaque'; resolution == reachable.
+    sendResponse({ ok: true, status: response.status || null, latency });
+  } catch (err) {
+    const latency = Date.now() - start;
+    const isAbort = err && err.name === 'AbortError';
+    const errName = (err && err.name) || 'Error';
+    const errMsg = (err && err.message) || 'network error';
+    Logger.warn('Ping failed for ' + url + ' · ' + errName + ': ' + errMsg);
+    sendResponse({
+      ok: false,
+      error: isAbort ? 'timeout' : errName + ': ' + errMsg,
+      latency,
+    });
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
+
+async function handleHashChanger(msg) {
+  Logger.info('Hash change requested', msg.hash);
+
+  const isFiori =
+    msg.currenturl &&
+    (msg.currenturl.includes('/sap/bc/ui2/flp') ||
+      msg.currenturl.includes('/sap/bc/ui5_ui5/ui2/'));
+  if (!isFiori) return;
+
+  try {
+    const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
+    if (!tabs || !tabs[0]) return;
+    await chrome.scripting.executeScript({
+      target: { tabId: tabs[0].id },
+      // Injected content script — runs in the target page
+      func: (hashArg) => {
+        const l = location;
+        if (l.href.includes('/sap/bc/ui2/flp') || l.href.includes('/sap/bc/ui5_ui5/ui2/')) {
+          l.href = l.href.replace(l.hash, hashArg.hash);
+        }
+      },
+      args: [{ hash: msg.hash }],
+    });
+  } catch (err) {
+    Logger.error('Hash change script injection failed', err);
+  }
+}
+
+// Injected content script — uses var/function intentionally (runs on target page)
+/* global window, document */
+function executeLogonScript(config) {
+  function setNativeValue(el, value) {
+    var nativeInputValueSetter = Object.getOwnPropertyDescriptor(
+      window.HTMLInputElement.prototype,
+      'value'
+    ).set;
+    nativeInputValueSetter.call(el, value);
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  function setNativeSelect(el, value) {
+    el.value = value;
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  function tryLogin() {
+    var usernameInput = document.getElementById('USERNAME_FIELD-inner');
+    var passwordInput = document.getElementById('PASSWORD_FIELD-inner');
+    var languageSelect = document.getElementById('LANGUAGE_SELECT');
+    var loginButton = document.getElementById('LOGIN_LINK');
+
+    if (loginButton && usernameInput && passwordInput) {
+      setNativeValue(usernameInput, config.username);
+      setNativeValue(passwordInput, config.password);
+
+      if (config.language && languageSelect) {
+        setNativeSelect(languageSelect, config.language);
+        setTimeout(function () {
+          loginButton.click();
+        }, 3000);
+      } else {
+        loginButton.click();
+      }
+      return true;
+    }
+
+    var usernameInputEP = document.getElementById('logonuidfield');
+    var passwordInputEP = document.getElementById('logonpassfield');
+    var loginButtonEP = document.getElementsByName('uidPasswordLogon');
+
+    if (loginButtonEP[0] && usernameInputEP && passwordInputEP) {
+      setNativeValue(usernameInputEP, config.username);
+      setNativeValue(passwordInputEP, config.password);
+      loginButtonEP[0].click();
+      return true;
+    }
+
+    return false;
+  }
+
+  if (!tryLogin()) {
+    var attempts = 0;
+    var maxAttempts = 10;
+    var pollInterval = setInterval(function () {
+      attempts++;
+      if (tryLogin() || attempts >= maxAttempts) {
+        clearInterval(pollInterval);
+        if (attempts >= maxAttempts) {
+          console.warn('[Fiori Tools] No login form found after polling');
+        }
+      }
+    }, 500);
+  }
+}

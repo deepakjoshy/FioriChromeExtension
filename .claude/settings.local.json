@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npx eslint *)",
+      "Bash(node -c script/systemhealth.js)",
+      "Bash(node -c service-worker.js)",
+      "Bash(node -c script/main.js)",
+      "Bash(node -c script/autologin.js)",
+      "Bash(ls scripts/)",
+      "Bash(ls tests/)",
+      "Bash(ls __tests__/)"
+    ]
+  }
+}
