@@ -290,24 +290,50 @@ export async function refreshAutoLogin() {
 }
 
 function fillDetails(usersettings) {
-  AutoLoginModule.settingsData = usersettings;
   clearCustomSelect('systemselect');
   clearCustomSelect('userselect');
-  if (usersettings.system && usersettings.system.length > 0) {
-    usersettings.system.forEach((p) => addCustomOption('systemselect', p.sys_id, p.sys_id));
-    // Select the first system by default
-    setCustomSelectValue('systemselect', usersettings.system[0].sys_id);
-    // Populate user dropdown for the first system
-    if (usersettings.system[0].users && usersettings.system[0].users.length > 0) {
-      usersettings.system[0].users.forEach((u, i) => addUserOption(u.username, u.language || '', i));
-      // Select the first user by default
-      setCustomSelectValue('userselect', '0');
-      // Populate currentUserSelection so the first Auto Login click works
-      // without requiring the user to manually re-open the dropdowns.
-      onUserSelectChange();
-    }
+
+  const validSystems = (usersettings.system || [])
+    .filter((p) => p && p.sys_id)
+    .map((p) => ({
+      ...p,
+      users: (p.users || []).filter((u) => u && u.username),
+    }))
+    .filter((p) => p.users.length > 0);
+
+  AutoLoginModule.settingsData = { ...usersettings, system: validSystems };
+
+  if (validSystems.length === 0) {
+    setAutoLoginHint(
+      '<i class="fa-solid fa-circle-info"></i><span>No systems or users configured. Click <strong>Configure</strong> below to add a system and user for Auto Login.</span>'
+    );
+    updateAutoLoginButtonState();
+    return;
   }
+
+  setAutoLoginHint('');
+  validSystems.forEach((p) => addCustomOption('systemselect', p.sys_id, p.sys_id));
+  setCustomSelectValue('systemselect', validSystems[0].sys_id);
+  validSystems[0].users.forEach((u, i) => addUserOption(u.username, u.language || '', i));
+  setCustomSelectValue('userselect', '0');
+  onUserSelectChange();
   updateAutoLoginButtonState();
+}
+
+function setAutoLoginHint(message) {
+  const card = document.querySelector('.userselect-container');
+  let hint = document.getElementById('autoLoginHint');
+  if (!message) {
+    if (hint) hint.remove();
+    return;
+  }
+  if (!hint) {
+    hint = document.createElement('div');
+    hint.id = 'autoLoginHint';
+    hint.className = 'autologin-hint';
+    card.appendChild(hint);
+  }
+  hint.innerHTML = message;
 }
 
 function updateAutoLoginButtonState() {

@@ -8,7 +8,9 @@
       "Bash(node -c script/autologin.js)",
       "Bash(ls scripts/)",
       "Bash(ls tests/)",
-      "Bash(ls __tests__/)"
+      "Bash(ls __tests__/)",
+      "Bash(npm run *)",
+      "Bash(npm test *)"
     ]
   }
 }

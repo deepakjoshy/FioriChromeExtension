@@ -1,13 +1,13 @@
 ﻿{
   "manifest_version": 3,
-  "name": "Fiori Tools",
+  "name": "Fiori Launchpad Helper",
   "version": "1.10.0",
   "description": "Productivity tools for SAP Fiori applications",
   "permissions": ["storage", "tabs", "activeTab", "scripting", "cookies", "downloads"],
   "host_permissions": ["<all_urls>"],
   "action": {
     "default_popup": "index.html",
-    "default_title": "Fiori Tools",
+    "default_title": "Fiori Launchpad Helper",
     "default_icon": {
       "16": "icon.png",
       "48": "icon48.png"

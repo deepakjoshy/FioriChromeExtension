@@ -194,7 +194,7 @@ async function handleHashChanger(msg) {
 }
 
 // Injected content script — uses var/function intentionally (runs on target page)
-/* global window, document */
+/* global window, document, MutationObserver */
 function executeLogonScript(config) {
   function setNativeValue(el, value) {
     var nativeInputValueSetter = Object.getOwnPropertyDescriptor(
@@ -220,15 +220,10 @@ function executeLogonScript(config) {
     if (loginButton && usernameInput && passwordInput) {
       setNativeValue(usernameInput, config.username);
       setNativeValue(passwordInput, config.password);
-
       if (config.language && languageSelect) {
         setNativeSelect(languageSelect, config.language);
-        setTimeout(function () {
-          loginButton.click();
-        }, 3000);
-      } else {
-        loginButton.click();
       }
+      loginButton.click();
       return true;
     }
 
@@ -246,17 +241,29 @@ function executeLogonScript(config) {
     return false;
   }
 
-  if (!tryLogin()) {
-    var attempts = 0;
-    var maxAttempts = 10;
-    var pollInterval = setInterval(function () {
-      attempts++;
-      if (tryLogin() || attempts >= maxAttempts) {
-        clearInterval(pollInterval);
-        if (attempts >= maxAttempts) {
-          console.warn('[Fiori Tools] No login form found after polling');
-        }
-      }
-    }, 500);
+  if (tryLogin()) return;
+
+  var done = false;
+  var observer;
+  var timeoutId;
+
+  function finish() {
+    if (done) return;
+    done = true;
+    if (observer) observer.disconnect();
+    if (timeoutId) clearTimeout(timeoutId);
   }
+
+  observer = new MutationObserver(function () {
+    if (done) return;
+    if (tryLogin()) finish();
+  });
+  observer.observe(document.documentElement, { childList: true, subtree: true });
+
+  timeoutId = setTimeout(function () {
+    if (done) return;
+    done = true;
+    if (observer) observer.disconnect();
+    console.warn('[Fiori Tools] No login form found within timeout');
+  }, 15000);
 }

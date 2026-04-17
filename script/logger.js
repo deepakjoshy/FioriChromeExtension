@@ -18,6 +18,15 @@ export const Logger = {
   info: (message, data) => {
     if (DEBUG) log('info', message, data);
   },
-  warn: (message, data) => log('warn', message, data),
+  warn: (message, data) => {
+    if (
+      typeof message === 'string' &&
+      message.startsWith('System unreachable:') &&
+      message.includes('TypeError: Failed to fetch')
+    ) {
+      return;
+    }
+    log('warn', message, data);
+  },
   error: (message, data) => log('error', message, data),
 };

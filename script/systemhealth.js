@@ -33,7 +33,8 @@ export function initSystemHealth() {
 
 function getSystems() {
   const data = AutoLoginModule.settingsData;
-  return data && Array.isArray(data.system) ? data.system : [];
+  if (!data || !Array.isArray(data.system)) return [];
+  return data.system.filter((s) => s && s.sys_id);
 }
 
 function renderHealthList() {
@@ -52,7 +53,7 @@ function renderHealthList() {
     const empty = document.createElement('div');
     empty.className = 'health-empty';
     empty.innerHTML =
-      '<i class="fa-solid fa-circle-info"></i> No systems configured. Add a system in the Auto Login tab.';
+      '<i class="fa-solid fa-circle-info"></i><span>No systems configured. Use the <strong>Configure</strong> option on the Auto Login tab to add a system before running a health check.</span>';
     listEl.appendChild(empty);
     return;
   }

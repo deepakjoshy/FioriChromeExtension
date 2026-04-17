@@ -1478,7 +1478,8 @@ div.bhoechie-tab div.bhoechie-tab-content:not(.active) {
   gap: 6px;
 }
 
-.health-empty {
+.health-empty,
+.autologin-hint {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -1488,6 +1489,10 @@ div.bhoechie-tab div.bhoechie-tab-content:not(.active) {
   background: var(--surface-alt);
   border: 1px dashed var(--border);
   border-radius: var(--r-sm);
+}
+
+.autologin-hint {
+  margin-top: 10px;
 }
 
 .health-row {
