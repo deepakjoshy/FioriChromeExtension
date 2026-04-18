@@ -76,7 +76,9 @@ export async function probeRuntimeContext(tabId) {
       world: 'MAIN',
       func: () => {
         function normalizeText(value) {
-          return String(value || '').replace(/\s+/g, ' ').trim();
+          return String(value || '')
+            .replace(/\s+/g, ' ')
+            .trim();
         }
 
         function textFromSelectors(selectors, root) {
@@ -210,8 +212,9 @@ export async function probeRuntimeContext(tabId) {
           ) || findAboutDialogValue('Technical Component ID');
 
         const currentApp =
-          globalThis.sap?.ushell?.Container?.getService?.('AppLifeCycle')
-            ?.getCurrentApplication?.() || null;
+          globalThis.sap?.ushell?.Container?.getService?.(
+            'AppLifeCycle'
+          )?.getCurrentApplication?.() || null;
         const componentInstance = currentApp?.componentInstance || null;
 
         try {

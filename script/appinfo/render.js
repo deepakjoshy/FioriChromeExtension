@@ -42,7 +42,9 @@ export function showInlineError(els, message, retryAppId, onRetry) {
   appDetailsContent.innerHTML =
     '<div class="inline-error" role="alert">' +
     '<i class="fa-solid fa-circle-exclamation"></i> ' +
-    '<span>' + esc(message) + '</span>' +
+    '<span>' +
+    esc(message) +
+    '</span>' +
     retryBtn +
     '</div>';
   appDetailsSection.classList.remove('hidden');
@@ -130,8 +132,7 @@ function renderIcfNodes(icfNodes, webDynproICFNodes) {
   return renderTable('SAPUI5 Application', allICFNodes, 'data-table--cols-icf', [
     {
       header: 'Technical Name',
-      render: (n) =>
-        `<div class="data-cell" title="${esc(n.BSPName)}">${esc(n.BSPName)}</div>`,
+      render: (n) => `<div class="data-cell" title="${esc(n.BSPName)}">${esc(n.BSPName)}</div>`,
     },
     {
       header: 'Path to ICF Node',
@@ -222,22 +223,17 @@ export function displayDetailedAppInfo(els, args) {
       ]
     );
 
-    const businessGroupHtml = renderTable(
-      'Business Groups',
-      businessGroups,
-      'data-table--cols-2',
-      [
-        {
-          header: 'Business Group',
-          render: (g) =>
-            `<div class="data-cell" title="${esc(g.BusinessGroupName)}">${esc(g.BusinessGroupName)}</div>`,
-        },
-        {
-          header: 'Description',
-          render: (g) => `<div class="data-cell">${esc(g.BusinessGroupDescription) || 'N/A'}</div>`,
-        },
-      ]
-    );
+    const businessGroupHtml = renderTable('Business Groups', businessGroups, 'data-table--cols-2', [
+      {
+        header: 'Business Group',
+        render: (g) =>
+          `<div class="data-cell" title="${esc(g.BusinessGroupName)}">${esc(g.BusinessGroupName)}</div>`,
+      },
+      {
+        header: 'Description',
+        render: (g) => `<div class="data-cell">${esc(g.BusinessGroupDescription) || 'N/A'}</div>`,
+      },
+    ]);
 
     const pageHtml = renderTable('Pages', pages, 'data-table--cols-2', [
       {
@@ -305,7 +301,9 @@ export function displayDetailedAppInfo(els, args) {
     const bookmarkHash = firstIntent
       ? '#' + firstIntent.SemanticObject + '-' + firstIntent.SemanticAction
       : '';
-    const bookmarkDesc = appId + (basicDetails.applicationComponentText ? ' - ' + basicDetails.applicationComponentText : '');
+    const bookmarkDesc =
+      appId +
+      (basicDetails.applicationComponentText ? ' - ' + basicDetails.applicationComponentText : '');
 
     appDetailsContent.innerHTML = `
       <div class="details-header">

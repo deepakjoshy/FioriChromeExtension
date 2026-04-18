@@ -27,11 +27,21 @@ export function detailsUrl(appId, releaseId, lang, nav, query) {
   let url =
     API_BASE +
     '/Details(' +
-    "inpfioriId='" + a + "'," +
-    "inpreleaseId='" + r + "'," +
-    "inpLanguage='" + l + "'," +
-    "fioriId='" + a + "'," +
-    "releaseId='" + r + "')";
+    "inpfioriId='" +
+    a +
+    "'," +
+    "inpreleaseId='" +
+    r +
+    "'," +
+    "inpLanguage='" +
+    l +
+    "'," +
+    "fioriId='" +
+    a +
+    "'," +
+    "releaseId='" +
+    r +
+    "')";
   if (nav) url += '/' + nav;
   url += '?$format=json';
   if (query) url += '&' + query;

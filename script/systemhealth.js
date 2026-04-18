@@ -127,9 +127,7 @@ async function checkSystem(index) {
   }
 
   setRowStatus(index, 'checking', 'Checking...');
-  const retryBtn = document.querySelector(
-    `#health-row-${index} .btn-health-check`
-  );
+  const retryBtn = document.querySelector(`#health-row-${index} .btn-health-check`);
   if (retryBtn) retryBtn.disabled = true;
 
   try {

@@ -13,20 +13,14 @@ import { Logger } from './logger.js';
 import { FETCH_TIMEOUT_MS } from './constants.js';
 import { addBookmark } from './favoriteapps.js';
 
-import {
-  populateAppIdHistoryDatalist,
-  addAppIdToHistory,
-} from './appinfo/history.js';
+import { populateAppIdHistoryDatalist, addAppIdToHistory } from './appinfo/history.js';
 import {
   searchAppVersions,
   enrichVersionsWithExternalNames,
   fetchAppDetailSections,
   searchAppsByName,
 } from './appinfo/api.js';
-import {
-  getCurrentTabContext,
-  buildSearchCandidates,
-} from './appinfo/detect.js';
+import { getCurrentTabContext, buildSearchCandidates } from './appinfo/detect.js';
 import { lookupAppIdFromCandidates } from './appinfo/api.js';
 import {
   populateVersionDropdown,
@@ -208,7 +202,13 @@ export function initAppInfo() {
 
       if (values[0] === null) {
         Logger.error('Primary details fetch failed', primaryReason);
-        displayBasicAppDetails(renderEls, currentAppData.details, releaseId, appId, externalReleaseName);
+        displayBasicAppDetails(
+          renderEls,
+          currentAppData.details,
+          releaseId,
+          appId,
+          externalReleaseName
+        );
         if (failedSections.length > 0) {
           showPartialWarning(renderEls, ['Details'].concat(failedSections));
         }
@@ -234,7 +234,13 @@ export function initAppInfo() {
 
       if (!rendered) {
         Logger.error('Error rendering detailed app info; falling back to basic view');
-        displayBasicAppDetails(renderEls, currentAppData.details, releaseId, appId, externalReleaseName);
+        displayBasicAppDetails(
+          renderEls,
+          currentAppData.details,
+          releaseId,
+          appId,
+          externalReleaseName
+        );
         return;
       }
 
@@ -243,8 +249,11 @@ export function initAppInfo() {
       }
     } catch (error) {
       Logger.error('Unexpected error processing app details', error);
-      showInlineError(renderEls, 'An unexpected error occurred while loading app details.', appId, () =>
-        btnGetDetails.click()
+      showInlineError(
+        renderEls,
+        'An unexpected error occurred while loading app details.',
+        appId,
+        () => btnGetDetails.click()
       );
     } finally {
       clearTimeout(timeoutId);
@@ -325,8 +334,7 @@ export function initAppInfo() {
     appSearchResults.innerHTML = '';
 
     if (apps.length === 0) {
-      appSearchResults.innerHTML =
-        '<div class="app-search-empty">No matching apps found</div>';
+      appSearchResults.innerHTML = '<div class="app-search-empty">No matching apps found</div>';
       appSearchResults.classList.remove('hidden');
       return;
     }
@@ -335,8 +343,12 @@ export function initAppInfo() {
       const item = document.createElement('div');
       item.className = 'app-search-item';
       item.innerHTML =
-        '<span class="app-search-id">' + esc(app.appId) + '</span>' +
-        '<span class="app-search-name">' + esc(app.appName) + '</span>';
+        '<span class="app-search-id">' +
+        esc(app.appId) +
+        '</span>' +
+        '<span class="app-search-name">' +
+        esc(app.appName) +
+        '</span>';
       item.addEventListener('mousedown', (e) => {
         e.preventDefault();
         appIdInput.value = app.appId;

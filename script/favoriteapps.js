@@ -75,10 +75,7 @@ function createFavAppsGrid(applist) {
   applist.favapps.forEach((p) => {
     const qIdx = p.apphash.indexOf('?');
     const hashname = p.apphash.substring(0, qIdx < 0 ? p.apphash.length : qIdx);
-    const hashparam = p.apphash.substring(
-      qIdx < 0 ? p.apphash.length : qIdx + 1,
-      p.apphash.length
-    );
+    const hashparam = p.apphash.substring(qIdx < 0 ? p.apphash.length : qIdx + 1, p.apphash.length);
     const urlparamsobj = new URLSearchParams(hashparam);
 
     let hoverText = hashname + '\n \n';
@@ -536,9 +533,7 @@ async function btnDownloadFavAppTemplateClick() {
   const stored = result[STORAGE_KEYS.FAV_APPS];
 
   const isInitial =
-    !stored ||
-    (stored.favapps.length === 1 &&
-      stored.favapps[0].apphash === '#Shell-home');
+    !stored || (stored.favapps.length === 1 && stored.favapps[0].apphash === '#Shell-home');
 
   if (isInitial) {
     const templateObj = {
