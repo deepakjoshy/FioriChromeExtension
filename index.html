@@ -99,6 +99,18 @@
 
           <button
             type="button"
+            id="tab-odata-btn"
+            class="list-group-item"
+            role="tab"
+            aria-selected="false"
+            aria-controls="tab-odata"
+          >
+            <i class="fa-solid fa-flask" aria-hidden="true"></i>
+            <span>OData Tester</span>
+          </button>
+
+          <button
+            type="button"
             id="tab-health-btn"
             class="list-group-item"
             role="tab"
@@ -645,8 +657,129 @@
         </div>
 
         <!-- ─────────────────────────────────────────────
-           Tab 4 · Coming Soon
+           Tab · OData Tester
            ───────────────────────────────────────────── -->
+        <div
+          class="bhoechie-tab-content"
+          id="tab-odata"
+          role="tabpanel"
+          aria-labelledby="tab-odata-btn"
+        >
+          <h2 class="tab-title">OData Tester
+            <span class="tab-subtitle">Mini Postman for SAP</span>
+          </h2>
+
+          <!-- Request card -->
+          <div class="card odata-request-card">
+
+            <!-- System -->
+            <div class="field-group">
+              <label for="odataSystem">System</label>
+              <select id="odataSystem" class="field-select">
+                <option value="">Select system…</option>
+              </select>
+            </div>
+
+            <!-- Method + Path + Send -->
+            <div class="odata-url-row">
+              <select id="odataMethod" class="odata-method-select" aria-label="HTTP method">
+                <option value="GET">GET</option>
+                <option value="POST">POST</option>
+                <option value="PUT">PUT</option>
+                <option value="PATCH">PATCH</option>
+                <option value="DELETE">DELETE</option>
+              </select>
+              <input
+                type="text"
+                id="odataPath"
+                class="field-input odata-path-input"
+                placeholder="/sap/opu/odata/sap/SERVICE/EntitySet"
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <button id="btnODataSend" type="button" class="btn btn-primary odata-send-btn">
+                <i class="fa-solid fa-paper-plane"></i>
+              </button>
+            </div>
+
+            <!-- Request sub-tabs: Params | Headers | Body -->
+            <div class="odata-req-tabs">
+              <button type="button" class="odata-req-tab active" data-panel="odataReqParams">Params</button>
+              <button type="button" class="odata-req-tab" data-panel="odataReqHeaders">Headers</button>
+              <button type="button" class="odata-req-tab" data-panel="odataReqBody">Body</button>
+            </div>
+
+            <div id="odataReqParams" class="odata-req-panel">
+              <div id="odataParamList" class="odata-kv-list"></div>
+              <button id="btnAddODataParam" type="button" class="btn btn-ghost btn-sm odata-add-btn">
+                <i class="fa-solid fa-plus"></i> Add Param
+              </button>
+            </div>
+
+            <div id="odataReqHeaders" class="odata-req-panel hidden">
+              <div id="odataHeaderList" class="odata-kv-list"></div>
+              <button id="btnAddODataHeader" type="button" class="btn btn-ghost btn-sm odata-add-btn">
+                <i class="fa-solid fa-plus"></i> Add Header
+              </button>
+            </div>
+
+            <div id="odataReqBody" class="odata-req-panel hidden">
+              <textarea
+                id="odataBody"
+                class="field-input odata-body-textarea"
+                placeholder='{"key": "value"}'
+                spellcheck="false"
+              ></textarea>
+            </div>
+          </div>
+
+          <!-- Response -->
+          <div id="odataResult" class="hidden">
+
+            <!-- Final URL -->
+            <div class="odata-final-url-row">
+              <span class="odata-final-url-label">URL</span>
+              <span id="odataFinalUrl" class="odata-final-url-text"></span>
+              <button id="btnODataCopyUrl" type="button" class="btn btn-ghost btn-sm intent-copy-icon" title="Copy URL">
+                <i class="fa-solid fa-copy"></i>
+              </button>
+            </div>
+
+            <!-- Status bar -->
+            <div class="odata-status-bar">
+              <span id="odataStatusBadge" class="odata-status-badge"></span>
+              <span id="odataStatusText" class="odata-status-text"></span>
+              <span id="odataLatency" class="odata-latency"></span>
+              <span id="odataSize" class="odata-size"></span>
+            </div>
+
+            <!-- Response sub-tabs: Body | Headers -->
+            <div class="odata-res-tabs">
+              <button type="button" class="odata-res-tab active" data-panel="odataResBody">Body</button>
+              <button type="button" class="odata-res-tab" data-panel="odataResHeaders">Headers</button>
+            </div>
+
+            <div id="odataResBody">
+              <div class="odata-body-toolbar">
+                <div class="odata-format-toggle">
+                  <button type="button" class="odata-format-btn active" data-fmt="pretty">Pretty</button>
+                  <button type="button" class="odata-format-btn" data-fmt="raw">Raw</button>
+                </div>
+                <button id="btnODataCopy" type="button" class="btn btn-ghost btn-sm">
+                  <i class="fa-solid fa-copy"></i> Copy
+                </button>
+              </div>
+              <pre id="odataResponseBody" class="odata-response-body"></pre>
+            </div>
+
+            <div id="odataResHeaders" class="hidden">
+              <table class="odata-headers-table">
+                <tbody id="odataResponseHeaders"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
       </div>
       <!-- /.bhoechie-tab -->
     </div>

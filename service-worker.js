@@ -20,6 +20,10 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     handlePingSystem(msg, sendResponse);
     return true; // async response
 
+  case 'ODataRequest':
+    handleODataRequest(msg, sendResponse);
+    return true; // async response
+
   default:
     sendResponse('');
     return false;
@@ -157,6 +161,75 @@ async function handlePingSystem(msg, sendResponse) {
     sendResponse({
       ok: false,
       error: isAbort ? 'timeout' : errName + ': ' + errMsg,
+      latency,
+    });
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
+
+async function handleODataRequest(msg, sendResponse) {
+  const { url, method = 'GET', headers: extraHeaders = {}, body } = msg;
+  if (!url) { sendResponse({ ok: false, error: 'No URL provided' }); return; }
+
+  const fetchHeaders = {
+    'Accept': 'application/json',
+    'X-Requested-With': 'XMLHttpRequest',
+    ...extraHeaders,
+  };
+
+  // Auto-fetch CSRF token for write operations
+  if (method !== 'GET' && method !== 'HEAD') {
+    try {
+      const serviceRoot = url.split('?')[0].replace(/\/[^/]*$/, '/');
+      const csrfRes = await fetch(serviceRoot, {
+        credentials: 'include',
+        headers: { ...fetchHeaders, 'X-CSRF-Token': 'Fetch' },
+      });
+      const token = csrfRes.headers.get('x-csrf-token');
+      if (token && token !== 'unsafe') fetchHeaders['X-CSRF-Token'] = token;
+    } catch {
+      // proceed without CSRF token
+    }
+  }
+
+  if (body && method !== 'GET' && method !== 'DELETE') {
+    if (!fetchHeaders['Content-Type']) fetchHeaders['Content-Type'] = 'application/json';
+  }
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 30000);
+  const start = Date.now();
+
+  try {
+    const fetchOptions = {
+      method,
+      credentials: 'include',
+      headers: fetchHeaders,
+      signal: controller.signal,
+    };
+    if (body && method !== 'GET' && method !== 'DELETE') fetchOptions.body = body;
+
+    const response = await fetch(url, fetchOptions);
+    const latency = Date.now() - start;
+    const responseBody = await response.text();
+
+    const responseHeaders = {};
+    response.headers.forEach((val, key) => { responseHeaders[key] = val; });
+
+    sendResponse({
+      ok: response.ok,
+      status: response.status,
+      statusText: response.statusText,
+      latency,
+      body: responseBody,
+      headers: responseHeaders,
+    });
+  } catch (err) {
+    const latency = Date.now() - start;
+    sendResponse({
+      ok: false,
+      error: err?.name === 'AbortError' ? 'Request timed out' : err.message,
       latency,
     });
   } finally {

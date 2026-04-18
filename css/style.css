@@ -983,6 +983,275 @@ div.bhoechie-tab div.bhoechie-tab-content:not(.active) {
   opacity: 1;
 }
 
+/* ── OData Tester ────────────────────────────────────── */
+.odata-request-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Method + Path + Send row */
+.odata-url-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.odata-method-select {
+  width: 80px;
+  flex-shrink: 0;
+  font-size: 11.5px;
+  font-weight: 700;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 0 6px;
+  height: 32px;
+  background: var(--surface-alt);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.odata-method-select[data-method="GET"]    { color: #16a34a; }
+.odata-method-select[data-method="POST"]   { color: #d97706; }
+.odata-method-select[data-method="PUT"]    { color: #2563eb; }
+.odata-method-select[data-method="PATCH"]  { color: #7c3aed; }
+.odata-method-select[data-method="DELETE"] { color: #dc2626; }
+
+.odata-path-input {
+  flex: 1;
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-size: 11.5px;
+}
+
+.odata-send-btn {
+  flex-shrink: 0;
+  padding: 0 12px;
+  height: 32px;
+}
+
+/* Request sub-tabs */
+.odata-req-tabs {
+  display: flex;
+  gap: 2px;
+  border-bottom: 1px solid var(--border);
+}
+
+.odata-req-tab {
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 4px 10px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-muted);
+  cursor: pointer;
+  margin-bottom: -1px;
+  transition: color var(--dur);
+}
+
+.odata-req-tab.active,
+.odata-req-tab:hover {
+  color: var(--text);
+}
+
+.odata-req-tab.active {
+  border-bottom-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Key-value rows */
+.odata-kv-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 6px;
+}
+
+.odata-kv-row {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+
+.odata-kv-key { flex: 1; }
+.odata-kv-val { flex: 2; }
+
+.odata-add-btn {
+  align-self: flex-start;
+}
+
+/* Body textarea */
+.odata-body-textarea {
+  width: 100%;
+  min-height: 80px;
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-size: 11.5px;
+  resize: vertical;
+  box-sizing: border-box;
+}
+
+/* ── Response ── */
+#odataResult {
+  margin-top: 10px;
+}
+
+.odata-final-url-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 6px 10px;
+  margin-bottom: 8px;
+}
+
+.odata-final-url-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.odata-final-url-text {
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-size: 11px;
+  color: var(--text);
+  word-break: break-all;
+  flex: 1;
+}
+
+.odata-status-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.odata-status-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: var(--r-sm);
+  letter-spacing: 0.4px;
+}
+
+.odata-status-ok    { background: rgba(34,197,94,.15); color:#16a34a; border:1px solid rgba(34,197,94,.3); }
+.odata-status-error { background: rgba(239,68,68,.12); color:#dc2626; border:1px solid rgba(239,68,68,.25); }
+
+.odata-status-text {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-sub);
+}
+
+.odata-latency,
+.odata-size {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.odata-latency { flex: 1; }
+
+/* Response sub-tabs */
+.odata-res-tabs {
+  display: flex;
+  gap: 2px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 8px;
+}
+
+.odata-res-tab {
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 4px 10px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-muted);
+  cursor: pointer;
+  margin-bottom: -1px;
+  transition: color var(--dur);
+}
+
+.odata-res-tab.active {
+  border-bottom-color: var(--accent);
+  color: var(--accent);
+}
+
+.odata-res-tab:hover { color: var(--text); }
+
+/* Body toolbar */
+.odata-body-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.odata-format-toggle {
+  display: flex;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  overflow: hidden;
+}
+
+.odata-format-btn {
+  background: none;
+  border: none;
+  padding: 3px 10px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.odata-format-btn.active {
+  background: var(--accent);
+  color: #fff;
+}
+
+/* Response body pre */
+.odata-response-body {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 10px 12px;
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--text);
+  white-space: pre-wrap;
+  word-break: break-all;
+  max-height: 260px;
+  overflow-y: auto;
+  margin: 0;
+}
+
+/* Response headers table */
+.odata-headers-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+.odata-hdr-key {
+  font-weight: 600;
+  color: var(--text-sub);
+  padding: 4px 8px 4px 0;
+  white-space: nowrap;
+  vertical-align: top;
+  width: 40%;
+}
+
+.odata-hdr-val {
+  color: var(--text);
+  padding: 4px 0;
+  word-break: break-all;
+}
+
 /* ── Manage Config Modal ─────────────────────────────── */
 .modal-overlay {
   display: none;

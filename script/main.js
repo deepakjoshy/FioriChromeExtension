@@ -12,6 +12,7 @@ import { initAppInfo } from './appinfo.js';
 import { initSystemHealth } from './systemhealth.js';
 import { initTCodeLookup } from './tcodelookup.js';
 import { initIntentBuilder } from './intentbuilder.js';
+import { initODataTester } from './odatatester.js';
 
 document.addEventListener('DOMContentLoaded', () => {
   initTabNav();
@@ -23,4 +24,5 @@ document.addEventListener('DOMContentLoaded', () => {
   initSystemHealth();
   initTCodeLookup();
   initIntentBuilder();
+  initODataTester();
 });
