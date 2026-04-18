@@ -319,7 +319,7 @@ export function displayDetailedAppInfo(els, args) {
           <div class="detail-item"><strong>Application Component:</strong> ${esc(basicDetails.applicationComponentText) || 'N/A'}</div>
           <div class="detail-item"><strong>Application Type:</strong> ${esc(basicDetails.applicationType || detailsResult.ApplicationType) || 'N/A'}</div>
           <div class="detail-item"><strong>UI Technology:</strong> ${esc(basicDetails.uiTechnology || detailsResult.UITechnology) || 'N/A'}</div>
-          <div class="detail-item"><strong>Product Category:</strong> ${esc(basicDetails.productCategoryDetails) || 'N/A'}</div>
+          <div class="detail-item"><strong>Product Category:</strong> ${esc(formatRoles(basicDetails.productCategoryDetails)) || 'N/A'}</div>
         </div>
       </div>
 
@@ -336,8 +336,8 @@ export function displayDetailedAppInfo(els, args) {
       ${technicalCatalogHtml}
       ${businessCatalogHtml}
       ${businessGroupHtml}
-      ${pageHtml}
       ${spaceHtml}
+      ${pageHtml}
       ${targetMappingHtml}
       ${extendedInfoHtml}
     `;
@@ -368,7 +368,7 @@ export function displayBasicAppDetails(els, details, releaseId, appId, externalR
         <div class="detail-item"><strong>Application Component:</strong> ${esc(details.applicationComponentText) || 'N/A'}</div>
         <div class="detail-item"><strong>Application Type:</strong> ${esc(details.applicationType) || 'N/A'}</div>
         <div class="detail-item"><strong>UI Technology:</strong> ${esc(details.uiTechnology) || 'N/A'}</div>
-        <div class="detail-item"><strong>Product Category:</strong> ${esc(details.productCategoryDetails) || 'N/A'}</div>
+        <div class="detail-item"><strong>Product Category:</strong> ${esc(formatRoles(details.productCategoryDetails)) || 'N/A'}</div>
         <div class="detail-item full-width"><strong>Business Roles:</strong> ${esc(formatRoles(details.roleNameCombined))}</div>
         <div class="detail-item full-width"><strong>Line of Business:</strong> ${esc(formatLOB(details.lobCombined))}</div>
       </div>

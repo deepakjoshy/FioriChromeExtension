@@ -75,6 +75,18 @@
 
           <button
             type="button"
+            id="tab-tcode-btn"
+            class="list-group-item"
+            role="tab"
+            aria-selected="false"
+            aria-controls="tab-tcode"
+          >
+            <i class="fa-solid fa-terminal" aria-hidden="true"></i>
+            <span>T-Code Lookup</span>
+          </button>
+
+          <button
+            type="button"
             id="tab-health-btn"
             class="list-group-item"
             role="tab"
@@ -212,6 +224,46 @@
         </div>
 
         <!-- ─────────────────────────────────────────────
+           Tab · T-Code Lookup
+           ───────────────────────────────────────────── -->
+        <div
+          class="bhoechie-tab-content"
+          id="tab-tcode"
+          role="tabpanel"
+          aria-labelledby="tab-tcode-btn"
+        >
+          <h2 class="tab-title">
+            T-Code Lookup
+            <span class="tab-subtitle">Find Fiori Apps by Transaction Code</span>
+          </h2>
+
+          <div class="card">
+            <div class="field-row">
+              <div class="field-group">
+                <label for="tcodeInput">Transaction Code</label>
+                <input
+                  type="text"
+                  id="tcodeInput"
+                  class="field-input"
+                  placeholder="e.g. VA01, MIGO, ME21N"
+                  maxlength="20"
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+              </div>
+              <div class="appinfo-actions">
+                <button id="btnTCodeSearch" type="button" class="btn btn-primary">
+                  <i class="fa-solid fa-magnifying-glass"></i>
+                  Search
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div id="tcodeResults" class="tcode-results hidden"></div>
+        </div>
+
+        <!-- ─────────────────────────────────────────────
            Tab 3 · System Health
            ───────────────────────────────────────────── -->
         <div
@@ -345,7 +397,7 @@
                   id="appIdInput"
                   class="field-input"
                   placeholder="e.g. F0842"
-                  maxlength="5"
+                  maxlength="6"
                   list="appIdHistoryList"
                 />
                 <datalist id="appIdHistoryList"></datalist>

@@ -10,6 +10,7 @@ import { initFavoriteApps } from './favoriteapps.js';
 import { initManageConfig } from './manageconfig.js';
 import { initAppInfo } from './appinfo.js';
 import { initSystemHealth } from './systemhealth.js';
+import { initTCodeLookup } from './tcodelookup.js';
 
 document.addEventListener('DOMContentLoaded', () => {
   initTabNav();
@@ -19,4 +20,5 @@ document.addEventListener('DOMContentLoaded', () => {
   initManageConfig();
   initAppInfo();
   initSystemHealth();
+  initTCodeLookup();
 });

@@ -291,8 +291,8 @@ export function initAppInfo() {
       return;
     }
 
-    if (!/^F\d{4}$/.test(appId)) {
-      Toast.error('Fiori App ID must be in format FXXXX (e.g. F0842)');
+    if (!/^F\d{4}[A-Z]*$/.test(appId)) {
+      Toast.error('Fiori App ID must be in format FXXXX or FXXXXA (e.g. F0842, F0348A)');
       return;
     }
 

@@ -179,7 +179,7 @@ export async function searchAppsByName(query, signal) {
   const seen = new Map();
   for (const r of results) {
     const appId = String(r.appId || '').toUpperCase();
-    if (!appId || !/^F\d{4}$/.test(appId) || seen.has(appId)) continue;
+    if (!appId || !/^F\d{4}[A-Z]*$/.test(appId) || seen.has(appId)) continue;
     seen.set(appId, {
       appId,
       appName: r.AppName || r.applicationComponentText || '',
