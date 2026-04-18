@@ -11,6 +11,7 @@ import { initManageConfig } from './manageconfig.js';
 import { initAppInfo } from './appinfo.js';
 import { initSystemHealth } from './systemhealth.js';
 import { initTCodeLookup } from './tcodelookup.js';
+import { initIntentBuilder } from './intentbuilder.js';
 
 document.addEventListener('DOMContentLoaded', () => {
   initTabNav();
@@ -21,4 +22,5 @@ document.addEventListener('DOMContentLoaded', () => {
   initAppInfo();
   initSystemHealth();
   initTCodeLookup();
+  initIntentBuilder();
 });

@@ -124,6 +124,10 @@ body {
   background: var(--surface-alt);
   border-right: 1px solid var(--border);
   flex-shrink: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
 }
 
 .bhoechie-tab-menu .list-group {
@@ -908,41 +912,74 @@ div.bhoechie-tab div.bhoechie-tab-content:not(.active) {
 
 /* ── Footer + Resize Handle ──────────────────────────── */
 .app-footer {
-  position: relative;
-  height: 10px; /* slightly taller to give handle room  */
   flex-shrink: 0;
   background: linear-gradient(120deg, var(--brand) 0%, #31518a 100%);
 }
 
 .resize-handle {
-  position: absolute;
+  height: 14px;
+  cursor: ns-resize;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+}
+
+.resize-grip-dots {
+  width: 32px;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.4);
+  transition: background var(--dur);
+  pointer-events: none;
+}
+
+.resize-handle:hover .resize-grip-dots {
+  background: rgba(255, 255, 255, 0.75);
+}
+
+.resize-handle-right {
+  position: fixed;
+  top: 0;
   right: 0;
+  width: 5px;
+  height: calc(100% - 14px);
+  cursor: ew-resize;
+  z-index: 50;
+}
+
+.resize-handle-right:hover {
+  background: rgba(var(--brand-rgb, 93, 95, 239), 0.15);
+}
+
+.resize-handle-corner {
+  position: fixed;
   bottom: 0;
-  width: 20px;
-  height: 20px;
+  right: 0;
+  width: 16px;
+  height: 16px;
   cursor: se-resize;
-  z-index: 10;
-  /* Three-line grip pattern in the corner */
+  z-index: 51;
   background-image: linear-gradient(
     135deg,
     transparent 40%,
-    rgba(255, 255, 255, 0.55) 40%,
-    rgba(255, 255, 255, 0.55) 50%,
+    rgba(255, 255, 255, 0.5) 40%,
+    rgba(255, 255, 255, 0.5) 50%,
     transparent 50%,
     transparent 65%,
-    rgba(255, 255, 255, 0.55) 65%,
-    rgba(255, 255, 255, 0.55) 75%,
+    rgba(255, 255, 255, 0.5) 65%,
+    rgba(255, 255, 255, 0.5) 75%,
     transparent 75%,
     transparent 88%,
-    rgba(255, 255, 255, 0.55) 88%,
-    rgba(255, 255, 255, 0.55) 96%,
+    rgba(255, 255, 255, 0.5) 88%,
+    rgba(255, 255, 255, 0.5) 96%,
     transparent 96%
   );
-  transition: opacity var(--dur);
   opacity: 0.7;
+  transition: opacity var(--dur);
 }
 
-.resize-handle:hover {
+.resize-handle-corner:hover {
   opacity: 1;
 }
 
@@ -1693,6 +1730,232 @@ div.bhoechie-tab div.bhoechie-tab-content:not(.active) {
     opacity: 1;
     transform: translateX(0);
   }
+}
+
+/* ── Intent URL Tool ───────────────────────────────── */
+.intent-mode-toggle {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.intent-mode-btn {
+  flex: 1;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--text-sub);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+
+.intent-mode-btn.intent-mode-active {
+  background: var(--brand);
+  color: #fff;
+  border-color: var(--brand);
+}
+
+.intent-mode-btn:not(.intent-mode-active):hover {
+  background: var(--brand-muted);
+  border-color: var(--brand-light);
+  color: var(--brand);
+}
+
+.intent-textarea {
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-size: 11.5px;
+  resize: vertical;
+  min-height: 68px;
+  line-height: 1.5;
+}
+
+.intent-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.intent-label-row label {
+  margin-bottom: 0;
+}
+
+.intent-decode-actions {
+  margin-top: 10px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+#intentBuildPanel .card .field-row {
+  margin-top: 12px;
+}
+
+.intent-params-label {
+  margin-top: 12px;
+}
+
+.intent-add-param-btn {
+  margin-top: 4px;
+}
+
+.intent-build-result {
+  margin-top: 10px;
+}
+
+/* Decode result */
+.intent-result-card {
+  margin-top: 10px;
+}
+
+.intent-result-intent {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-top: 4px;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.intent-result-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.intent-result-label {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.intent-result-value {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--brand);
+  font-family: 'Consolas', 'Courier New', monospace;
+}
+
+.intent-result-dash {
+  font-size: 22px;
+  font-weight: 300;
+  color: var(--border);
+  line-height: 1;
+  margin-top: 10px;
+}
+
+.intent-result-section {
+  margin-bottom: 10px;
+}
+
+.intent-params-display {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.intent-param-display-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  font-size: 11.5px;
+}
+
+.intent-param-key-label {
+  font-weight: 600;
+  color: var(--accent);
+  font-family: 'Consolas', 'Courier New', monospace;
+  min-width: 100px;
+  flex-shrink: 0;
+}
+
+.intent-param-val-label {
+  flex: 1;
+  color: var(--text);
+  font-family: 'Consolas', 'Courier New', monospace;
+  word-break: break-all;
+}
+
+.intent-copy-icon {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.intent-base-url-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.intent-base-url-text {
+  font-size: 11px;
+  font-family: 'Consolas', 'Courier New', monospace;
+  color: var(--text-sub);
+  word-break: break-all;
+  flex: 1;
+}
+
+.intent-result-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+/* Build mode params */
+.intent-param-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 6px;
+  margin-bottom: 5px;
+  align-items: center;
+}
+
+.intent-param-row .field-input {
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-size: 12px;
+}
+
+/* Build output */
+.intent-output-row {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  margin-bottom: 8px;
+}
+
+.intent-output-textarea {
+  flex: 1;
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-size: 11.5px;
+  resize: none;
+  background: var(--surface-alt);
+  color: var(--text);
+}
+
+.intent-copy-url-btn {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 /* ── T-Code Lookup ─────────────────────────────────── */

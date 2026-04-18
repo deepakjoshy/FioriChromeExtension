@@ -21,47 +21,41 @@ const MAX_H = 580;
 const clamp = (val, min, max) => Math.max(min, Math.min(max, val));
 
 export function initResize() {
-  const handle = document.getElementById('resizeHandle');
-  let dragging = false;
+  const bottomHandle = document.getElementById('resizeHandle');
+  const rightHandle  = document.getElementById('resizeHandleRight');
+  const cornerHandle = document.getElementById('resizeHandleCorner');
+
+  let mode = null; // 'h' | 'w' | 'both'
   let startX, startY, startW, startH;
 
-  /* ── Start drag ── */
-  handle.addEventListener('mousedown', (e) => {
-    dragging = true;
+  function beginDrag(e, resizeMode) {
+    mode   = resizeMode;
     startX = e.clientX;
     startY = e.clientY;
     startW = document.body.offsetWidth;
     startH = document.body.offsetHeight;
-
-    /* Prevent text selection while dragging */
     document.body.style.userSelect = 'none';
-    document.body.style.pointerEvents = 'none';
-    handle.style.pointerEvents = 'auto'; /* keep handle responsive */
-
     e.preventDefault();
-  });
+  }
 
-  /* ── Update size during drag ── */
+  bottomHandle.addEventListener('mousedown', (e) => beginDrag(e, 'h'));
+  rightHandle.addEventListener('mousedown',  (e) => beginDrag(e, 'w'));
+  cornerHandle.addEventListener('mousedown', (e) => beginDrag(e, 'both'));
+
   window.addEventListener('mousemove', (e) => {
-    if (!dragging) return;
-
-    const newW = clamp(startW + (e.clientX - startX), MIN_W, MAX_W);
-    const newH = clamp(startH + (e.clientY - startY), MIN_H, MAX_H);
-
-    document.body.style.width = newW + 'px';
-    document.body.style.height = newH + 'px';
+    if (!mode) return;
+    if (mode === 'h' || mode === 'both') {
+      document.body.style.height = clamp(startH + (e.clientY - startY), MIN_H, MAX_H) + 'px';
+    }
+    if (mode === 'w' || mode === 'both') {
+      document.body.style.width = clamp(startW + (e.clientX - startX), MIN_W, MAX_W) + 'px';
+    }
   });
 
-  /* ── End drag ── */
   window.addEventListener('mouseup', () => {
-    if (!dragging) return;
-    dragging = false;
-
+    if (!mode) return;
+    mode = null;
     document.body.style.userSelect = '';
-    document.body.style.pointerEvents = '';
-    handle.style.pointerEvents = '';
-
-    /* Persist so the popup reopens at the same size */
     try {
       chrome.storage.local.set({
         [STORAGE_KEYS.POPUP_SIZE]: {

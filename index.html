@@ -87,6 +87,18 @@
 
           <button
             type="button"
+            id="tab-intent-btn"
+            class="list-group-item"
+            role="tab"
+            aria-selected="false"
+            aria-controls="tab-intent"
+          >
+            <i class="fa-solid fa-link" aria-hidden="true"></i>
+            <span>Intent URL</span>
+          </button>
+
+          <button
+            type="button"
             id="tab-health-btn"
             class="list-group-item"
             role="tab"
@@ -106,20 +118,9 @@
             aria-controls="tab-support"
           >
             <i class="fa-solid fa-life-ring" aria-hidden="true"></i>
-            <span>Support</span>
+            <span>Fiori Support</span>
           </button>
 
-          <button
-            type="button"
-            id="tab-more-btn"
-            class="list-group-item"
-            role="tab"
-            aria-selected="false"
-            aria-controls="tab-more"
-          >
-            <i class="fa-solid fa-ellipsis" aria-hidden="true"></i>
-            <span>More</span>
-          </button>
         </div>
       </nav>
 
@@ -220,6 +221,121 @@
             <button id="btnManageBookmarks" class="btn btn-ghost btn-sm" title="Manage Bookmarks">
               <i class="fa-solid fa-bookmark"></i> Manage Bookmarks
             </button>
+          </div>
+        </div>
+
+        <!-- ─────────────────────────────────────────────
+           Tab · Intent URL Decoder / Builder
+           ───────────────────────────────────────────── -->
+        <div
+          class="bhoechie-tab-content"
+          id="tab-intent"
+          role="tabpanel"
+          aria-labelledby="tab-intent-btn"
+        >
+          <h2 class="tab-title">
+            Intent URL Tool
+            <span class="tab-subtitle">Decode or Build Fiori Deep Links</span>
+          </h2>
+
+          <!-- Mode toggle -->
+          <div class="intent-mode-toggle">
+            <button id="btnIntentModeDecode" type="button" class="intent-mode-btn intent-mode-active">
+              <i class="fa-solid fa-magnifying-glass"></i> Decode
+            </button>
+            <button id="btnIntentModeBuild" type="button" class="intent-mode-btn">
+              <i class="fa-solid fa-pen-to-square"></i> Build
+            </button>
+          </div>
+
+          <!-- Decode Panel -->
+          <div id="intentDecodePanel" class="intent-panel">
+            <div class="card">
+              <div class="field-group">
+                <div class="intent-label-row">
+                  <label for="intentDecodeInput">Paste Fiori URL or Hash</label>
+                  <button id="btnIntentCurrentTab" type="button" class="btn btn-ghost btn-sm">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> Current Tab
+                  </button>
+                </div>
+                <textarea
+                  id="intentDecodeInput"
+                  class="field-input intent-textarea"
+                  placeholder="https://host/sap/bc/ui2/flp#SalesOrder-create?type=OR&#10;or just  #SalesOrder-create?type=OR"
+                  rows="3"
+                  spellcheck="false"
+                ></textarea>
+              </div>
+              <div class="intent-decode-actions">
+                <button id="btnIntentDecode" type="button" class="btn btn-primary">
+                  <i class="fa-solid fa-code-branch"></i> Decode
+                </button>
+              </div>
+            </div>
+            <div id="intentDecodeResult" class="hidden"></div>
+          </div>
+
+          <!-- Build Panel -->
+          <div id="intentBuildPanel" class="intent-panel hidden">
+            <div class="card">
+              <div class="field-group">
+                <label for="intentBuildSystem">System Base URL (Optional)</label>
+                <input type="url" id="intentBuildSystem" class="field-input" placeholder="https://your-system/sap/bc/ui2/flp" autocomplete="off" spellcheck="false" />
+              </div>
+
+              <div class="field-row">
+                <div class="field-group">
+                  <label for="intentBuildObject">Semantic Object</label>
+                  <input
+                    type="text"
+                    id="intentBuildObject"
+                    class="field-input"
+                    placeholder="e.g. SalesOrder"
+                    autocomplete="off"
+                    spellcheck="false"
+                  />
+                </div>
+                <div class="field-group">
+                  <label for="intentBuildAction">Action</label>
+                  <input
+                    type="text"
+                    id="intentBuildAction"
+                    class="field-input"
+                    placeholder="e.g. create"
+                    autocomplete="off"
+                    spellcheck="false"
+                  />
+                </div>
+              </div>
+
+              <p class="section-label intent-params-label">Parameters</p>
+              <div id="intentParamList"></div>
+              <button id="btnAddParam" type="button" class="btn btn-ghost btn-sm intent-add-param-btn">
+                <i class="fa-solid fa-plus"></i> Add Parameter
+              </button>
+            </div>
+
+            <div id="intentBuildResult" class="card intent-build-result hidden">
+              <p class="section-label">Generated URL</p>
+              <div class="intent-output-row">
+                <textarea
+                  id="intentBuiltUrl"
+                  class="field-input intent-textarea intent-output-textarea"
+                  readonly
+                  rows="3"
+                  spellcheck="false"
+                ></textarea>
+                <button id="btnCopyBuiltUrl" type="button" class="btn btn-ghost btn-sm intent-copy-url-btn" title="Copy URL">
+                  <i class="fa-solid fa-copy"></i>
+                </button>
+              </div>
+              <button id="btnCopyHashOnly" type="button" class="btn btn-ghost btn-sm">
+                <i class="fa-solid fa-hashtag"></i> Copy Hash Only
+              </button>
+              <button id="btnOpenBuiltUrl" type="button" class="btn btn-ghost btn-sm">
+                <i class="fa-solid fa-arrow-up-right-from-square"></i> Open in New Tab
+              </button>
+            </div>
           </div>
         </div>
 
@@ -531,28 +647,16 @@
         <!-- ─────────────────────────────────────────────
            Tab 4 · Coming Soon
            ───────────────────────────────────────────── -->
-        <div
-          class="bhoechie-tab-content"
-          id="tab-more"
-          role="tabpanel"
-          aria-labelledby="tab-more-btn"
-        >
-          <div class="empty-state">
-            <div class="empty-icon">
-              <i class="fa-solid fa-hammer"></i>
-            </div>
-            <h3>New Features Coming Soon</h3>
-            <p>More productivity tools are on the way.</p>
-          </div>
-        </div>
       </div>
       <!-- /.bhoechie-tab -->
     </div>
     <!-- /.app-layout -->
 
-    <footer class="app-footer">
-      <div id="resizeHandle" class="resize-handle" title="Drag to resize"></div>
+    <footer id="resizeHandle" class="app-footer resize-handle" title="Drag bottom edge to resize height">
+      <div class="resize-grip-dots"></div>
     </footer>
+    <div id="resizeHandleRight" class="resize-handle-right" title="Drag to resize width"></div>
+    <div id="resizeHandleCorner" class="resize-handle-corner" title="Drag to resize"></div>
 
     <!-- ── Manage Configuration Modal ─────────────────── -->
     <div
