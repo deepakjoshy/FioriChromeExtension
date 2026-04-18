@@ -4,7 +4,6 @@
  * candidates for api.lookupAppIdFromCandidates.
  */
 
-import { Logger } from '../logger.js';
 
 export function findDirectAppId(...values) {
   for (const value of values) {
@@ -274,8 +273,7 @@ export async function probeRuntimeContext(tabId) {
         componentName: '',
       }
     );
-  } catch (error) {
-    Logger.warn('Current-tab runtime probe failed', error);
+  } catch {
     return null;
   }
 }
@@ -364,8 +362,7 @@ export async function ensureAboutDialogOpen(tabId) {
     });
 
     return result?.result || null;
-  } catch (error) {
-    Logger.warn('Failed to open About dialog on current tab', error);
+  } catch {
     return null;
   }
 }
@@ -382,8 +379,8 @@ export async function closeAboutDialog(tabId) {
         closeButton?.click();
       },
     });
-  } catch (error) {
-    Logger.warn('Failed to close About dialog on current tab', error);
+  } catch {
+    // tab may be an error page — silently ignore
   }
 }
 

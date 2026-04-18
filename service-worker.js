@@ -81,7 +81,6 @@ async function handleAutoLoginClick(msg, sendResponse) {
     });
     sendResponse({ message: 'Login script injected' });
   } catch (err) {
-    Logger.error('Script injection failed', err);
     sendResponse({ message: 'Script injection failed: ' + err.message });
   } finally {
     scrub();

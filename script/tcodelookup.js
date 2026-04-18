@@ -3,7 +3,6 @@
  * Queries the AppListResult OData entity by TRANSACTION_MATCH field.
  */
 
-import { Logger } from './logger.js';
 import { FETCH_TIMEOUT_MS, API_BASE } from './constants.js';
 import { esc, safeHref } from './appinfo/html-utils.js';
 import { fetchWithSignal } from './appinfo/api.js';
@@ -53,7 +52,6 @@ export function initTCodeLookup() {
     } catch (err) {
       clearTimeout(timer);
       if (err.name !== 'AbortError') {
-        Logger.warn('T-Code lookup failed', err);
         renderError(resultsEl, 'Lookup failed. Check your connection and try again.');
       }
     } finally {
