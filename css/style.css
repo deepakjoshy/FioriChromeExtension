@@ -797,40 +797,106 @@ div.bhoechie-tab div.bhoechie-tab-content:not(.active) {
 }
 
 /* ── Support Links ───────────────────────────────────── */
-.link-list {
-  list-style: none;
-  margin-bottom: 4px;
+.support-links-section + .support-links-section {
+  margin-top: 10px;
 }
 
-.link-list li + li {
-  margin-top: 1px;
+.support-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
 }
 
-.link-list li a {
+.support-cards-grid-general {
+  --support-accent: #2b8a3e;
+}
+
+.support-cards-grid-developer {
+  --support-accent: #1d70b8;
+}
+
+.support-link-card {
+  --support-accent-fallback: color-mix(in srgb, var(--brand) 38%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid color-mix(in srgb, var(--brand) 18%, var(--border));
+  border-left: 3px solid var(--support-accent, var(--support-accent-fallback));
+  border-radius: calc(var(--r-sm) + 2px);
+  background:
+    linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--support-accent, var(--brand)) 5%, var(--surface-alt)),
+      var(--surface-alt)
+    );
+  color: var(--text);
+  text-decoration: none;
+  box-shadow: var(--shadow-xs);
+  transition:
+    transform var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease),
+    border-color var(--dur) var(--ease),
+    background var(--dur) var(--ease);
+}
+
+.support-link-top {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 5px 8px;
-  color: var(--text);
-  text-decoration: none;
-  font-size: 12px;
-  border-radius: var(--r-sm);
-  transition:
-    background var(--dur),
-    color var(--dur);
 }
 
-.link-list li a i {
-  width: 14px;
-  text-align: center;
-  color: var(--brand);
-  font-size: 12px;
+.support-link-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--support-accent, var(--brand)) 13%, var(--surface-alt));
+  color: var(--support-accent, var(--brand));
   flex-shrink: 0;
 }
 
-.link-list li a:hover {
-  background: var(--brand-muted);
-  color: var(--brand);
+.support-link-icon i {
+  font-size: 12px;
+}
+
+.support-link-title {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--text);
+}
+
+.support-link-meta {
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--text-sub);
+}
+
+.support-link-card:hover,
+.support-link-card:focus-visible {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--support-accent, var(--brand)) 42%, var(--border));
+  box-shadow: var(--shadow-sm);
+  background:
+    linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--support-accent, var(--brand)) 11%, var(--surface-alt)),
+      color-mix(in srgb, var(--support-accent, var(--brand)) 5%, var(--surface-alt))
+    );
+}
+
+.support-link-card:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--brand) 60%, #fff);
+  outline-offset: 1px;
+}
+
+@media (max-width: 460px) {
+  .support-cards-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* ── Search Card ─────────────────────────────────────── */
