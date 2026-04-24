@@ -10,7 +10,10 @@
       "Bash(ls tests/)",
       "Bash(ls __tests__/)",
       "Bash(npm run *)",
-      "Bash(npm test *)"
+      "Bash(npm test *)",
+      "Bash(npx --no-install eslint script/odatatester.js service-worker.js script/constants.js)",
+      "Bash(npx --no-install eslint script/odatatester.js)",
+      "Bash(npx --no-install eslint script/odatatester.js index.html)"
     ]
   }
 }

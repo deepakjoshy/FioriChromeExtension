@@ -24,6 +24,10 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     handleODataRequest(msg, sendResponse);
     return true; // async response
 
+  case 'ODataCancel':
+    handleODataCancel(msg, sendResponse);
+    return false;
+
   default:
     sendResponse('');
     return false;
@@ -168,36 +172,71 @@ async function handlePingSystem(msg, sendResponse) {
   }
 }
 
+// Track in-flight OData requests by client-supplied ID so ODataCancel can abort them.
+const inflightODataRequests = new Map();
+
+// Derive the OData service root URL from an arbitrary OData URL.
+// Prefers SAP pattern `…/sap/opu/odata/<ns>/<svc>`; falls back to stripping the last
+// path segment. Returns a URL ending with '/'.
+function deriveServiceRoot(rawUrl) {
+  try {
+    const u = new URL(rawUrl);
+    const sap = u.pathname.match(/^(.*\/sap\/opu\/odata\/[^/]+\/[^/]+)(\/.*)?$/);
+    if (sap) return u.origin + sap[1] + '/';
+    // Strip entity-key segment like `EntitySet('K')`, then strip last path segment
+    const noKey = u.pathname.replace(/\([^)]*\)\/?$/, '');
+    const trimmed = noKey.replace(/\/[^/]*\/?$/, '/');
+    return u.origin + (trimmed || '/');
+  } catch {
+    return rawUrl.split('?')[0].replace(/\/[^/]*$/, '/');
+  }
+}
+
+function hasHeader(headers, name) {
+  const lower = name.toLowerCase();
+  return Object.keys(headers).some((k) => k.toLowerCase() === lower);
+}
+
+function handleODataCancel(msg, sendResponse) {
+  const id = msg.id;
+  const controller = id !== null && id !== undefined ? inflightODataRequests.get(id) : null;
+  if (controller) {
+    controller.abort();
+    inflightODataRequests.delete(id);
+    sendResponse({ ok: true, cancelled: true });
+  } else {
+    sendResponse({ ok: false });
+  }
+}
+
 async function handleODataRequest(msg, sendResponse) {
-  const { url, method = 'GET', headers: extraHeaders = {}, body } = msg;
+  const { url, method = 'GET', headers: extraHeaders = {}, body, id } = msg;
   if (!url) { sendResponse({ ok: false, error: 'No URL provided' }); return; }
 
-  const fetchHeaders = {
-    'Accept': 'application/json',
-    'X-Requested-With': 'XMLHttpRequest',
-    ...extraHeaders,
-  };
+  const fetchHeaders = { 'X-Requested-With': 'XMLHttpRequest', ...extraHeaders };
+  if (!hasHeader(fetchHeaders, 'Accept')) fetchHeaders['Accept'] = 'application/json';
 
-  // Auto-fetch CSRF token for write operations
-  if (method !== 'GET' && method !== 'HEAD') {
+  // Auto-fetch CSRF token for write ops — unless the caller already supplied one.
+  if (method !== 'GET' && method !== 'HEAD' && !hasHeader(fetchHeaders, 'X-CSRF-Token')) {
     try {
-      const serviceRoot = url.split('?')[0].replace(/\/[^/]*$/, '/');
+      const serviceRoot = deriveServiceRoot(url);
       const csrfRes = await fetch(serviceRoot, {
         credentials: 'include',
         headers: { ...fetchHeaders, 'X-CSRF-Token': 'Fetch' },
       });
       const token = csrfRes.headers.get('x-csrf-token');
-      if (token && token !== 'unsafe') fetchHeaders['X-CSRF-Token'] = token;
+      if (token && token.toLowerCase() !== 'unsafe') fetchHeaders['X-CSRF-Token'] = token;
     } catch {
       // proceed without CSRF token
     }
   }
 
-  if (body && method !== 'GET' && method !== 'DELETE') {
-    if (!fetchHeaders['Content-Type']) fetchHeaders['Content-Type'] = 'application/json';
+  if (body && method !== 'GET' && method !== 'DELETE' && !hasHeader(fetchHeaders, 'Content-Type')) {
+    fetchHeaders['Content-Type'] = 'application/json';
   }
 
   const controller = new AbortController();
+  if (id !== null && id !== undefined) inflightODataRequests.set(id, controller);
   const timeoutId = setTimeout(() => controller.abort(), 30000);
   const start = Date.now();
 
@@ -227,13 +266,16 @@ async function handleODataRequest(msg, sendResponse) {
     });
   } catch (err) {
     const latency = Date.now() - start;
+    const cancelled = err?.name === 'AbortError';
     sendResponse({
       ok: false,
-      error: err?.name === 'AbortError' ? 'Request timed out' : err.message,
+      cancelled,
+      error: cancelled ? (latency >= 30000 ? 'Request timed out' : 'Cancelled') : err.message,
       latency,
     });
   } finally {
     clearTimeout(timeoutId);
+    if (id !== null && id !== undefined) inflightODataRequests.delete(id);
   }
 }
 

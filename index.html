@@ -752,47 +752,55 @@
           <div class="card odata-request-card">
 
             <!-- System -->
-            <div class="field-group">
+            <div class="field-group odata-system-row">
               <label for="odataSystem">System</label>
-              <select id="odataSystem" class="field-select">
+              <select id="odataSystem" class="field-select odata-system-select">
                 <option value="">Select system…</option>
               </select>
-              <div id="odataBaseUrl" class="odata-base-url hidden" title=""></div>
+              <div id="odataBaseUrl" class="odata-base-url odata-base-url-inline hidden" title=""></div>
+              <button
+                id="btnODataToggleFullUrl"
+                type="button"
+                class="btn btn-ghost btn-sm odata-toggle-fullurl-btn ml-auto"
+                aria-controls="odataDirectUrlRow"
+                aria-expanded="false"
+                aria-pressed="false"
+                title="Full URL Mode (advanced)"
+              >
+                <i class="fa-solid fa-link"></i>
+              </button>
             </div>
 
-            <!-- Toolbar: quick actions · format -->
-            <div class="odata-toolbar">
-              <div class="odata-toolbar-group">
-                <button id="btnODataMetadata" type="button" class="btn btn-ghost btn-sm" title="GET $metadata for the service in the path">
-                  <i class="fa-solid fa-sitemap"></i> Metadata
+            <div class="field-group odata-direct-url-row hidden" id="odataDirectUrlRow">
+              <label for="odataFullUrl">Or Full URL</label>
+              <input
+                type="url"
+                id="odataFullUrl"
+                class="field-input odata-full-url-input"
+                placeholder="https://host/sap/opu/odata/sap/SERVICE/EntitySet?$top=10"
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <div class="odata-direct-url-hint">When provided, full URL takes precedence over System + Path.</div>
+            </div>
+
+            <!-- Top toolbar: Templates · Env · Import -->
+            <div class="odata-top-toolbar">
+              <div class="odata-templates-wrap">
+                <button id="btnODataTemplates" type="button" class="btn btn-ghost btn-sm" title="Load a pre-built SAP OData request template">
+                  <i class="fa-solid fa-book-open"></i> Templates
                 </button>
-                <button id="btnODataCsrf" type="button" class="btn btn-ghost btn-sm" title="Fetch CSRF token for the service in the path">
-                  <i class="fa-solid fa-key"></i> CSRF
-                </button>
-                <button id="btnODataServiceRoot" type="button" class="btn btn-ghost btn-sm" title="GET service document">
-                  <i class="fa-solid fa-folder-tree"></i> Root
-                </button>
-                <div class="odata-templates-wrap">
-                  <button id="btnODataTemplates" type="button" class="btn btn-ghost btn-sm" title="Load a pre-built SAP OData request template">
-                    <i class="fa-solid fa-book-open"></i> Templates
-                  </button>
-                  <div id="odataTemplatesPopover" class="odata-popover odata-popover-wide hidden" role="dialog" aria-label="Request templates">
-                    <div class="odata-popover-title">Request Templates</div>
-                    <div id="odataTemplatesList" class="odata-templates-list"></div>
-                  </div>
+                <div id="odataTemplatesPopover" class="odata-popover odata-popover-wide hidden" role="dialog" aria-label="Request templates">
+                  <div class="odata-popover-title">Request Templates</div>
+                  <div id="odataTemplatesList" class="odata-templates-list"></div>
                 </div>
               </div>
-              <div class="odata-toolbar-group odata-toolbar-right">
-                <span class="odata-format-label">Req. Format</span>
-                <div class="odata-format-toggle-request">
-                  <button type="button" class="odata-format-btn-request active" data-fmt="auto" title="Auto — no $format param added">Auto</button>
-                  <button type="button" class="odata-format-btn-request" data-fmt="json" title="Adds $format=json and Accept: application/json">JSON</button>
-                  <button type="button" class="odata-format-btn-request" data-fmt="xml" title="Adds $format=xml and Accept: application/xml">XML</button>
-                </div>
-                <button id="btnODataClear" type="button" class="btn btn-ghost btn-sm odata-clear-btn" title="Clear all request fields">
-                  <i class="fa-solid fa-eraser"></i> Clear
-                </button>
-              </div>
+              <button id="btnODataEnv" type="button" class="btn btn-ghost btn-sm" title="Manage environment variables for {{var}} substitution">
+                <i class="fa-solid fa-code"></i> Env
+              </button>
+              <button id="btnODataImport" type="button" class="btn btn-ghost btn-sm" title="Paste a request (cURL, raw HTTP, URL) and populate the fields">
+                <i class="fa-solid fa-file-import"></i> Import
+              </button>
             </div>
 
             <!-- Method + Path + Send -->
@@ -811,22 +819,53 @@
                 placeholder="/sap/opu/odata/sap/SERVICE/EntitySet"
                 autocomplete="off"
                 spellcheck="false"
+                list="odataPathSuggestions"
               />
+              <datalist id="odataPathSuggestions"></datalist>
               <button id="btnODataSend" type="button" class="btn btn-primary odata-send-btn" title="Send request (Ctrl+Enter)">
                 <i class="fa-solid fa-paper-plane"></i> Send
+              </button>
+              <button id="btnODataCancel" type="button" class="btn btn-ghost odata-cancel-btn hidden" title="Cancel in-flight request">
+                <i class="fa-solid fa-stop"></i> Cancel
               </button>
             </div>
 
             <!-- Live URL preview -->
             <div id="odataUrlPreview" class="odata-url-preview hidden"></div>
 
-            <!-- Request sub-tabs: Headers | Params | Query | Body | Batch -->
+            <!-- Service-probe toolbar -->
+            <div class="odata-quick-actions odata-probe-toolbar" role="toolbar" aria-label="Service probe actions">
+              <div class="odata-probe-group">
+                <button id="btnODataMetadata" type="button" class="btn btn-ghost btn-sm odata-probe-btn" title="GET $metadata for the service in the path">
+                  <i class="fa-solid fa-sitemap"></i> Metadata
+                </button>
+                <button id="btnODataCsrf" type="button" class="btn btn-ghost btn-sm odata-probe-btn" title="Fetch CSRF token for the service in the path">
+                  <i class="fa-solid fa-key"></i> CSRF
+                </button>
+                <button id="btnODataServiceRoot" type="button" class="btn btn-ghost btn-sm odata-probe-btn" title="GET service document">
+                  <i class="fa-solid fa-folder-tree"></i> Root
+                </button>
+              </div>
+              <div class="odata-quick-actions-right">
+                <span class="odata-format-label">Req. Format</span>
+                <div class="odata-format-toggle-request">
+                  <button type="button" class="odata-format-btn-request active" data-fmt="auto" title="Auto — no $format param added">Auto</button>
+                  <button type="button" class="odata-format-btn-request" data-fmt="json" title="Adds $format=json and Accept: application/json">JSON</button>
+                  <button type="button" class="odata-format-btn-request" data-fmt="xml" title="Adds $format=xml and Accept: application/xml">XML</button>
+                </div>
+                <button id="btnODataClear" type="button" class="btn btn-ghost btn-sm odata-clear-btn" title="Clear all request fields">
+                  <i class="fa-solid fa-eraser"></i> Clear
+                </button>
+              </div>
+            </div>
+
+            <!-- Request sub-tabs: Headers | Params | Query | Body | Auth -->
             <div class="odata-req-tabs">
               <button type="button" class="odata-req-tab" data-panel="odataReqHeaders">Headers</button>
               <button type="button" class="odata-req-tab active" data-panel="odataReqParams">Params</button>
               <button type="button" class="odata-req-tab" data-panel="odataReqQuery">Query</button>
               <button type="button" class="odata-req-tab" data-panel="odataReqBody">Body</button>
-              <button type="button" class="odata-req-tab" data-panel="odataReqBatch">Batch</button>
+              <button type="button" class="odata-req-tab" data-panel="odataReqAuth">Auth</button>
             </div>
 
             <div id="odataReqParams" class="odata-req-panel">
@@ -846,11 +885,40 @@
                   <label>$skip<input data-query="$skip" type="number" min="0" placeholder="e.g. 0" /></label>
                   <label>$select<input data-query="$select" type="text" placeholder="Field1,Field2" /></label>
                   <label>$expand<input data-query="$expand" type="text" placeholder="Nav1,Nav2" /></label>
-                  <label>$filter<input data-query="$filter" type="text" placeholder="Field eq 'X'" /></label>
+                  <div class="odata-filter-label-wrap">
+                    <span class="odata-filter-label-text">$filter</span>
+                    <div class="odata-filter-input-row">
+                      <input data-query="$filter" type="text" placeholder="Field eq 'X'" />
+                      <button id="btnODataFilterBuilder" type="button" class="btn btn-ghost btn-sm odata-filter-build-btn" title="Open visual $filter builder">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                      </button>
+                    </div>
+                  </div>
                   <label>$orderby<input data-query="$orderby" type="text" placeholder="Field desc" /></label>
                   <label>$search<input data-query="$search" type="text" placeholder="term" /></label>
                   <label>$inlinecount<select data-query="$inlinecount"><option value="">—</option><option value="allpages">allpages</option><option value="none">none</option></select></label>
                   <label>$count<select data-query="$count"><option value="">—</option><option value="true">true</option><option value="false">false</option></select></label>
+                </div>
+                <!-- $filter visual builder -->
+                <div id="odataFilterBuilder" class="odata-filter-builder hidden">
+                  <div class="odata-filter-builder-header">
+                    <span class="odata-filter-builder-title">$filter Builder</span>
+                    <button id="btnFilterBuilderClose" type="button" class="btn btn-ghost btn-sm" title="Close builder"><i class="fa-solid fa-xmark"></i></button>
+                  </div>
+                  <div id="odataFilterRows" class="odata-filter-rows"></div>
+                  <div class="odata-filter-builder-footer">
+                    <button id="btnFilterAddRow" type="button" class="btn btn-ghost btn-sm">
+                      <i class="fa-solid fa-plus"></i> Add Condition
+                    </button>
+                    <div style="flex:1"></div>
+                    <select id="odataFilterLogic" class="field-input odata-filter-global-logic" title="Default connector between conditions">
+                      <option value="and">AND</option>
+                      <option value="or">OR</option>
+                    </select>
+                    <button id="btnFilterBuilderApply" type="button" class="btn btn-primary btn-sm">
+                      <i class="fa-solid fa-check"></i> Apply
+                    </button>
+                  </div>
                 </div>
                 <div class="odata-query-panel-actions">
                   <button id="btnODataQueryCancel" type="button" class="btn btn-ghost btn-sm">Cancel</button>
@@ -875,43 +943,119 @@
               ></textarea>
               <div class="odata-body-footer">
                 <span id="odataBodyCount" class="odata-body-count">0 chars</span>
+                <button id="btnODataPrettify" type="button" class="btn btn-ghost btn-sm odata-prettify-btn" title="Auto-format JSON or XML body">
+                  <i class="fa-solid fa-wand-magic-sparkles"></i> Prettify
+                </button>
               </div>
             </div>
 
-            <div id="odataReqBatch" class="odata-req-panel hidden">
-              <div class="odata-batch-help-wrap">
-                <button type="button" class="odata-batch-help-toggle btn btn-ghost btn-sm">
-                  <i class="fa-solid fa-circle-info"></i> Batch format help
-                  <i class="fa-solid fa-chevron-down odata-batch-help-chevron"></i>
-                </button>
-                <div class="odata-batch-help hidden">
-                  One operation per block, separated by a line containing only <code>---</code>.
-                  First line of a block: <code>METHOD path</code>. Optional <code>Key: Value</code> header lines follow,
-                  then a blank line, then optional body. The path field above is used as the service root for <code>/$batch</code>.
+            <!-- Auth tab panel -->
+            <div id="odataReqAuth" class="odata-req-panel hidden">
+              <div class="odata-auth-panel">
+                <div class="odata-auth-type-row">
+                  <span class="odata-auth-type-label">Auth type</span>
+                  <div class="odata-auth-type-btns">
+                    <button type="button" class="odata-auth-type-btn active" data-auth="none">None</button>
+                    <button type="button" class="odata-auth-type-btn" data-auth="basic">Basic</button>
+                    <button type="button" class="odata-auth-type-btn" data-auth="bearer">Bearer</button>
+                    <button type="button" class="odata-auth-type-btn" data-auth="oauth2">SAP OAuth2</button>
+                  </div>
+                </div>
+
+                <!-- None -->
+                <div id="odataAuthNone" class="odata-auth-section">
+                  <p class="odata-auth-hint">No authorization header will be added to this request.</p>
+                </div>
+
+                <!-- Basic -->
+                <div id="odataAuthBasic" class="odata-auth-section hidden">
+                  <div class="field-group">
+                    <label for="odataAuthBasicSavedUser">Saved Users</label>
+                    <select id="odataAuthBasicSavedUser" class="field-select">
+                      <option value="">— select saved user —</option>
+                    </select>
+                  </div>
+                  <div class="odata-auth-fields">
+                    <div class="field-group">
+                      <label for="odataAuthBasicUser">Username</label>
+                      <input type="text" id="odataAuthBasicUser" class="field-input" placeholder="Username" autocomplete="off" spellcheck="false" />
+                    </div>
+                    <div class="field-group">
+                      <label for="odataAuthBasicPass">Password</label>
+                      <input type="password" id="odataAuthBasicPass" class="field-input" placeholder="Password" autocomplete="off" />
+                    </div>
+                  </div>
+                  <div class="odata-auth-actions">
+                    <p class="odata-auth-hint">Encodes credentials as <code>Authorization: Basic &lt;base64&gt;</code> and adds to Headers.</p>
+                    <button id="btnODataAuthApplyBasic" type="button" class="btn btn-primary btn-sm">
+                      <i class="fa-solid fa-check"></i> Apply to Headers
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Bearer -->
+                <div id="odataAuthBearer" class="odata-auth-section hidden">
+                  <div class="field-group">
+                    <label for="odataAuthBearerToken">Token</label>
+                    <input type="text" id="odataAuthBearerToken" class="field-input odata-auth-token-input" placeholder="Paste bearer token…" autocomplete="off" spellcheck="false" />
+                  </div>
+                  <div class="odata-auth-actions">
+                    <p class="odata-auth-hint">Adds <code>Authorization: Bearer &lt;token&gt;</code> to Headers.</p>
+                    <button id="btnODataAuthApplyBearer" type="button" class="btn btn-primary btn-sm">
+                      <i class="fa-solid fa-check"></i> Apply to Headers
+                    </button>
+                  </div>
+                </div>
+
+                <!-- SAP OAuth2 -->
+                <div id="odataAuthOAuth2" class="odata-auth-section hidden">
+                  <div class="odata-auth-fields">
+                    <div class="field-group">
+                      <label for="odataAuthOAuthTokenUrl">Token URL</label>
+                      <input type="text" id="odataAuthOAuthTokenUrl" class="field-input" placeholder="https://host/oauth/token" autocomplete="off" spellcheck="false" />
+                    </div>
+                    <div class="field-group">
+                      <label for="odataAuthOAuthClientId">Client ID</label>
+                      <input type="text" id="odataAuthOAuthClientId" class="field-input" placeholder="Client ID" autocomplete="off" spellcheck="false" />
+                    </div>
+                    <div class="field-group">
+                      <label for="odataAuthOAuthSecret">Client Secret</label>
+                      <input type="password" id="odataAuthOAuthSecret" class="field-input" placeholder="Client Secret" autocomplete="off" />
+                    </div>
+                    <div class="field-group">
+                      <label for="odataAuthOAuthScope">Scope <span class="odata-auth-optional">(optional)</span></label>
+                      <input type="text" id="odataAuthOAuthScope" class="field-input" placeholder="e.g. openid" autocomplete="off" spellcheck="false" />
+                    </div>
+                  </div>
+                  <div class="odata-auth-actions">
+                    <button id="btnODataAuthFetchToken" type="button" class="btn btn-ghost btn-sm">
+                      <i class="fa-solid fa-cloud-arrow-down"></i> Fetch Token
+                    </button>
+                    <button id="btnODataAuthApplyOAuth2" type="button" class="btn btn-primary btn-sm" disabled>
+                      <i class="fa-solid fa-check"></i> Apply to Headers
+                    </button>
+                  </div>
+                  <div id="odataAuthOAuthStatus" class="odata-auth-oauth-status hidden"></div>
                 </div>
               </div>
-              <textarea
-                id="odataBatchInput"
-                class="field-input odata-batch-textarea"
-                spellcheck="false"
-                placeholder="GET /sap/opu/odata/sap/SERVICE/EntitySet?$top=1&#10;---&#10;GET /sap/opu/odata/sap/SERVICE/Other?$top=1"
-              ></textarea>
-              <button id="btnODataBatchSend" type="button" class="btn btn-primary btn-sm">
-                <i class="fa-solid fa-paper-plane"></i> Send batch
-              </button>
             </div>
 
             <!-- Bottom toolbar: Save · Load (paired) · draft indicator -->
             <div class="odata-bottom-toolbar">
-              <div class="odata-save-load-group">
+              <div class="odata-save-load-group odata-probe-toolbar" role="toolbar" aria-label="Save and load">
+                <div class="odata-probe-group">
                 <div class="odata-save-wrap">
-                  <button id="btnODataSave" type="button" class="btn btn-ghost btn-sm" title="Save current request (Ctrl+S)">
+                  <button id="btnODataSave" type="button" class="btn btn-ghost btn-sm odata-probe-btn" title="Save current request (Ctrl+S)">
                     <i class="fa-solid fa-floppy-disk"></i> Save
                   </button>
                   <!-- Save name popover -->
                   <div id="odataSavePopover" class="odata-popover hidden" role="dialog" aria-label="Save request">
                     <div class="odata-popover-title">Save request</div>
                     <input id="odataSaveName" type="text" class="field-input" placeholder="Request name…" maxlength="60" autocomplete="off" spellcheck="false" />
+                    <div id="odataSaveOverwriteWarn" class="odata-save-overwrite-warn hidden">
+                      <i class="fa-solid fa-triangle-exclamation"></i>
+                      A saved request with this name already exists.
+                    </div>
                     <div class="odata-popover-actions">
                       <button id="btnODataSaveCancel" type="button" class="btn btn-ghost btn-sm">Cancel</button>
                       <button id="btnODataSaveConfirm" type="button" class="btn btn-primary btn-sm">Save</button>
@@ -919,9 +1063,10 @@
                   </div>
                 </div>
                 <div class="odata-load-wrap">
-                  <button id="btnODataLoad" type="button" class="btn btn-ghost btn-sm" title="Load saved request or history" aria-haspopup="dialog">
+                  <button id="btnODataLoad" type="button" class="btn btn-ghost btn-sm odata-probe-btn" title="Load saved request or history" aria-haspopup="dialog">
                     <i class="fa-solid fa-folder-open"></i> Load
                   </button>
+                </div>
                 </div>
               </div>
               <span id="odataDraftIndicator" class="odata-draft-indicator">draft saved</span>
@@ -964,6 +1109,30 @@
                 <button id="btnODataCopy" type="button" class="btn btn-ghost btn-sm">
                   <i class="fa-solid fa-copy"></i> Copy
                 </button>
+                <div class="odata-copyas-wrap">
+                  <button id="btnODataCopyAs" type="button" class="btn btn-ghost btn-sm" title="Copy request as…">
+                    <i class="fa-solid fa-share-from-square"></i> Copy as <i class="fa-solid fa-caret-down"></i>
+                  </button>
+                  <div id="odataCopyAsPopover" class="odata-popover odata-popover-copyas hidden" role="menu">
+                    <button type="button" class="odata-copyas-item" data-copyas="curl" role="menuitem">cURL</button>
+                    <button type="button" class="odata-copyas-item" data-copyas="fetch" role="menuitem">fetch (JS)</button>
+                    <button type="button" class="odata-copyas-item" data-copyas="powershell" role="menuitem">PowerShell</button>
+                  </div>
+                </div>
+                <div class="odata-res-search odata-res-search-right">
+                  <i class="fa-solid fa-magnifying-glass odata-res-search-icon"></i>
+                  <input id="odataResSearch" type="text" class="field-input odata-res-search-input" placeholder="Find in response…" autocomplete="off" spellcheck="false" />
+                  <span id="odataResSearchCount" class="odata-res-search-count"></span>
+                  <button id="btnODataResSearchPrev" type="button" class="btn btn-ghost btn-sm" title="Previous match (Shift+Enter)" disabled>
+                    <i class="fa-solid fa-chevron-up"></i>
+                  </button>
+                  <button id="btnODataResSearchNext" type="button" class="btn btn-ghost btn-sm" title="Next match (Enter)" disabled>
+                    <i class="fa-solid fa-chevron-down"></i>
+                  </button>
+                  <button id="btnODataResSearchClear" type="button" class="btn btn-ghost btn-sm hidden" title="Clear search">
+                    <i class="fa-solid fa-xmark"></i>
+                  </button>
+                </div>
               </div>
               <pre id="odataResponseBody" class="odata-response-body"></pre>
             </div>
@@ -1079,6 +1248,116 @@
           <div id="odataLoadFooterHistory" class="odata-load-modal-footer-group hidden">
             <button id="btnODataClearHistory" type="button" class="btn btn-ghost btn-sm" title="Clear all history">
               <i class="fa-solid fa-trash"></i> Clear history
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── OData Import Request Modal ──────────────────── -->
+    <div
+      id="odataImportModal"
+      class="modal-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="odataImportModalTitle"
+    >
+      <div class="modal-panel odata-import-modal-panel">
+        <div class="modal-header">
+          <span class="modal-title" id="odataImportModalTitle">
+            <i class="fa-solid fa-file-import"></i> Import Request
+          </span>
+          <button class="btn-close" id="btnCloseImportModal" title="Close" aria-label="Close">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <p class="odata-import-hint">
+            Paste a <strong>raw HTTP request line</strong> (from Gateway client / network tab),
+            a <strong>cURL command</strong>, or a <strong>full URL</strong>.
+            Method, path, query params, headers, and body will be decoded and populated.
+          </p>
+          <textarea
+            id="odataImportInput"
+            class="field-input odata-import-textarea"
+            spellcheck="false"
+            placeholder="GET /sap/opu/odata/sap/SVC/EntitySet?$top=10 HTTP/1.1&#10;&#10;— or —&#10;&#10;curl 'https://host/path' -H 'Accept: application/json'"
+          ></textarea>
+          <div class="odata-import-status">
+            <span id="odataImportDetected" class="odata-import-detected"></span>
+            <span id="odataImportPreview" class="odata-import-preview"></span>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <div class="modal-footer-left">
+            <label class="odata-import-replace">
+              <input id="odataImportReplace" type="checkbox" checked />
+              Replace current request
+            </label>
+          </div>
+          <div class="modal-footer-right">
+            <button id="btnODataImportCancel" type="button" class="btn btn-ghost">Cancel</button>
+            <button id="btnODataImportApply" type="button" class="btn btn-primary" disabled>
+              <i class="fa-solid fa-wand-magic-sparkles"></i> Parse &amp; Load
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── OData Env Vars Modal ────────────────────────── -->
+    <div
+      id="odataEnvModal"
+      class="modal-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="odataEnvModalTitle"
+    >
+      <div class="modal-panel odata-env-modal-panel">
+        <div class="modal-header">
+          <span class="modal-title" id="odataEnvModalTitle">
+            <i class="fa-solid fa-code"></i> Environment Variables
+          </span>
+          <button class="btn-close" id="btnCloseEnvModal" title="Close" aria-label="Close">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <p class="odata-env-hint">
+            Reference with <code>{{name}}</code> in path, params, headers, or body.
+            Per-system values override globals.
+          </p>
+          <div class="odata-env-tabs">
+            <button type="button" class="odata-env-tab active" data-envtab="system">
+              <i class="fa-solid fa-server"></i> This System
+              <span id="odataEnvSystemLabel" class="odata-env-tab-label"></span>
+            </button>
+            <button type="button" class="odata-env-tab" data-envtab="global">
+              <i class="fa-solid fa-globe"></i> Global
+            </button>
+          </div>
+          <div id="odataEnvSystemPanel" class="odata-env-panel">
+            <div id="odataEnvSystemList" class="odata-kv-list"></div>
+            <button id="btnODataEnvAddSystem" type="button" class="btn btn-ghost btn-sm odata-add-btn">
+              <i class="fa-solid fa-plus"></i> Add Variable
+            </button>
+            <p id="odataEnvNoSystem" class="odata-env-hint odata-env-hint-warn hidden">
+              Select a system first to manage per-system variables.
+            </p>
+          </div>
+          <div id="odataEnvGlobalPanel" class="odata-env-panel hidden">
+            <div id="odataEnvGlobalList" class="odata-kv-list"></div>
+            <button id="btnODataEnvAddGlobal" type="button" class="btn btn-ghost btn-sm odata-add-btn">
+              <i class="fa-solid fa-plus"></i> Add Variable
+            </button>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <div class="modal-footer-left"></div>
+          <div class="modal-footer-right">
+            <button id="btnODataEnvCancel" type="button" class="btn btn-ghost">Cancel</button>
+            <button id="btnODataEnvSave" type="button" class="btn btn-primary">
+              <i class="fa-solid fa-floppy-disk"></i> Save
             </button>
           </div>
         </div>

@@ -108,7 +108,7 @@ function runDecode() {
 
   if (!parsed.semanticObject) {
     container.innerHTML =
-      '<div class="inline-error" role="alert"><i class="fa-solid fa-circle-exclamation"></i> ' +
+      '<div class="inline-warning" role="status"><i class="fa-solid fa-triangle-exclamation"></i> ' +
       '<span>No Fiori intent found. The URL must contain a <strong>#SemanticObject-action</strong> hash.</span></div>';
     container.classList.remove('hidden');
     return;
@@ -125,7 +125,12 @@ function parseIntentUrl(input) {
   if (hashIdx !== -1) {
     baseUrl = input.slice(0, hashIdx);
     hash = input.slice(hashIdx + 1);
+  } else if (/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(input)) {
+    // Looks like a full URL (has a scheme) but no hash — not a Fiori intent.
+    baseUrl = input;
+    hash = '';
   } else {
+    // Treat the input as a raw hash (allow leading '#')
     hash = input.replace(/^#/, '');
   }
 

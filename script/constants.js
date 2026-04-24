@@ -11,9 +11,24 @@ export const STORAGE_KEYS = {
   POPUP_SIZE: 'popupSize',
   ODATA_TESTER: 'odataTesterData',
   ODATA_DRAFT: 'odataTesterDraft',
+  ODATA_ENV: 'odataEnvVars',
+  ODATA_METADATA_CACHE: 'odataMetadataCache',
 };
 
 export const ODATA_HISTORY_LIMIT = 30;
+
+// Headers that must never be persisted (history / draft). Matched case-insensitively.
+export const ODATA_SENSITIVE_HEADERS = [
+  'authorization',
+  'proxy-authorization',
+  'cookie',
+  'set-cookie',
+  'x-csrf-token',
+  'x-api-key',
+  'api-key',
+  'x-auth-token',
+  'x-access-token',
+];
 
 // ── API endpoints ────────────────────────────────────
 export const API_BASE =
