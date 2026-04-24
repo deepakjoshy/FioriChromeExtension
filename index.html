@@ -801,6 +801,9 @@
               <button id="btnODataImport" type="button" class="btn btn-ghost btn-sm" title="Paste a request (cURL, raw HTTP, URL) and populate the fields">
                 <i class="fa-solid fa-file-import"></i> Import
               </button>
+              <button id="btnODataClear" type="button" class="btn btn-ghost btn-sm odata-clear-btn" title="Clear all request fields">
+                <i class="fa-solid fa-eraser"></i> Clear
+              </button>
             </div>
 
             <!-- Method + Path + Send -->
@@ -853,9 +856,6 @@
                   <button type="button" class="odata-format-btn-request" data-fmt="json" title="Adds $format=json and Accept: application/json">JSON</button>
                   <button type="button" class="odata-format-btn-request" data-fmt="xml" title="Adds $format=xml and Accept: application/xml">XML</button>
                 </div>
-                <button id="btnODataClear" type="button" class="btn btn-ghost btn-sm odata-clear-btn" title="Clear all request fields">
-                  <i class="fa-solid fa-eraser"></i> Clear
-                </button>
               </div>
             </div>
 
@@ -910,7 +910,7 @@
                     <button id="btnFilterAddRow" type="button" class="btn btn-ghost btn-sm">
                       <i class="fa-solid fa-plus"></i> Add Condition
                     </button>
-                    <div style="flex:1"></div>
+                    <div class="odata-filter-footer-spacer"></div>
                     <select id="odataFilterLogic" class="field-input odata-filter-global-logic" title="Default connector between conditions">
                       <option value="and">AND</option>
                       <option value="or">OR</option>

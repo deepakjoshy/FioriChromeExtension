@@ -137,6 +137,19 @@ function captureCurrentSystem() {
   sys.users = collectUserRows();
 }
 
+function getSystemDraftFromForm() {
+  return {
+    sys_id: document.getElementById('modalSysId').value.trim(),
+    url: document.getElementById('modalSysUrl').value.trim(),
+    description: document.getElementById('modalSysDesc').value.trim(),
+    users: collectUserRows(),
+  };
+}
+
+function hasSystemData(sys) {
+  return Boolean(sys.sys_id || sys.url || sys.description || (sys.users && sys.users.length > 0));
+}
+
 function collectUserRows() {
   const rows = document.querySelectorAll('#modalUsersContainer .user-row');
   const users = [];
@@ -282,6 +295,17 @@ function createUserRow(user) {
 /* ── Save ─────────────────────────────────────────── */
 
 async function saveConfig() {
+  // If this is the first system and user typed details without clicking + New,
+  // materialize that form data into modalSettings before validation/save.
+  if (currentSystemIndex === null && modalSettings.system.length === 0) {
+    const draftSystem = getSystemDraftFromForm();
+    if (hasSystemData(draftSystem)) {
+      modalSettings.system.push(draftSystem);
+      currentSystemIndex = 0;
+      renderSystemDropdown();
+    }
+  }
+
   captureCurrentSystem();
 
   for (let i = 0; i < modalSettings.system.length; i++) {

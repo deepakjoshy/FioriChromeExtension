@@ -9,6 +9,7 @@ import { downloadJson } from './download.js';
 // Module namespace for AutoLogin functionality
 export const AutoLoginModule = {
   settingsData: null,
+  allSystemsData: null,
   currentUserSelection: {
     system: '',
     url: '',
@@ -293,30 +294,25 @@ function fillDetails(usersettings) {
   clearCustomSelect('systemselect');
   clearCustomSelect('userselect');
 
-  const validSystems = (usersettings.system || [])
+  const allSystems = (usersettings.system || [])
     .filter((p) => p && p.sys_id)
-    .map((p) => ({
-      ...p,
-      users: (p.users || []).filter((u) => u && u.username),
-    }))
-    .filter((p) => p.users.length > 0);
+    .map((p) => ({ ...p, users: (p.users || []).filter((u) => u && u.username) }));
 
-  AutoLoginModule.settingsData = { ...usersettings, system: validSystems };
+  AutoLoginModule.allSystemsData = { ...usersettings, system: allSystems };
+  AutoLoginModule.settingsData = { ...usersettings, system: allSystems };
 
-  if (validSystems.length === 0) {
+  if (allSystems.length === 0) {
     setAutoLoginHint(
-      '<i class="fa-solid fa-circle-info"></i><span>No systems or users configured. Click <strong>Configure</strong> below to add a system and user for Auto Login.</span>'
+      '<i class="fa-solid fa-circle-info"></i><span>No systems configured. Click <strong>Configure</strong> below to add a system for Auto Login.</span>'
     );
     updateAutoLoginButtonState();
     return;
   }
 
   setAutoLoginHint('');
-  validSystems.forEach((p) => addCustomOption('systemselect', p.sys_id, p.sys_id));
-  setCustomSelectValue('systemselect', validSystems[0].sys_id);
-  validSystems[0].users.forEach((u, i) => addUserOption(u.username, u.language || '', i));
-  setCustomSelectValue('userselect', '0');
-  onUserSelectChange();
+  allSystems.forEach((p) => addCustomOption('systemselect', p.sys_id, p.sys_id));
+  setCustomSelectValue('systemselect', allSystems[0].sys_id);
+  onSystemSelectChange();
   updateAutoLoginButtonState();
 }
 
@@ -367,19 +363,36 @@ function onSystemSelectChange() {
   const systemEl = document.getElementById('systemselect');
   clearCustomSelect('userselect');
   const settings = AutoLoginModule.settingsData;
+
+  AutoLoginModule.currentUserSelection.system = '';
+  AutoLoginModule.currentUserSelection.url = '';
+  AutoLoginModule.currentUserSelection.username = '';
+  AutoLoginModule.currentUserSelection.password = '';
+  AutoLoginModule.currentUserSelection.language = '';
+
+  let selectedSystem = null;
   if (settings.system) {
     settings.system.forEach((p) => {
       if (systemEl.value === p.sys_id) {
-        if (p.users) {
-          p.users.forEach((u, i) => addUserOption(u.username, u.language || '', i));
-        }
+        selectedSystem = p;
       }
     });
   }
 
-  AutoLoginModule.currentUserSelection.username = '';
-  AutoLoginModule.currentUserSelection.password = '';
-  AutoLoginModule.currentUserSelection.language = '';
+  if (selectedSystem) {
+    AutoLoginModule.currentUserSelection.system = selectedSystem.sys_id;
+    AutoLoginModule.currentUserSelection.url = selectedSystem.url || '';
+    if (selectedSystem.users && selectedSystem.users.length > 0) {
+      selectedSystem.users.forEach((u, i) => addUserOption(u.username, u.language || '', i));
+      setCustomSelectValue('userselect', '0');
+      onUserSelectChange();
+      setAutoLoginHint('');
+    } else {
+      setAutoLoginHint(
+        '<i class="fa-solid fa-circle-info"></i><span>No users configured for this system. Click <strong>Configure</strong> to add a user.</span>'
+      );
+    }
+  }
 
   Logger.info('System selection changed', { system: systemEl.value });
   updateAutoLoginButtonState();

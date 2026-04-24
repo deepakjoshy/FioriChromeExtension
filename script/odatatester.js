@@ -544,7 +544,7 @@ function beforeSendUI(url) {
   document.getElementById('odataSize').textContent = '';
   document.getElementById('odataErrSummary').textContent = '';
   document.getElementById('odataErrSummary').classList.add('hidden');
-  document.getElementById('odataResponseBody').innerHTML = '<span style="color:var(--text-muted)">Sending…</span>';
+  document.getElementById('odataResponseBody').innerHTML = '<span class="sending-muted">Sending…</span>';
   document.getElementById('odataResponseHeaders').innerHTML = '';
 
   // Scroll response into view

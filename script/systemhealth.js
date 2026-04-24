@@ -32,7 +32,7 @@ export function initSystemHealth() {
 }
 
 function getSystems() {
-  const data = AutoLoginModule.settingsData;
+  const data = AutoLoginModule.allSystemsData || AutoLoginModule.settingsData;
   if (!data || !Array.isArray(data.system)) return [];
   return data.system.filter((s) => s && s.sys_id);
 }

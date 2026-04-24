@@ -3318,6 +3318,10 @@ html.maximized-mode .odata-response-body {
   border-bottom: 1px dashed var(--border);
 }
 
+.odata-top-toolbar .odata-clear-btn {
+  margin-left: auto;
+}
+
 /* ── OData Tester: Service-probe toolbar (Metadata / CSRF / Root) ── */
 .odata-probe-toolbar {
   background: var(--surface-alt);
@@ -3991,6 +3995,10 @@ mark.odata-search-hit-active {
   gap: 6px;
   border-top: 1px solid var(--border);
   padding-top: 6px;
+}
+
+.odata-filter-footer-spacer {
+  flex: 1;
 }
 
 .odata-filter-global-logic {
