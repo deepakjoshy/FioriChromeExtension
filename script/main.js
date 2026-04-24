@@ -13,6 +13,7 @@ import { initSystemHealth } from './systemhealth.js';
 import { initTCodeLookup } from './tcodelookup.js';
 import { initIntentBuilder } from './intentbuilder.js';
 import { initODataTester } from './odatatester.js';
+import { initHelpModals } from './helpmodal.js';
 
 document.addEventListener('DOMContentLoaded', () => {
   initTabNav();
@@ -25,4 +26,5 @@ document.addEventListener('DOMContentLoaded', () => {
   initTCodeLookup();
   initIntentBuilder();
   initODataTester();
+  initHelpModals();
 });

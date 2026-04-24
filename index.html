@@ -201,6 +201,16 @@
             >
               <i class="fa-solid fa-sliders"></i> Configure
             </button>
+            <button
+              id="btnAutoLoginHelp"
+              class="btn btn-ghost btn-sm ml-auto"
+              title="Learn about Auto Login"
+              aria-label="Auto Login help"
+              aria-haspopup="dialog"
+              data-help-target="autoLoginHelpModal"
+            >
+              <i class="fa-solid fa-circle-question"></i> Help
+            </button>
           </div>
         </div>
 
@@ -227,12 +237,21 @@
             Bookmark Current App
           </button>
 
-          <hr class="section-divider" style="margin: 14px 0;" />
+          <hr class="section-divider section-divider-margin" />
           <div id="favappscontainer" class="fav-grid multi-button button-grid-container"></div>
 
           <div class="toolbar">
             <button id="btnManageBookmarks" class="btn btn-ghost btn-sm" title="Manage Bookmarks">
               <i class="fa-solid fa-bookmark"></i> Manage Bookmarks
+            </button>
+            <button
+              class="btn btn-ghost btn-sm ml-auto"
+              title="Learn about Bookmarks"
+              aria-label="Bookmarks help"
+              aria-haspopup="dialog"
+              data-help-target="bookmarksHelpModal"
+            >
+              <i class="fa-solid fa-circle-question"></i> Help
             </button>
           </div>
         </div>
@@ -350,6 +369,18 @@
               </button>
             </div>
           </div>
+
+          <div class="toolbar">
+            <button
+              class="btn btn-ghost btn-sm ml-auto"
+              title="Learn about the Intent URL Tool"
+              aria-label="Intent URL help"
+              aria-haspopup="dialog"
+              data-help-target="intentHelpModal"
+            >
+              <i class="fa-solid fa-circle-question"></i> Help
+            </button>
+          </div>
         </div>
 
         <!-- ─────────────────────────────────────────────
@@ -390,6 +421,18 @@
           </div>
 
           <div id="tcodeResults" class="tcode-results hidden"></div>
+
+          <div class="toolbar">
+            <button
+              class="btn btn-ghost btn-sm ml-auto"
+              title="Learn about T-Code Lookup"
+              aria-label="T-Code Lookup help"
+              aria-haspopup="dialog"
+              data-help-target="tcodeHelpModal"
+            >
+              <i class="fa-solid fa-circle-question"></i> Help
+            </button>
+          </div>
         </div>
 
         <!-- ─────────────────────────────────────────────
@@ -426,6 +469,18 @@
                 browser cannot complete a secure connection from the extension.
               </div>
             </div>
+          </div>
+
+          <div class="toolbar">
+            <button
+              class="btn btn-ghost btn-sm ml-auto"
+              title="Learn about System Health"
+              aria-label="System Health help"
+              aria-haspopup="dialog"
+              data-help-target="healthHelpModal"
+            >
+              <i class="fa-solid fa-circle-question"></i> Help
+            </button>
           </div>
         </div>
 
@@ -574,6 +629,18 @@
             <div id="appDetailsContent">
               <!-- Details will be populated here -->
             </div>
+          </div>
+
+          <div class="toolbar">
+            <button
+              class="btn btn-ghost btn-sm ml-auto"
+              title="Learn about Fiori App Info"
+              aria-label="Fiori App Info help"
+              aria-haspopup="dialog"
+              data-help-target="appInfoHelpModal"
+            >
+              <i class="fa-solid fa-circle-question"></i> Help
+            </button>
           </div>
         </div>
 
@@ -779,6 +846,18 @@
               </table>
             </div>
           </div>
+
+          <div class="toolbar">
+            <button
+              class="btn btn-ghost btn-sm ml-auto"
+              title="Learn about the OData Tester"
+              aria-label="OData Tester help"
+              aria-haspopup="dialog"
+              data-help-target="odataHelpModal"
+            >
+              <i class="fa-solid fa-circle-question"></i> Help
+            </button>
+          </div>
         </div>
 
       </div>
@@ -962,6 +1041,694 @@
           <div class="modal-footer-right">
             <button id="confirmCancel" class="btn btn-ghost">Cancel</button>
             <button id="confirmOk" class="btn btn-primary btn-warn-solid">Delete</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Auto Login Help Modal ─────────────────────── -->
+    <div
+      id="autoLoginHelpModal"
+      class="modal-overlay help-modal"
+      role="dialog"
+      aria-modal="false"
+      aria-labelledby="autoLoginHelpTitle"
+    >
+      <div class="modal-panel help-panel">
+        <div class="modal-header">
+          <span class="modal-title" id="autoLoginHelpTitle">
+            <i class="fa-solid fa-circle-question"></i> About Auto Login
+          </span>
+          <button
+            class="btn-close"
+            title="Close"
+            aria-label="Close help"
+            data-help-close
+          >
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <div class="modal-body help-body">
+          <p class="help-lead">
+            Auto Login signs you into a SAP Fiori Launchpad in one click — no more typing or
+            copy‑pasting your username and password every time.
+          </p>
+
+          <h3 class="help-section-title">
+            <i class="fa-solid fa-bolt"></i> Getting started
+          </h3>
+          <ol class="help-list">
+            <li>Pick a <strong>System</strong> from the first dropdown.</li>
+            <li>Pick a <strong>User</strong> from the second dropdown.</li>
+            <li>
+              Click <strong>Auto Login</strong>. A Fiori Launchpad tab opens and you're logged
+              in automatically.
+            </li>
+          </ol>
+
+          <h3 class="help-section-title">
+            <i class="fa-solid fa-sliders"></i> Adding your systems &amp; users
+          </h3>
+          <p class="help-text">
+            The first time you use the extension the dropdowns will be empty. Click
+            <strong>Configure</strong> to set things up:
+          </p>
+          <ul class="help-list">
+            <li>Add one or more <strong>systems</strong> (e.g. Development, Quality, Production).</li>
+            <li>
+              For each system add the <strong>Launchpad URL</strong> and the
+              <strong>users</strong> you log in with — username, password, and optional language
+              (e.g. <em>EN</em>, <em>DE</em>).
+            </li>
+            <li>
+              Give the system a <strong>description</strong> if you'd like it to appear as a
+              Quick Link (see below).
+            </li>
+            <li>Click <strong>Save</strong> and your new systems will show up in the dropdowns.</li>
+          </ul>
+
+          <h3 class="help-section-title">
+            <i class="fa-solid fa-link"></i> Fiori Launchpad Links
+          </h3>
+          <p class="help-text">
+            Every system with a description appears as a Quick Link below the selectors. Click a
+            link to open that Launchpad in a new tab when you just want to browse without
+            auto‑logging in.
+          </p>
+
+          <h3 class="help-section-title">
+            <i class="fa-solid fa-file-arrow-up"></i> Backing up &amp; sharing settings
+          </h3>
+          <p class="help-text">
+            Inside the Configure dialog:
+          </p>
+          <ul class="help-list">
+            <li>
+              <strong>Download</strong> saves all your systems and users to a file so you can
+              back them up or move them to another computer.
+            </li>
+            <li>
+              <strong>Upload</strong> loads a previously saved file — useful for restoring or
+              importing a shared team template.
+            </li>
+            <li>
+              Keep any downloaded file somewhere safe — it contains your passwords.
+            </li>
+          </ul>
+
+          <h3 class="help-section-title">
+            <i class="fa-solid fa-shield-halved"></i> Your credentials
+          </h3>
+          <p class="help-text">
+            Your usernames and passwords are stored <strong>only on this computer</strong>, in
+            encrypted form inside the extension. They are never sent anywhere except to the Fiori
+            system you're logging into.
+          </p>
+
+          <h3 class="help-section-title">
+            <i class="fa-solid fa-circle-exclamation"></i> Common issues
+          </h3>
+          <ul class="help-list">
+            <li>
+              <strong>The Auto Login button is greyed out:</strong> make sure you've selected
+              both a system and a user. If the dropdowns are empty, click
+              <strong>Configure</strong> and add a system first.
+            </li>
+            <li>
+              <strong>Login page opened but didn't sign me in:</strong> double‑check the
+              Launchpad URL, username, and password in <strong>Configure</strong>. Auto Login
+              works with the standard SAP logon screen — systems that require single sign‑on
+              (SSO) or a corporate identity provider are not supported.
+            </li>
+            <li>
+              <strong>Wrong language after login:</strong> set the <em>Lang</em> field for the
+              user in <strong>Configure</strong>.
+            </li>
+          </ul>
+        </div>
+
+        <div class="modal-footer">
+          <div class="modal-footer-right">
+            <button class="btn btn-primary" data-help-close>Got it</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- /#autoLoginHelpModal -->
+
+    <!-- ── Bookmarks Help Modal ──────────────────────── -->
+    <div
+      id="bookmarksHelpModal"
+      class="modal-overlay help-modal"
+      role="dialog"
+      aria-modal="false"
+      aria-labelledby="bookmarksHelpTitle"
+    >
+      <div class="modal-panel help-panel">
+        <div class="modal-header">
+          <span class="modal-title" id="bookmarksHelpTitle">
+            <i class="fa-solid fa-circle-question"></i> About Bookmarks
+          </span>
+          <button class="btn-close" title="Close" aria-label="Close help" data-help-close>
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <div class="modal-body help-body">
+          <p class="help-lead">
+            Bookmarks are your personal shortcuts to Fiori apps. They work across any Launchpad —
+            save an app once and you can jump to it on Dev, QA or Prod without hunting through
+            the tile catalogue each time.
+          </p>
+
+          <h3 class="help-section-title">
+            <i class="fa-solid fa-bookmark"></i> Saving an app
+          </h3>
+          <ol class="help-list">
+            <li>Open the Fiori app you want to save on any SAP Launchpad.</li>
+            <li>Open the extension and go to the <strong>Bookmarks</strong> tab.</li>
+            <li>
+              Click <strong>Bookmark Current App</strong>. A tile for the app appears in the grid
+              below.
+            </li>
+          </ol>
+          <p class="help-text">
+            <em>
+              The Bookmark Current App button is only active when your current browser tab is on
+              a Fiori Launchpad.
+            </em>
+          </p>
+
+          <h3 class="help-section-title">
+            <i class="fa-solid fa-hand-pointer"></i> Using a bookmark
+          </h3>
+          <ul class="help-list">
+            <li>
+              Make sure you're on a Fiori Launchpad page in your active browser tab, then click a
+              bookmark tile — the current tab will navigate to that app.
+            </li>
+            <li>
+              Because bookmarks are tied to the app (not a specific system), the same tile works
+              on whichever Launchpad you happen to be logged into.
+            </li>
+            <li>
+              Hover a tile to see its technical details (app intent and any parameters) as a
+              tooltip.
+            </li>
+          </ul>
+
+          <h3 class="help-section-title">
+            <i class="fa-solid fa-pen-to-square"></i> Organising your tiles
+          </h3>
+          <ul class="help-list">
+            <li><strong>Rename:</strong> double-click a tile, type the new name, press Enter (Esc cancels).</li>
+            <li><strong>Reorder:</strong> drag a tile and drop it onto another tile to change the order.</li>
+            <li><strong>Delete one:</strong> click the trash icon that appears on the tile.</li>
+          </ul>
+
+          <h3 class="help-section-title">
+            <i class="fa-solid fa-sliders"></i> Manage Bookmarks
+          </h3>
+          <p class="help-text">
+            Click <strong>Manage Bookmarks</strong> at the bottom of the tab to:
+          </p>
+          <ul class="help-list">
+            <li>
+              <strong>Download</strong> your current bookmarks to a file — handy for backing them
+              up or sharing a curated list with a teammate.
+            </li>
+            <li>
+              <strong>Upload</strong> a bookmarks file to replace your current list with the one
+              in the file.
+            </li>
+            <li>
+              <strong>Clear Bookmarks</strong> removes everything except the default Home tile —
+              a clean slate to start over.
+            </li>
+          </ul>
+
+          <h3 class="help-section-title">
+            <i class="fa-solid fa-circle-exclamation"></i> Common issues
+          </h3>
+          <ul class="help-list">
+            <li>
+              <strong>"Bookmark Current App" is greyed out:</strong> switch to a browser tab that
+              is actually on a Fiori Launchpad page first. The button is only enabled on those.
+            </li>
+            <li>
+              <strong>Clicking a tile does nothing / tiles look greyed out:</strong> your active
+              tab isn't on a Fiori Launchpad. Open a Launchpad (e.g. via
+              <strong>Auto Login</strong>) and the tiles will become active.
+            </li>
+            <li>
+              <strong>"This app is already bookmarked":</strong> you've already saved that exact
+              app. Check your existing tiles — it's probably there under a different name.
+            </li>
+          </ul>
+        </div>
+
+        <div class="modal-footer">
+          <div class="modal-footer-right">
+            <button class="btn btn-primary" data-help-close>Got it</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Fiori App Info Help Modal ─────────────────── -->
+    <div
+      id="appInfoHelpModal"
+      class="modal-overlay help-modal"
+      role="dialog"
+      aria-modal="false"
+      aria-labelledby="appInfoHelpTitle"
+    >
+      <div class="modal-panel help-panel">
+        <div class="modal-header">
+          <span class="modal-title" id="appInfoHelpTitle">
+            <i class="fa-solid fa-circle-question"></i> About Fiori App Info
+          </span>
+          <button class="btn-close" title="Close" aria-label="Close help" data-help-close>
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <div class="modal-body help-body">
+          <p class="help-lead">
+            Fiori App Info looks up details about any standard SAP Fiori app — things like the
+            technical name, component, supported roles, OData services and configuration steps.
+          </p>
+
+          <h3 class="help-section-title">
+            <i class="fa-solid fa-magnifying-glass"></i> Looking up an app
+          </h3>
+          <ol class="help-list">
+            <li>
+              If you already know the Fiori App ID (e.g. <em>F0842</em>), type it into the
+              <strong>Fiori App ID</strong> box.
+            </li>
+            <li>
+              Or click <strong>Read Current Tab</strong> to automatically pick up the App ID from
+              the Fiori app you currently have open.
+            </li>
+            <li>Click <strong>Get App Details</strong> to fetch the information.</li>
+          </ol>
+
+          <h3 class="help-section-title">
+            <i class="fa-solid fa-keyboard"></i> Searching by name
+          </h3>
+          <p class="help-text">
+            Don't know the App ID? Type part of the app name (e.g. <em>Purchase Order</em>,
+            <em>Manage Sales</em>) into the <strong>Search by App Name</strong> box and pick the
+            right app from the suggestions — the App ID will be filled in for you.
+          </p>
+
+          <h3 class="help-section-title">
+            <i class="fa-solid fa-code-branch"></i> Choosing a version
+          </h3>
+          <p class="help-text">
+            Different S/4HANA or SAP Fiori releases can have different details for the same app.
+            Once an app is loaded, pick a release from the <strong>Available Versions</strong>
+            dropdown to see the information for that version.
+          </p>
+
+          <h3 class="help-section-title">
+            <i class="fa-solid fa-circle-exclamation"></i> Common issues
+          </h3>
+          <ul class="help-list">
+            <li>
+              <strong>"No details found":</strong> the App ID might be wrong, or the app may be a
+              custom one that isn't listed in SAP's public Fiori Apps Library.
+            </li>
+            <li>
+              <strong>Read Current Tab didn't work:</strong> this feature only reads from pages
+              that are actually Fiori apps. Make sure your active tab is the app, not the
+              Launchpad home page.
+            </li>
+          </ul>
+        </div>
+
+        <div class="modal-footer">
+          <div class="modal-footer-right">
+            <button class="btn btn-primary" data-help-close>Got it</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── T-Code Lookup Help Modal ──────────────────── -->
+    <div
+      id="tcodeHelpModal"
+      class="modal-overlay help-modal"
+      role="dialog"
+      aria-modal="false"
+      aria-labelledby="tcodeHelpTitle"
+    >
+      <div class="modal-panel help-panel">
+        <div class="modal-header">
+          <span class="modal-title" id="tcodeHelpTitle">
+            <i class="fa-solid fa-circle-question"></i> About T-Code Lookup
+          </span>
+          <button class="btn-close" title="Close" aria-label="Close help" data-help-close>
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <div class="modal-body help-body">
+          <p class="help-lead">
+            T-Code Lookup helps you find the modern SAP Fiori apps that replace a classic SAP GUI
+            transaction code. Perfect for users moving from SAP GUI to S/4HANA.
+          </p>
+
+          <h3 class="help-section-title">
+            <i class="fa-solid fa-magnifying-glass"></i> Looking up a transaction
+          </h3>
+          <ol class="help-list">
+            <li>
+              Type a transaction code (e.g. <em>VA01</em>, <em>MIGO</em>, <em>ME21N</em>) into
+              the input box.
+            </li>
+            <li>Click <strong>Search</strong>.</li>
+            <li>
+              You'll see a list of the Fiori apps that cover the same functionality, along with
+              their App IDs and short descriptions.
+            </li>
+          </ol>
+
+          <h3 class="help-section-title">
+            <i class="fa-solid fa-lightbulb"></i> Tips
+          </h3>
+          <ul class="help-list">
+            <li>Codes are not case sensitive — <em>va01</em> works the same as <em>VA01</em>.</li>
+            <li>
+              One transaction often has more than one Fiori app — e.g. one for creating, one for
+              managing, one for analytics. Pick the app that matches the task you want to do.
+            </li>
+            <li>
+              Click an App ID in the results to look it up in the <strong>Fiori App Info</strong>
+              tab for full details.
+            </li>
+          </ul>
+
+          <h3 class="help-section-title">
+            <i class="fa-solid fa-circle-exclamation"></i> Common issues
+          </h3>
+          <ul class="help-list">
+            <li>
+              <strong>No results shown:</strong> the transaction may not have a direct Fiori
+              equivalent yet, or the code may be a custom (Z*) transaction which the lookup can't
+              map.
+            </li>
+          </ul>
+        </div>
+
+        <div class="modal-footer">
+          <div class="modal-footer-right">
+            <button class="btn btn-primary" data-help-close>Got it</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Intent URL Help Modal ─────────────────────── -->
+    <div
+      id="intentHelpModal"
+      class="modal-overlay help-modal"
+      role="dialog"
+      aria-modal="false"
+      aria-labelledby="intentHelpTitle"
+    >
+      <div class="modal-panel help-panel">
+        <div class="modal-header">
+          <span class="modal-title" id="intentHelpTitle">
+            <i class="fa-solid fa-circle-question"></i> About Intent URL Tool
+          </span>
+          <button class="btn-close" title="Close" aria-label="Close help" data-help-close>
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <div class="modal-body help-body">
+          <p class="help-lead">
+            Fiori "intent URLs" are the special deep links that jump straight to a specific app
+            and action — for example,
+            <em>#SalesOrder-create?type=OR</em>. This tool lets you read them or build your own.
+          </p>
+
+          <h3 class="help-section-title">
+            <i class="fa-solid fa-magnifying-glass"></i> Decode mode
+          </h3>
+          <p class="help-text">
+            Use this when someone sends you a long Fiori URL and you want to understand what it
+            does:
+          </p>
+          <ol class="help-list">
+            <li>
+              Paste the full URL or just the <em>#…</em> hash part into the input. You can also
+              click <strong>Current Tab</strong> to grab the URL from the active browser tab.
+            </li>
+            <li>Click <strong>Decode</strong>.</li>
+            <li>
+              You'll see the app (<em>semantic object</em>), the action, and any parameters laid
+              out clearly.
+            </li>
+          </ol>
+
+          <h3 class="help-section-title">
+            <i class="fa-solid fa-pen-to-square"></i> Build mode
+          </h3>
+          <p class="help-text">
+            Use this to create a deep link yourself — for example to share a direct link to an
+            app with pre-filled search values:
+          </p>
+          <ol class="help-list">
+            <li>
+              (Optional) Enter the <strong>System Base URL</strong> of the Launchpad the link
+              should open in. Leave it blank to build just the hash portion.
+            </li>
+            <li>
+              Enter the <strong>Semantic Object</strong> (what the app is about, e.g.
+              <em>SalesOrder</em>) and the <strong>Action</strong> (what to do, e.g.
+              <em>create</em>, <em>display</em>, <em>manage</em>).
+            </li>
+            <li>
+              Click <strong>Add Parameter</strong> for each filter or value you want to pre-fill,
+              giving it a name and value.
+            </li>
+            <li>
+              Copy the generated URL, or click <strong>Open in New Tab</strong> to try it right
+              away.
+            </li>
+          </ol>
+
+          <h3 class="help-section-title">
+            <i class="fa-solid fa-circle-exclamation"></i> Common issues
+          </h3>
+          <ul class="help-list">
+            <li>
+              <strong>"Invalid URL" when decoding:</strong> make sure you pasted a URL that
+              contains a <em>#</em> hash part — a plain Launchpad home page URL has nothing to
+              decode.
+            </li>
+            <li>
+              <strong>The built link opens the wrong app:</strong> double-check the spelling of
+              the semantic object and action. They must match exactly what the target system
+              expects.
+            </li>
+          </ul>
+        </div>
+
+        <div class="modal-footer">
+          <div class="modal-footer-right">
+            <button class="btn btn-primary" data-help-close>Got it</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── OData Tester Help Modal ───────────────────── -->
+    <div
+      id="odataHelpModal"
+      class="modal-overlay help-modal"
+      role="dialog"
+      aria-modal="false"
+      aria-labelledby="odataHelpTitle"
+    >
+      <div class="modal-panel help-panel">
+        <div class="modal-header">
+          <span class="modal-title" id="odataHelpTitle">
+            <i class="fa-solid fa-circle-question"></i> About OData Tester
+          </span>
+          <button class="btn-close" title="Close" aria-label="Close help" data-help-close>
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <div class="modal-body help-body">
+          <p class="help-lead">
+            OData Tester is a small Postman-style tool for calling SAP OData services straight
+            from the extension. Great for quickly checking whether a service is reachable and
+            what it returns.
+          </p>
+
+          <h3 class="help-section-title">
+            <i class="fa-solid fa-paper-plane"></i> Sending a request
+          </h3>
+          <ol class="help-list">
+            <li>Pick the <strong>System</strong> you want to call from the dropdown.</li>
+            <li>
+              Choose an HTTP method (<em>GET</em> to read, <em>POST</em> to create,
+              <em>PUT</em>/<em>PATCH</em> to update, <em>DELETE</em> to delete).
+            </li>
+            <li>
+              Enter the service path, for example
+              <em>/sap/opu/odata/sap/SERVICE_NAME/EntitySet</em>.
+            </li>
+            <li>
+              Use the <strong>Params</strong>, <strong>Headers</strong> and <strong>Body</strong>
+              tabs to add query parameters, request headers or a JSON body as needed.
+            </li>
+            <li>Click the send button (paper-plane icon).</li>
+          </ol>
+
+          <h3 class="help-section-title">
+            <i class="fa-solid fa-file-lines"></i> Reading the response
+          </h3>
+          <ul class="help-list">
+            <li>
+              The status bar shows the HTTP status, response time, and response size so you can
+              see at a glance whether the call worked.
+            </li>
+            <li>
+              Switch between <strong>Body</strong> and <strong>Headers</strong> to inspect
+              different parts of the reply.
+            </li>
+            <li>
+              Use <strong>Pretty</strong> or <strong>Raw</strong> to format the body for reading
+              or to copy it exactly as received.
+            </li>
+            <li>The copy buttons let you grab the final URL or the response body quickly.</li>
+          </ul>
+
+          <h3 class="help-section-title">
+            <i class="fa-solid fa-shield-halved"></i> Security &amp; sessions
+          </h3>
+          <p class="help-text">
+            Requests are sent as the user you're currently logged into that system as — the
+            browser's existing cookies are reused. If you aren't logged in, log in to the
+            Launchpad first (for example via <strong>Auto Login</strong>).
+          </p>
+
+          <h3 class="help-section-title">
+            <i class="fa-solid fa-circle-exclamation"></i> Common issues
+          </h3>
+          <ul class="help-list">
+            <li>
+              <strong>401 / 403:</strong> your session has expired or the user doesn't have
+              access to that service — log in again and retry.
+            </li>
+            <li>
+              <strong>CSRF errors on POST/PUT/PATCH/DELETE:</strong> make a GET request first, or
+              add an <em>X-CSRF-Token: Fetch</em> header on a GET to retrieve a token, then
+              include that token in your write call.
+            </li>
+            <li>
+              <strong>No system in the dropdown:</strong> add a system in the
+              <strong>Auto Login → Configure</strong> dialog first.
+            </li>
+          </ul>
+        </div>
+
+        <div class="modal-footer">
+          <div class="modal-footer-right">
+            <button class="btn btn-primary" data-help-close>Got it</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── System Health Help Modal ──────────────────── -->
+    <div
+      id="healthHelpModal"
+      class="modal-overlay help-modal"
+      role="dialog"
+      aria-modal="false"
+      aria-labelledby="healthHelpTitle"
+    >
+      <div class="modal-panel help-panel">
+        <div class="modal-header">
+          <span class="modal-title" id="healthHelpTitle">
+            <i class="fa-solid fa-circle-question"></i> About System Health Check
+          </span>
+          <button class="btn-close" title="Close" aria-label="Close help" data-help-close>
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <div class="modal-body help-body">
+          <p class="help-lead">
+            System Health Check tells you at a glance whether each of your configured SAP Fiori
+            systems is reachable — handy first thing in the morning, or before troubleshooting an
+            issue.
+          </p>
+
+          <h3 class="help-section-title">
+            <i class="fa-solid fa-bolt"></i> Running a check
+          </h3>
+          <ol class="help-list">
+            <li>
+              Click <strong>Check All</strong> to ping every configured system at once, or click
+              the refresh icon next to a single system to test just that one.
+            </li>
+            <li>
+              Each system shows <strong>Up</strong>, <strong>Down</strong>, or
+              <strong>Checking…</strong> together with how long the check took.
+            </li>
+          </ol>
+
+          <h3 class="help-section-title">
+            <i class="fa-solid fa-circle-info"></i> What the results mean
+          </h3>
+          <ul class="help-list">
+            <li>
+              <strong>Up:</strong> the system responded successfully. You should be able to log
+              in and use it.
+            </li>
+            <li>
+              <strong>Down:</strong> no response, or an error response. The system may be
+              unavailable — or just unreachable from your current network.
+            </li>
+            <li>
+              A <strong>Down</strong> result does <em>not</em> always mean the system is truly
+              offline. Systems that use self-signed or corporate certificates can appear as Down
+              because the browser refuses the secure connection even though the system itself is
+              healthy. If you can log in manually, trust that.
+            </li>
+          </ul>
+
+          <h3 class="help-section-title">
+            <i class="fa-solid fa-circle-exclamation"></i> Common issues
+          </h3>
+          <ul class="help-list">
+            <li>
+              <strong>The list is empty:</strong> add one or more systems in
+              <strong>Auto Login → Configure</strong> first.
+            </li>
+            <li>
+              <strong>All systems appear Down:</strong> check your own internet or VPN
+              connection — if you can't reach your corporate network, the extension can't either.
+            </li>
+          </ul>
+
+          <p class="help-text">
+            <em>This feature is marked Beta — results are a guideline, not a guarantee.</em>
+          </p>
+        </div>
+
+        <div class="modal-footer">
+          <div class="modal-footer-right">
+            <button class="btn btn-primary" data-help-close>Got it</button>
           </div>
         </div>
       </div>
