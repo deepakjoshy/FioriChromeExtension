@@ -9,7 +9,10 @@ export const STORAGE_KEYS = {
   FAV_APPS: 'favappsdata',
   APP_HISTORY: 'fioriAppInfoHistory',
   POPUP_SIZE: 'popupSize',
+  ODATA_TESTER: 'odataTesterData',
 };
+
+export const ODATA_HISTORY_LIMIT = 30;
 
 // ── API endpoints ────────────────────────────────────
 export const API_BASE =

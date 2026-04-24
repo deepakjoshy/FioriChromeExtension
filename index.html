@@ -746,6 +746,74 @@
               <select id="odataSystem" class="field-select">
                 <option value="">Select system…</option>
               </select>
+              <div id="odataBaseUrl" class="odata-base-url hidden" title=""></div>
+            </div>
+
+            <!-- Toolbar: quick actions · format · save/load/clear -->
+            <div class="odata-toolbar">
+              <div class="odata-toolbar-group">
+                <button id="btnODataMetadata" type="button" class="btn btn-ghost btn-sm" title="GET $metadata for the service in the path">
+                  <i class="fa-solid fa-sitemap"></i> Metadata
+                </button>
+                <button id="btnODataCsrf" type="button" class="btn btn-ghost btn-sm" title="Fetch CSRF token for the service in the path">
+                  <i class="fa-solid fa-key"></i> CSRF
+                </button>
+                <button id="btnODataServiceRoot" type="button" class="btn btn-ghost btn-sm" title="GET service document">
+                  <i class="fa-solid fa-folder-tree"></i> Root
+                </button>
+              </div>
+              <div class="odata-toolbar-group">
+                <label for="odataFormat" class="odata-format-label">Format</label>
+                <select id="odataFormat" class="field-select odata-format-select" title="Response format">
+                  <option value="auto">Auto</option>
+                  <option value="json">JSON</option>
+                  <option value="xml">XML</option>
+                </select>
+              </div>
+              <div class="odata-toolbar-group odata-toolbar-right">
+                <div class="odata-save-wrap">
+                  <button id="btnODataSave" type="button" class="btn btn-ghost btn-sm" title="Save current request">
+                    <i class="fa-solid fa-floppy-disk"></i> Save
+                  </button>
+                  <!-- Save name popover -->
+                  <div id="odataSavePopover" class="odata-popover hidden" role="dialog" aria-label="Save request">
+                    <div class="odata-popover-title">Save request</div>
+                    <input id="odataSaveName" type="text" class="field-input" placeholder="Request name…" maxlength="60" autocomplete="off" spellcheck="false" />
+                    <div class="odata-popover-actions">
+                      <button id="btnODataSaveCancel" type="button" class="btn btn-ghost btn-sm">Cancel</button>
+                      <button id="btnODataSaveConfirm" type="button" class="btn btn-primary btn-sm">Save</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="odata-load-wrap">
+                  <button id="btnODataLoad" type="button" class="btn btn-ghost btn-sm" title="Load saved request or history" aria-haspopup="true" aria-expanded="false">
+                    <i class="fa-solid fa-folder-open"></i> Load
+                  </button>
+                  <!-- Load popover (Saved / History tabs) -->
+                  <div id="odataLoadPopover" class="odata-popover odata-popover-wide hidden" role="dialog" aria-label="Load request">
+                    <div class="odata-load-tabs">
+                      <button type="button" class="odata-load-tab active" data-panel="odataSavedPanel">Saved</button>
+                      <button type="button" class="odata-load-tab" data-panel="odataHistoryPanel">History</button>
+                    </div>
+                    <div id="odataSavedPanel" class="odata-load-panel">
+                      <div id="odataSavedList" class="odata-load-list"></div>
+                      <div id="odataSavedEmpty" class="odata-load-empty">No saved requests yet.</div>
+                    </div>
+                    <div id="odataHistoryPanel" class="odata-load-panel hidden">
+                      <div id="odataHistoryList" class="odata-load-list"></div>
+                      <div id="odataHistoryEmpty" class="odata-load-empty">No history yet.</div>
+                      <div class="odata-load-footer">
+                        <button id="btnODataClearHistory" type="button" class="btn btn-ghost btn-sm">
+                          <i class="fa-solid fa-trash"></i> Clear history
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <button id="btnODataClear" type="button" class="btn btn-ghost btn-sm" title="Clear all request fields">
+                  <i class="fa-solid fa-eraser"></i> Clear
+                </button>
+              </div>
             </div>
 
             <!-- Method + Path + Send -->
@@ -770,18 +838,44 @@
               </button>
             </div>
 
-            <!-- Request sub-tabs: Params | Headers | Body -->
+            <!-- Request sub-tabs: Params | Headers | Body | Batch -->
             <div class="odata-req-tabs">
               <button type="button" class="odata-req-tab active" data-panel="odataReqParams">Params</button>
               <button type="button" class="odata-req-tab" data-panel="odataReqHeaders">Headers</button>
               <button type="button" class="odata-req-tab" data-panel="odataReqBody">Body</button>
+              <button type="button" class="odata-req-tab" data-panel="odataReqBatch">Batch</button>
             </div>
 
             <div id="odataReqParams" class="odata-req-panel">
               <div id="odataParamList" class="odata-kv-list"></div>
-              <button id="btnAddODataParam" type="button" class="btn btn-ghost btn-sm odata-add-btn">
-                <i class="fa-solid fa-plus"></i> Add Param
-              </button>
+              <div class="odata-params-actions">
+                <button id="btnAddODataParam" type="button" class="btn btn-ghost btn-sm odata-add-btn">
+                  <i class="fa-solid fa-plus"></i> Add Param
+                </button>
+                <button id="btnODataQueryHelper" type="button" class="btn btn-ghost btn-sm">
+                  <i class="fa-solid fa-wand-magic-sparkles"></i> $query helper
+                </button>
+              </div>
+
+              <!-- Query helper popover -->
+              <div id="odataQueryPopover" class="odata-popover odata-popover-wide hidden" role="dialog" aria-label="OData query options">
+                <div class="odata-popover-title">OData Query Options</div>
+                <div class="odata-query-grid">
+                  <label>$top<input data-query="$top" type="number" min="0" placeholder="e.g. 10" /></label>
+                  <label>$skip<input data-query="$skip" type="number" min="0" placeholder="e.g. 0" /></label>
+                  <label>$select<input data-query="$select" type="text" placeholder="Field1,Field2" /></label>
+                  <label>$expand<input data-query="$expand" type="text" placeholder="Nav1,Nav2" /></label>
+                  <label>$filter<input data-query="$filter" type="text" placeholder="Field eq 'X'" /></label>
+                  <label>$orderby<input data-query="$orderby" type="text" placeholder="Field desc" /></label>
+                  <label>$search<input data-query="$search" type="text" placeholder="term" /></label>
+                  <label>$inlinecount<select data-query="$inlinecount"><option value="">—</option><option value="allpages">allpages</option><option value="none">none</option></select></label>
+                  <label>$count<select data-query="$count"><option value="">—</option><option value="true">true</option><option value="false">false</option></select></label>
+                </div>
+                <div class="odata-popover-actions">
+                  <button id="btnODataQueryCancel" type="button" class="btn btn-ghost btn-sm">Cancel</button>
+                  <button id="btnODataQueryApply" type="button" class="btn btn-primary btn-sm">Apply</button>
+                </div>
+              </div>
             </div>
 
             <div id="odataReqHeaders" class="odata-req-panel hidden">
@@ -798,6 +892,23 @@
                 placeholder='{"key": "value"}'
                 spellcheck="false"
               ></textarea>
+            </div>
+
+            <div id="odataReqBatch" class="odata-req-panel hidden">
+              <div class="odata-batch-help">
+                One operation per block, separated by a line containing only <code>---</code>.
+                First line of a block: <code>METHOD path</code>. Optional <code>Key: Value</code> header lines follow,
+                then a blank line, then optional body. The path field above is used as the service root for <code>/$batch</code>.
+              </div>
+              <textarea
+                id="odataBatchInput"
+                class="field-input odata-batch-textarea"
+                spellcheck="false"
+                placeholder="GET /sap/opu/odata/sap/SERVICE/EntitySet?$top=1&#10;---&#10;GET /sap/opu/odata/sap/SERVICE/Other?$top=1"
+              ></textarea>
+              <button id="btnODataBatchSend" type="button" class="btn btn-primary btn-sm">
+                <i class="fa-solid fa-paper-plane"></i> Send batch
+              </button>
             </div>
           </div>
 

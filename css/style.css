@@ -1256,6 +1256,285 @@ div.bhoechie-tab div.bhoechie-tab-content:not(.active) {
   word-break: break-all;
 }
 
+/* ── OData Tester v2: base url, toolbar, popovers, batch ── */
+
+.odata-base-url {
+  margin-top: 4px;
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-size: 10.5px;
+  color: var(--text-muted);
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 3px 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.odata-toolbar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 6px 0;
+  border-top: 1px dashed var(--border);
+  border-bottom: 1px dashed var(--border);
+}
+
+.odata-toolbar-group {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.odata-toolbar-right {
+  margin-left: auto;
+}
+
+.odata-format-label {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.odata-format-select {
+  height: 26px;
+  font-size: 11px;
+  padding: 0 6px;
+  width: auto;
+}
+
+.odata-load-wrap,
+.odata-save-wrap {
+  position: relative;
+}
+
+.odata-popover {
+  position: absolute;
+  z-index: 50;
+  top: calc(100% + 4px);
+  right: 0;
+  min-width: 240px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-md);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.odata-popover-wide {
+  width: 320px;
+  max-width: calc(100vw - 24px);
+}
+
+.odata-popover-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-sub);
+}
+
+.odata-popover-actions {
+  display: flex;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
+.odata-request-card { position: relative; }
+
+.odata-load-tabs {
+  display: flex;
+  gap: 2px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 4px;
+}
+
+.odata-load-tab {
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 4px 10px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-muted);
+  cursor: pointer;
+  margin-bottom: -1px;
+}
+
+.odata-load-tab.active {
+  border-bottom-color: var(--accent);
+  color: var(--accent);
+}
+
+.odata-load-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.odata-load-empty {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-style: italic;
+  padding: 12px 4px;
+  text-align: center;
+}
+
+.odata-load-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 4px;
+  border-radius: var(--r-sm);
+  font-size: 11px;
+}
+
+.odata-load-row:hover {
+  background: var(--surface-alt);
+}
+
+.odata-load-method {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  width: 44px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.odata-load-method-GET    { color: #16a34a; }
+.odata-load-method-POST   { color: #d97706; }
+.odata-load-method-PUT    { color: #2563eb; }
+.odata-load-method-PATCH  { color: #7c3aed; }
+.odata-load-method-DELETE { color: #dc2626; }
+
+.odata-load-name {
+  flex: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text);
+}
+
+.odata-load-name:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.odata-load-status {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: var(--r-sm);
+}
+
+.odata-load-status-ok  { background: rgba(34,197,94,.15); color: #16a34a; }
+.odata-load-status-err { background: rgba(239,68,68,.12); color: #dc2626; }
+
+.odata-load-time {
+  font-size: 10px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.odata-load-footer {
+  margin-top: 4px;
+  display: flex;
+  justify-content: flex-end;
+  border-top: 1px solid var(--border);
+  padding-top: 6px;
+}
+
+.btn-xs {
+  padding: 2px 6px;
+  font-size: 10px;
+  height: auto;
+  line-height: 1;
+}
+
+/* Params actions row */
+.odata-params-actions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  position: relative;
+}
+
+/* Query helper popover anchored under params actions */
+#odataQueryPopover {
+  position: absolute;
+  top: 32px;
+  right: 0;
+  z-index: 50;
+}
+
+.odata-query-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.odata-query-grid label {
+  display: flex;
+  flex-direction: column;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--text-sub);
+  gap: 2px;
+}
+
+.odata-query-grid input,
+.odata-query-grid select {
+  height: 24px;
+  padding: 0 6px;
+  font-size: 11px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--text);
+  font-family: 'Consolas', 'Courier New', monospace;
+}
+
+/* Batch panel */
+.odata-batch-help {
+  font-size: 10.5px;
+  color: var(--text-muted);
+  line-height: 1.5;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 6px 8px;
+  margin-bottom: 6px;
+}
+
+.odata-batch-help code {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 0 4px;
+  font-size: 10.5px;
+}
+
+.odata-batch-textarea {
+  width: 100%;
+  min-height: 140px;
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-size: 11.5px;
+  resize: vertical;
+  box-sizing: border-box;
+  margin-bottom: 6px;
+}
+
 /* ── Manage Config Modal ─────────────────────────────── */
 .modal-overlay {
   display: none;
