@@ -1127,6 +1127,25 @@ html.maximized-mode .resize-handle-corner {
   align-items: center;
 }
 
+.odata-kv-check {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  cursor: pointer;
+  accent-color: var(--accent);
+}
+
+.odata-kv-disabled .odata-kv-key,
+.odata-kv-disabled .odata-kv-val {
+  opacity: 0.4;
+  text-decoration: line-through;
+  pointer-events: none;
+}
+
+.odata-kv-disabled .odata-kv-remove {
+  opacity: 0.5;
+}
+
 .odata-kv-key { flex: 1; }
 .odata-kv-val { flex: 2; }
 
@@ -1142,11 +1161,40 @@ html.maximized-mode .resize-handle-corner {
   font-size: 11.5px;
   resize: vertical;
   box-sizing: border-box;
+  margin-bottom: 4px;
+}
+
+.odata-body-footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 2px;
+}
+
+.odata-body-count {
+  font-size: 10px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 /* ── Response ── */
 #odataResult {
   margin-top: 10px;
+}
+
+.odata-result-card {
+  margin-top: 10px;
+  padding-top: 12px;
+}
+
+.odata-result-card::before {
+  content: 'Response';
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--text-muted);
+  margin-bottom: 8px;
 }
 
 .odata-final-url-row {
@@ -1173,7 +1221,8 @@ html.maximized-mode .resize-handle-corner {
   font-family: 'Consolas', 'Courier New', monospace;
   font-size: 11px;
   color: var(--text);
-  word-break: break-all;
+  overflow-wrap: break-word;
+  word-break: break-word;
   flex: 1;
 }
 
@@ -1267,7 +1316,7 @@ html.maximized-mode .resize-handle-corner {
   color: #fff;
 }
 
-/* Response body pre */
+/* ── Response body pre */
 .odata-response-body {
   background: var(--surface-alt);
   border: 1px solid var(--border);
@@ -1278,7 +1327,8 @@ html.maximized-mode .resize-handle-corner {
   line-height: 1.5;
   color: var(--text);
   white-space: pre-wrap;
-  word-break: break-all;
+  overflow-wrap: break-word;
+  word-break: break-word;
   max-height: 260px;
   overflow-y: auto;
   margin: 0;
@@ -1328,8 +1378,7 @@ html.maximized-mode .resize-handle-corner {
   flex-wrap: wrap;
   align-items: center;
   padding: 6px 0;
-  border-top: 1px dashed var(--border);
-  border-bottom: 1px dashed var(--border);
+  border-bottom: 1px solid var(--border);
 }
 
 .odata-toolbar-group {
@@ -1355,6 +1404,62 @@ html.maximized-mode .resize-handle-corner {
   font-size: 11px;
   padding: 0 6px;
   width: auto;
+}
+
+/* Format toggle buttons (request area) */
+.odata-format-toggle-request {
+  display: flex;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  overflow: hidden;
+}
+
+.odata-format-btn-request {
+  background: none;
+  border: none;
+  padding: 3px 10px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.odata-format-btn-request.active {
+  background: var(--accent);
+  color: #fff;
+}
+
+.odata-format-btn-request:hover:not(.active) {
+  background: var(--surface-alt);
+}
+
+/* Bottom toolbar */
+.odata-bottom-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0 0;
+  border-top: 1px solid var(--border);
+  gap: 8px;
+}
+
+.odata-save-load-group {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+}
+
+/* Save popover opens upward from bottom toolbar */
+.odata-save-load-group .odata-save-wrap .odata-popover {
+  top: auto;
+  bottom: calc(100% + 4px);
+}
+
+/* Prevent Save popover from sliding under the left sidebar */
+#odataSavePopover {
+  left: 0;
+  right: auto;
+  z-index: 120;
 }
 
 .odata-load-wrap,
@@ -1399,87 +1504,12 @@ html.maximized-mode .resize-handle-corner {
 
 .odata-request-card { position: relative; }
 
-.odata-load-tabs {
-  display: flex;
-  gap: 2px;
-  border-bottom: 1px solid var(--border);
-  margin-bottom: 4px;
-}
-
-.odata-load-tab {
-  background: none;
-  border: none;
-  border-bottom: 2px solid transparent;
-  padding: 4px 10px;
-  font-size: 11.5px;
-  font-weight: 500;
-  color: var(--text-muted);
-  cursor: pointer;
-  margin-bottom: -1px;
-}
-
-.odata-load-tab.active {
-  border-bottom-color: var(--accent);
-  color: var(--accent);
-}
-
-.odata-load-list {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  max-height: 220px;
-  overflow-y: auto;
-}
-
-.odata-load-empty {
-  font-size: 11px;
-  color: var(--text-muted);
-  font-style: italic;
-  padding: 12px 4px;
-  text-align: center;
-}
-
-.odata-load-row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 4px;
-  border-radius: var(--r-sm);
-  font-size: 11px;
-}
-
-.odata-load-row:hover {
-  background: var(--surface-alt);
-}
-
-.odata-load-method {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.4px;
-  width: 44px;
-  text-align: center;
-  flex-shrink: 0;
-}
-
+/* Method colour classes (used by load modal cards and templates) */
 .odata-load-method-GET    { color: #16a34a; }
 .odata-load-method-POST   { color: #d97706; }
 .odata-load-method-PUT    { color: #2563eb; }
 .odata-load-method-PATCH  { color: #7c3aed; }
 .odata-load-method-DELETE { color: #dc2626; }
-
-.odata-load-name {
-  flex: 1;
-  cursor: pointer;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  color: var(--text);
-}
-
-.odata-load-name:hover {
-  color: var(--accent);
-  text-decoration: underline;
-}
 
 .odata-load-status {
   font-size: 10px;
@@ -1490,20 +1520,6 @@ html.maximized-mode .resize-handle-corner {
 
 .odata-load-status-ok  { background: rgba(34,197,94,.15); color: #16a34a; }
 .odata-load-status-err { background: rgba(239,68,68,.12); color: #dc2626; }
-
-.odata-load-time {
-  font-size: 10px;
-  color: var(--text-muted);
-  white-space: nowrap;
-}
-
-.odata-load-footer {
-  margin-top: 4px;
-  display: flex;
-  justify-content: flex-end;
-  border-top: 1px solid var(--border);
-  padding-top: 6px;
-}
 
 .btn-xs {
   padding: 2px 6px;
@@ -1517,15 +1533,23 @@ html.maximized-mode .resize-handle-corner {
   display: flex;
   gap: 6px;
   align-items: center;
-  position: relative;
 }
 
-/* Query helper popover anchored under params actions */
-#odataQueryPopover {
-  position: absolute;
-  top: 32px;
-  right: 0;
-  z-index: 50;
+/* Query helper tab panel */
+.odata-query-panel {
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--surface-alt);
+  padding: 10px;
+}
+
+.odata-query-panel-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-sub);
+  margin-bottom: 8px;
 }
 
 .odata-query-grid {
@@ -1555,7 +1579,253 @@ html.maximized-mode .resize-handle-corner {
   font-family: 'Consolas', 'Courier New', monospace;
 }
 
-/* Batch panel */
+.odata-query-panel-actions {
+  display: flex;
+  gap: 6px;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+/* Batch panel (help is now in collapsible — see odata-batch-help-wrap below) */
+.odata-batch-textarea {
+  width: 100%;
+  min-height: 140px;
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-size: 11.5px;
+  resize: vertical;
+  box-sizing: border-box;
+  margin-bottom: 6px;
+}
+
+/* ── Tab content-fill badges ────────────────────────── */
+.odata-req-tab[data-filled="true"]::after {
+  content: '';
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  background: var(--accent);
+  border-radius: 50%;
+  margin-left: 4px;
+  vertical-align: middle;
+  position: relative;
+  top: -1px;
+}
+
+/* Batch tab visual distinction */
+.odata-req-tab[data-panel="odataReqBatch"] {
+  margin-left: 4px;
+  padding-left: 12px;
+  border-left: 1px solid var(--border);
+}
+
+/* ── Extended HTTP status badge colours ─────────────── */
+.odata-status-2xx  { background: rgba(34,197,94,.15);  color: #16a34a; border: 1px solid rgba(34,197,94,.3);  }
+.odata-status-3xx  { background: rgba(59,130,246,.12); color: #2563eb; border: 1px solid rgba(59,130,246,.3);  }
+.odata-status-4xx  { background: rgba(245,158,11,.15); color: #b45309; border: 1px solid rgba(245,158,11,.35); }
+.odata-status-5xx  { background: rgba(239,68,68,.12);  color: #dc2626; border: 1px solid rgba(239,68,68,.25);  }
+.odata-status-err  { background: rgba(239,68,68,.12);  color: #dc2626; border: 1px solid rgba(239,68,68,.25);  }
+
+/* Error summary inline in status bar */
+.odata-err-summary {
+  font-size: 10.5px;
+  color: #dc2626;
+  font-weight: 500;
+  margin-left: auto;
+  max-width: 200px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── Syntax highlighting (response body) ────────────── */
+.odata-response-body {
+  max-height: 380px;
+}
+
+/* JSON tokens */
+.hl-key     { color: #7c6af7; }
+.hl-string  { color: #16a34a; }
+.hl-number  { color: #d97706; }
+.hl-boolean { color: #2563eb; }
+.hl-null    { color: #9ca3af; font-style: italic; }
+.hl-punct   { color: var(--text-muted); }
+
+/* XML tokens */
+.hl-xml-bracket { color: var(--text-muted); }
+.hl-xml-tag     { color: #7c6af7; font-weight: 600; }
+.hl-xml-attr    { color: #2563eb; }
+.hl-xml-string  { color: #16a34a; }
+.hl-xml-comment { color: #9ca3af; font-style: italic; }
+.hl-xml-pi      { color: #d97706; }
+.hl-xml-doctype { color: #9ca3af; }
+.hl-xml-cdata   { color: #6b7280; }
+
+/* Dark-mode overrides */
+[data-theme="dark"] .hl-key,
+[data-theme="dark"] .hl-xml-tag     { color: #a78bfa; }
+[data-theme="dark"] .hl-string,
+[data-theme="dark"] .hl-xml-string  { color: #4ade80; }
+[data-theme="dark"] .hl-number      { color: #fbbf24; }
+[data-theme="dark"] .hl-boolean,
+[data-theme="dark"] .hl-xml-attr    { color: #60a5fa; }
+
+/* ── Request templates popover ───────────────────────── */
+.odata-templates-wrap {
+  position: relative;
+}
+
+#odataTemplatesPopover {
+  left: 0;
+  right: auto;
+  min-width: 260px;
+}
+
+.odata-templates-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.odata-tpl-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 6px;
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  font-size: 11px;
+  transition: background var(--dur);
+}
+
+.odata-tpl-row:hover {
+  background: var(--brand-muted);
+  color: var(--brand);
+}
+
+.odata-tpl-method {
+  font-size: 10px;
+  font-weight: 700;
+  width: 46px;
+  flex-shrink: 0;
+  text-align: center;
+}
+
+.odata-tpl-name {
+  flex: 1;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.odata-tpl-row:hover .odata-tpl-name {
+  color: var(--brand);
+}
+
+/* ── Export / Import buttons ─────────────────────────── */
+.odata-import-label {
+  cursor: pointer;
+}
+
+/* ── Send button loading state ───────────────────────── */
+.odata-send-btn.loading {
+  pointer-events: none;
+  opacity: 0.7;
+}
+
+.odata-send-btn.loading i {
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* ── System selector empty warning ──────────────────── */
+.odata-system-warn .field-select {
+  border-color: #f59e0b;
+  box-shadow: 0 0 0 2px rgba(245,158,11,.15);
+}
+
+/* ── Draft saved indicator ──────────────────────────── */
+.odata-draft-indicator {
+  font-size: 10.5px;
+  color: var(--accent);
+  font-weight: 500;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  white-space: nowrap;
+}
+
+.odata-draft-indicator.visible {
+  opacity: 1;
+}
+
+/* ── KV row key/value visual distinction ─────────────── */
+.odata-kv-key::placeholder  { color: #7c6af7; opacity: 0.7; }
+.odata-kv-val::placeholder  { color: var(--text-muted); opacity: 0.7; }
+
+/* ── Maximized mode: larger response body ────────────── */
+html.maximized-mode .odata-response-body {
+  max-height: 600px;
+}
+
+/* Clear button — muted destructive tint in toolbar */
+.odata-clear-btn {
+  color: var(--text-muted);
+  margin-left: 4px;
+}
+
+.odata-clear-btn:hover {
+  color: #dc2626;
+  background: rgba(239,68,68,.08);
+}
+
+/* ── Live URL preview ────────────────────────────────── */
+.odata-url-preview {
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-size: 10.5px;
+  color: var(--text-muted);
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 4px 10px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: -4px;
+}
+
+/* ── Headers tab count badge ─────────────────────────── */
+.odata-hdr-count {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-left: 2px;
+}
+
+/* ── Batch help wrap ─────────────────────────────────── */
+.odata-batch-help-wrap {
+  margin-bottom: 6px;
+}
+
+.odata-batch-help-toggle {
+  font-size: 11px;
+  width: 100%;
+  justify-content: flex-start;
+  gap: 6px;
+  color: var(--text-muted);
+}
+
+.odata-batch-help-chevron {
+  margin-left: auto;
+  font-size: 10px;
+  transition: transform 0.2s ease;
+}
+
 .odata-batch-help {
   font-size: 10.5px;
   color: var(--text-muted);
@@ -1564,7 +1834,7 @@ html.maximized-mode .resize-handle-corner {
   border: 1px solid var(--border);
   border-radius: var(--r-sm);
   padding: 6px 8px;
-  margin-bottom: 6px;
+  margin-top: 4px;
 }
 
 .odata-batch-help code {
@@ -1575,14 +1845,290 @@ html.maximized-mode .resize-handle-corner {
   font-size: 10.5px;
 }
 
-.odata-batch-textarea {
-  width: 100%;
-  min-height: 140px;
+/* ── Method select colored left border ───────────────── */
+.odata-method-select[data-method="GET"]    { border-left: 3px solid #16a34a; }
+.odata-method-select[data-method="POST"]   { border-left: 3px solid #d97706; }
+.odata-method-select[data-method="PUT"]    { border-left: 3px solid #2563eb; }
+.odata-method-select[data-method="PATCH"]  { border-left: 3px solid #7c3aed; }
+.odata-method-select[data-method="DELETE"] { border-left: 3px solid #dc2626; }
+
+/* ── OData Load Modal ────────────────────────────────── */
+
+.odata-load-modal-panel {
+  max-height: calc(100vh - 24px);
+  display: flex;
+  flex-direction: column;
+}
+
+/* Search row */
+.odata-load-search-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px 6px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.odata-load-search-icon {
+  font-size: 12px;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.odata-load-search-input {
+  flex: 1;
+  height: 30px;
+  font-size: 12px;
+  border-radius: var(--r-sm);
+}
+
+.odata-load-search-clear {
+  padding: 2px 6px;
+  flex-shrink: 0;
+}
+
+/* Tabs */
+.odata-load-modal-tabs {
+  display: flex;
+  gap: 0;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.odata-load-modal-tab {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 8px 14px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  cursor: pointer;
+  margin-bottom: -1px;
+  transition: color var(--dur);
+}
+
+.odata-load-modal-tab.active {
+  border-bottom-color: var(--accent);
+  color: var(--accent);
+}
+
+.odata-load-modal-tab:hover:not(.active) {
+  color: var(--text);
+}
+
+.odata-load-modal-count {
+  font-size: 10px;
+  font-weight: 700;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0 5px;
+  min-width: 18px;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.odata-load-modal-tab.active .odata-load-modal-count {
+  background: var(--brand-muted, rgba(99,102,241,.12));
+  border-color: transparent;
+  color: var(--accent);
+}
+
+/* Panel body */
+.odata-load-modal-panel-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 0;
+}
+
+/* Empty state */
+.odata-load-modal-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 40px 20px;
+  color: var(--text-muted);
+  text-align: center;
+  flex: 1;
+}
+
+.odata-load-modal-empty i {
+  font-size: 28px;
+  opacity: 0.3;
+}
+
+.odata-load-modal-empty p {
+  font-size: 13px;
+  font-weight: 600;
+  margin: 0;
+  color: var(--text-sub);
+}
+
+.odata-load-modal-empty span {
+  font-size: 11px;
+}
+
+/* Request card */
+.odata-load-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--r-sm);
+  border: 1px solid transparent;
+  transition: background var(--dur), border-color var(--dur);
+}
+
+.odata-load-card:hover {
+  background: var(--surface-alt);
+  border-color: var(--border);
+}
+
+.odata-load-card-danger {
+  background: rgba(239,68,68,.05);
+  border-color: rgba(239,68,68,.2);
+}
+
+.odata-load-card-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.odata-load-card-method {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  flex-shrink: 0;
+  width: 46px;
+  padding: 2px 0;
+  text-align: center;
+  border-radius: var(--r-sm);
+  background: var(--surface-alt);
+  margin-top: 1px;
+}
+
+.odata-load-card-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.odata-load-card-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.odata-load-card-path {
   font-family: 'Consolas', 'Courier New', monospace;
-  font-size: 11.5px;
-  resize: vertical;
-  box-sizing: border-box;
-  margin-bottom: 6px;
+  font-size: 10.5px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.odata-load-card-path-mono {
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.odata-load-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 1px;
+}
+
+.odata-load-card-system {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 0 5px;
+}
+
+.odata-load-card-time {
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+/* Action buttons — hidden until hover */
+.odata-load-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  opacity: 0;
+  transition: opacity var(--dur);
+}
+
+.odata-load-card:hover .odata-load-card-actions,
+.odata-load-card-danger .odata-load-card-actions {
+  opacity: 1;
+}
+
+.odata-load-card-confirm-text {
+  font-size: 11px;
+  font-weight: 600;
+  color: #dc2626;
+  white-space: nowrap;
+}
+
+.odata-load-card-confirm-yes {
+  background: #dc2626;
+  color: #fff;
+  border: none;
+  padding: 3px 8px;
+  font-size: 11px;
+  border-radius: var(--r-sm);
+  cursor: pointer;
+}
+
+.odata-load-card-name-input {
+  height: 24px;
+  font-size: 12px;
+  padding: 0 6px;
+  width: 100%;
+}
+
+/* Footer */
+.odata-load-modal-footer {
+  display: flex;
+  align-items: center;
+  padding: 8px 16px;
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.odata-load-modal-footer-group {
+  display: flex;
+  gap: 6px;
+  align-items: center;
 }
 
 /* ── Manage Config Modal ─────────────────────────────── */

@@ -10,6 +10,7 @@ export const STORAGE_KEYS = {
   APP_HISTORY: 'fioriAppInfoHistory',
   POPUP_SIZE: 'popupSize',
   ODATA_TESTER: 'odataTesterData',
+  ODATA_DRAFT: 'odataTesterDraft',
 };
 
 export const ODATA_HISTORY_LIMIT = 30;
