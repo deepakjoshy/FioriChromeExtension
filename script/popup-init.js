@@ -7,6 +7,11 @@
 // in sync with STORAGE_KEYS.POPUP_SIZE in constants.js.
 (() => {
   try {
+    if (new URLSearchParams(window.location.search).get('mode') === 'maximized') {
+      document.documentElement.classList.add('maximized-mode');
+      return;
+    }
+
     chrome.storage.local.get('popupSize').then((result) => {
       const s = result.popupSize;
       if (s && s.w && s.h) {

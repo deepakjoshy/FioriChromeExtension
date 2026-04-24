@@ -14,6 +14,7 @@ import { initTCodeLookup } from './tcodelookup.js';
 import { initIntentBuilder } from './intentbuilder.js';
 import { initODataTester } from './odatatester.js';
 import { initHelpModals } from './helpmodal.js';
+import { initFullscreen } from './fullscreen.js';
 
 document.addEventListener('DOMContentLoaded', () => {
   initTabNav();
@@ -27,4 +28,5 @@ document.addEventListener('DOMContentLoaded', () => {
   initIntentBuilder();
   initODataTester();
   initHelpModals();
+  initFullscreen();
 });
