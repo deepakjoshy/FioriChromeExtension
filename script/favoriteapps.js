@@ -97,15 +97,32 @@ function createFavAppsGrid(applist) {
     btn.textContent = p.appname;
     btn.id = p.apphash;
     btn.className = 'btn-styled';
-    btn.title = hoverText + '\n\n💡 Double-click to rename';
+    btn.title = hoverText + '\n\nTip: Double-click or press F2 to rename';
     btn.draggable = true;
     btn.dataset.apphash = p.apphash;
+    btn.setAttribute(
+      'aria-label',
+      p.appname + '. Press Enter to open, F2 to rename, Delete to remove.'
+    );
     wrapper.appendChild(btn);
+
+    const renameBtn = document.createElement('button');
+    renameBtn.type = 'button';
+    renameBtn.className = 'fav-rename-btn';
+    renameBtn.title = 'Rename bookmark';
+    renameBtn.setAttribute('aria-label', 'Rename ' + p.appname);
+    renameBtn.innerHTML = '<i class="fa-solid fa-pen"></i>';
+    renameBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      enableInlineRename(p.apphash, p.appname, btn);
+    });
+    wrapper.appendChild(renameBtn);
 
     const delBtn = document.createElement('button');
     delBtn.type = 'button';
     delBtn.className = 'fav-delete-btn';
     delBtn.title = 'Remove bookmark';
+    delBtn.setAttribute('aria-label', 'Remove ' + p.appname);
     delBtn.innerHTML = '<i class="fa-solid fa-trash-can"></i>';
     delBtn.dataset.apphash = p.apphash;
     delBtn.addEventListener('click', function (e) {
@@ -128,6 +145,30 @@ function createFavAppsGrid(applist) {
     btn.addEventListener('dblclick', (e) => {
       e.stopPropagation();
       enableInlineRename(p.apphash, p.appname, btn);
+    });
+
+    btn.addEventListener('keydown', (e) => {
+      if (e.key === 'F2') {
+        e.preventDefault();
+        enableInlineRename(p.apphash, p.appname, btn);
+        return;
+      }
+
+      if (e.key === 'Delete' || e.key === 'Backspace') {
+        e.preventDefault();
+        deleteSingleBookmark(p.apphash);
+        return;
+      }
+
+      if (!(e.ctrlKey || e.metaKey)) return;
+
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        moveBookmarkByStep(p.apphash, -1);
+      } else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        moveBookmarkByStep(p.apphash, 1);
+      }
     });
 
     if (p.apphash) {
@@ -315,6 +356,30 @@ async function reorderBookmarks(draggedHash, targetHash) {
   }
 }
 
+async function moveBookmarkByStep(appHash, step) {
+  try {
+    const result = await chrome.storage.local.get(STORAGE_KEYS.FAV_APPS);
+    const localfavappsdata = result[STORAGE_KEYS.FAV_APPS];
+    if (!localfavappsdata) return;
+
+    const favapps = localfavappsdata.favapps;
+    const currentIdx = favapps.findIndex((app) => app.apphash === appHash);
+    if (currentIdx === -1) return;
+
+    const targetIdx = currentIdx + step;
+    if (targetIdx < 0 || targetIdx >= favapps.length) return;
+
+    const [moved] = favapps.splice(currentIdx, 1);
+    favapps.splice(targetIdx, 0, moved);
+
+    await chrome.storage.local.set({ [STORAGE_KEYS.FAV_APPS]: localfavappsdata });
+    await initialise();
+  } catch (error) {
+    Toast.error('Failed to move bookmark.');
+    Logger.error('Bookmark keyboard move failed', error);
+  }
+}
+
 // ── Inline Rename Handlers ─────────────────────────────
 function enableInlineRename(appHash, appName, buttonEl) {
   const editInput = document.createElement('input');
@@ -391,7 +456,7 @@ function cancelRename(editInput, displayName, appHash) {
   btn.textContent = displayName;
   btn.id = appHash;
   btn.className = 'btn-styled';
-  btn.title = displayName + '\n\n💡 Double-click to rename • Enter to save • Esc to cancel';
+  btn.title = displayName + '\n\nTip: Double-click or press F2 to rename';
   btn.draggable = true;
   btn.dataset.apphash = appHash;
 
@@ -402,6 +467,29 @@ function cancelRename(editInput, displayName, appHash) {
   btn.addEventListener('dblclick', (e) => {
     e.stopPropagation();
     enableInlineRename(appHash, displayName, btn);
+  });
+  btn.addEventListener('keydown', (e) => {
+    if (e.key === 'F2') {
+      e.preventDefault();
+      enableInlineRename(appHash, displayName, btn);
+      return;
+    }
+
+    if (e.key === 'Delete' || e.key === 'Backspace') {
+      e.preventDefault();
+      deleteSingleBookmark(appHash);
+      return;
+    }
+
+    if (!(e.ctrlKey || e.metaKey)) return;
+
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      moveBookmarkByStep(appHash, -1);
+    } else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      moveBookmarkByStep(appHash, 1);
+    }
   });
   btn.addEventListener('click', btnHashChanger);
 }

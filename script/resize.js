@@ -22,14 +22,14 @@ const clamp = (val, min, max) => Math.max(min, Math.min(max, val));
 
 export function initResize() {
   const bottomHandle = document.getElementById('resizeHandle');
-  const rightHandle  = document.getElementById('resizeHandleRight');
+  const rightHandle = document.getElementById('resizeHandleRight');
   const cornerHandle = document.getElementById('resizeHandleCorner');
 
   let mode = null; // 'h' | 'w' | 'both'
   let startX, startY, startW, startH;
 
   function beginDrag(e, resizeMode) {
-    mode   = resizeMode;
+    mode = resizeMode;
     startX = e.clientX;
     startY = e.clientY;
     startW = document.body.offsetWidth;
@@ -39,7 +39,7 @@ export function initResize() {
   }
 
   bottomHandle.addEventListener('mousedown', (e) => beginDrag(e, 'h'));
-  rightHandle.addEventListener('mousedown',  (e) => beginDrag(e, 'w'));
+  rightHandle.addEventListener('mousedown', (e) => beginDrag(e, 'w'));
   cornerHandle.addEventListener('mousedown', (e) => beginDrag(e, 'both'));
 
   window.addEventListener('mousemove', (e) => {

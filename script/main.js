@@ -17,16 +17,31 @@ import { initHelpModals } from './helpmodal.js';
 import { initFullscreen } from './fullscreen.js';
 
 document.addEventListener('DOMContentLoaded', () => {
-  initTabNav();
+  const lazyInitializers = {
+    'tab-apps': initFavoriteApps,
+    'tab-appinfo': initAppInfo,
+    'tab-tcode': initTCodeLookup,
+    'tab-intent': initIntentBuilder,
+    'tab-odata': initODataTester,
+  };
+  const initializedTabs = new Set();
+
+  function initializeTab(panelId) {
+    if (!panelId || initializedTabs.has(panelId)) return;
+    const initFn = lazyInitializers[panelId];
+    if (!initFn) return;
+    initFn();
+    initializedTabs.add(panelId);
+  }
+
+  initTabNav({ onTabActivated: initializeTab });
   initResize();
   initAutoLogin();
-  initFavoriteApps();
-  initManageConfig();
-  initAppInfo();
   initSystemHealth();
-  initTCodeLookup();
-  initIntentBuilder();
-  initODataTester();
+  initManageConfig();
   initHelpModals();
   initFullscreen();
+
+  const activePanel = document.querySelector('.bhoechie-tab-content.active')?.id;
+  initializeTab(activePanel);
 });

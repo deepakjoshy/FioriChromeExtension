@@ -2,22 +2,23 @@
  * odatatester.js — Mini Postman for SAP OData services.
  */
 
-import { STORAGE_KEYS, ODATA_HISTORY_LIMIT, ODATA_SENSITIVE_HEADERS } from './constants.js';
+import { STORAGE_KEYS, ODATA_HISTORY_LIMIT } from './constants.js';
 import { Toast } from './notification.js';
 import { FioriCrypto } from './crypto.js';
 import { AutoLoginModule } from './autologin.js';
+import { openModal, closeModal } from './modal.js';
+import { getOrFetchMetadata, getCachedEntitySetNames } from './odata/metadata-cache.js';
+import { initEntityNavigator, openEntityNavigator } from './odata/entity-navigator.js';
 
 let rawResponseBody = '';
 let prettyResponseBody = '';
 let prettyResponseHtml = '';
 let rawResponseHtml = '';
-let storeCache = { saved: [], history: [] };
+const storeCache = { saved: [], history: [] };
 let draftTimer = null;
 
 // Env vars: { "<origin>": { var: val }, "__global": { var: val } }
 let envVars = { __global: {} };
-// In-memory $metadata cache keyed by service-root URL → { entitySets: string[], fetchedAt }
-const metadataCache = new Map();
 // Monotonic request ID + the one currently in flight (for Cancel)
 let nextRequestId = 1;
 let activeRequestId = null;
@@ -46,6 +47,7 @@ export function initODataTester() {
   setupAuthTab();
   setupPrettifyBody();
   setupFilterBuilder();
+  initEntityNavigator({ onApply: applyNavigatorResult });
 
   addKvRow('odataParamList');
   addKvRow('odataHeaderList');
@@ -70,8 +72,12 @@ export function initODataTester() {
   document.getElementById('odataParamList').addEventListener('input', updateUrlPreview);
   document.getElementById('odataBody').addEventListener('input', updateBodyCount);
 
-  document.getElementById('btnAddODataParam').addEventListener('click', () => addKvRow('odataParamList'));
-  document.getElementById('btnAddODataHeader').addEventListener('click', () => addKvRow('odataHeaderList'));
+  document
+    .getElementById('btnAddODataParam')
+    .addEventListener('click', () => addKvRow('odataParamList'));
+  document
+    .getElementById('btnAddODataHeader')
+    .addEventListener('click', () => addKvRow('odataHeaderList'));
 
   document.getElementById('btnODataSend').addEventListener('click', () => sendRequest());
   document.getElementById('odataPath').addEventListener('keydown', (e) => {
@@ -81,15 +87,24 @@ export function initODataTester() {
   document.getElementById('btnODataCopy').addEventListener('click', () => {
     const text = document.getElementById('odataResponseBody').textContent;
     const btn = document.getElementById('btnODataCopy');
-    navigator.clipboard.writeText(text).then(() => {
-      btn.innerHTML = '<i class="fa-solid fa-check"></i> Copied';
-      setTimeout(() => { btn.innerHTML = '<i class="fa-solid fa-copy"></i> Copy'; }, 2000);
-    }).catch(() => {});
+    navigator.clipboard
+      .writeText(text)
+      .then(() => {
+        btn.innerHTML = '<i class="fa-solid fa-check"></i> Copied';
+        setTimeout(() => {
+          btn.innerHTML = '<i class="fa-solid fa-copy"></i> Copy';
+        }, 2000);
+      })
+      .catch(() => {});
   });
 
   document.getElementById('btnODataCopyUrl').addEventListener('click', () => {
     const url = document.getElementById('odataFinalUrl').textContent;
-    if (url) navigator.clipboard.writeText(url).then(() => Toast.success('Copied to clipboard')).catch(() => {});
+    if (url)
+      navigator.clipboard
+        .writeText(url)
+        .then(() => Toast.success('Copied to clipboard'))
+        .catch(() => {});
   });
 
   // Auto-save draft on path/body/method changes
@@ -133,8 +148,11 @@ function extractOrigin(rawUrl) {
     return new URL(rawUrl).origin;
   } catch {
     // Fallback for inputs that might be missing a scheme
-    try { return new URL('https://' + rawUrl).origin; }
-    catch { return ''; }
+    try {
+      return new URL('https://' + rawUrl).origin;
+    } catch {
+      return '';
+    }
   }
 }
 
@@ -223,7 +241,9 @@ function autoSwitchBodyTab() {
     document.getElementById('odataReqBody').classList.remove('hidden');
   } else if (method === 'GET' || method === 'DELETE') {
     // Only auto-switch back to Params if Body was auto-selected (body is empty)
-    const bodyActive = document.querySelector('.odata-req-tab[data-panel="odataReqBody"]')?.classList.contains('active');
+    const bodyActive = document
+      .querySelector('.odata-req-tab[data-panel="odataReqBody"]')
+      ?.classList.contains('active');
     const bodyEmpty = !document.getElementById('odataBody').value.trim();
     if (bodyActive && bodyEmpty) {
       document.querySelectorAll('.odata-req-tab').forEach((b) => b.classList.remove('active'));
@@ -243,7 +263,8 @@ function updateBodyCount() {
   if (bytes === 0) {
     countEl.textContent = '0 chars';
   } else {
-    countEl.textContent = body.length + ' chars · ' + (bytes < 1024 ? bytes + ' B' : (bytes / 1024).toFixed(1) + ' KB');
+    countEl.textContent =
+      body.length + ' chars · ' + (bytes < 1024 ? bytes + ' B' : (bytes / 1024).toFixed(1) + ' KB');
   }
 }
 
@@ -295,7 +316,9 @@ function setupFormatToggle() {
   // Request area format toggle (Auto / JSON / XML)
   document.querySelectorAll('.odata-format-btn-request').forEach((btn) => {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('.odata-format-btn-request').forEach((b) => b.classList.remove('active'));
+      document
+        .querySelectorAll('.odata-format-btn-request')
+        .forEach((b) => b.classList.remove('active'));
       btn.classList.add('active');
     });
   });
@@ -324,7 +347,10 @@ function upsertHeaderRow(key, value) {
     if (keyInput && keyInput.value.trim().toLowerCase() === key.toLowerCase()) {
       row.querySelector('.odata-kv-val').value = value;
       const check = row.querySelector('.odata-kv-check');
-      if (check && !check.checked) { check.checked = true; row.classList.remove('odata-kv-disabled'); }
+      if (check && !check.checked) {
+        check.checked = true;
+        row.classList.remove('odata-kv-disabled');
+      }
       switchReqTab('odataReqHeaders');
       updateTabBadges();
       scheduleDraftSave();
@@ -401,7 +427,9 @@ function buildUrl(overridePath) {
   }
 
   const base = document.getElementById('odataSystem').value;
-  const path = (overridePath !== undefined ? overridePath : document.getElementById('odataPath').value).trim();
+  const path = (
+    overridePath !== undefined ? overridePath : document.getElementById('odataPath').value
+  ).trim();
   if (!base || !path) return null;
 
   try {
@@ -419,7 +447,8 @@ function buildUrl(overridePath) {
 function applyFormatToUrl(url) {
   const fmt = document.querySelector('.odata-format-btn-request.active')?.dataset.fmt || 'auto';
   if (fmt === 'json' && !url.searchParams.has('$format')) url.searchParams.set('$format', 'json');
-  else if (fmt === 'xml' && !url.searchParams.has('$format')) url.searchParams.set('$format', 'xml');
+  else if (fmt === 'xml' && !url.searchParams.has('$format'))
+    url.searchParams.set('$format', 'xml');
   // 'auto' — leave as user wrote it
 }
 
@@ -443,8 +472,13 @@ async function sendRequest(opts = {}) {
   if (!url) {
     if (directMode) {
       fullUrlEl.closest('.field-group').classList.add('odata-system-warn');
-      setTimeout(() => fullUrlEl.closest('.field-group').classList.remove('odata-system-warn'), 2000);
-      Toast.error(directUrl ? 'Enter a valid full URL' : 'Full URL mode is enabled. Enter a full URL');
+      setTimeout(
+        () => fullUrlEl.closest('.field-group').classList.remove('odata-system-warn'),
+        2000
+      );
+      Toast.error(
+        directUrl ? 'Enter a valid full URL' : 'Full URL mode is enabled. Enter a full URL'
+      );
       return null;
     }
 
@@ -467,12 +501,16 @@ async function sendRequest(opts = {}) {
     customHeaders['Accept'] = accept;
   }
 
-  let body = opts.body !== undefined
-    ? opts.body
-    : (method !== 'GET' && method !== 'DELETE' ? document.getElementById('odataBody').value.trim() : null);
+  let body =
+    opts.body !== undefined
+      ? opts.body
+      : method !== 'GET' && method !== 'DELETE'
+        ? document.getElementById('odataBody').value.trim()
+        : null;
   if (body) body = resolveVars(body, contextOrigin);
 
-  const unresolved = findUnresolvedVars(url) ||
+  const unresolved =
+    findUnresolvedVars(url) ||
     findUnresolvedVars(body || '') ||
     Object.values(customHeaders).map(findUnresolvedVars).find(Boolean);
   if (unresolved) {
@@ -492,7 +530,12 @@ async function sendRequest(opts = {}) {
   let response;
   try {
     response = await chrome.runtime.sendMessage({
-      message: 'ODataRequest', id: requestId, url, method, headers: customHeaders, body,
+      message: 'ODataRequest',
+      id: requestId,
+      url,
+      method,
+      headers: customHeaders,
+      body,
     });
     renderResult(response, customHeaders);
     if (!opts.skipHistory && !response?.cancelled) {
@@ -514,13 +557,16 @@ function setupCancelButton() {
   const cancelBtn = document.getElementById('btnODataCancel');
   if (!cancelBtn) return;
   cancelBtn.addEventListener('click', async () => {
-    if (activeRequestId == null) return;
+    if (activeRequestId === null) return;
     cancelBtn.disabled = true;
     try {
       await chrome.runtime.sendMessage({ message: 'ODataCancel', id: activeRequestId });
       Toast.info('Request cancelled');
-    } catch { /* ignore */ }
-    finally { cancelBtn.disabled = false; }
+    } catch {
+      /* ignore */
+    } finally {
+      cancelBtn.disabled = false;
+    }
   });
 }
 
@@ -544,7 +590,8 @@ function beforeSendUI(url) {
   document.getElementById('odataSize').textContent = '';
   document.getElementById('odataErrSummary').textContent = '';
   document.getElementById('odataErrSummary').classList.add('hidden');
-  document.getElementById('odataResponseBody').innerHTML = '<span class="sending-muted">Sending…</span>';
+  document.getElementById('odataResponseBody').innerHTML =
+    '<span class="sending-muted">Sending…</span>';
   document.getElementById('odataResponseHeaders').innerHTML = '';
 
   // Scroll response into view
@@ -562,13 +609,13 @@ function statusBadgeClass(status, ok) {
   return ok ? 'odata-status-2xx' : 'odata-status-err';
 }
 
-function renderResult(response, reqHeaders) {
-  const badge    = document.getElementById('odataStatusBadge');
-  const stText   = document.getElementById('odataStatusText');
-  const latEl    = document.getElementById('odataLatency');
-  const sizeEl   = document.getElementById('odataSize');
-  const bodyEl   = document.getElementById('odataResponseBody');
-  const errEl    = document.getElementById('odataErrSummary');
+function renderResult(response, _reqHeaders) {
+  const badge = document.getElementById('odataStatusBadge');
+  const stText = document.getElementById('odataStatusText');
+  const latEl = document.getElementById('odataLatency');
+  const sizeEl = document.getElementById('odataSize');
+  const bodyEl = document.getElementById('odataResponseBody');
+  const errEl = document.getElementById('odataErrSummary');
 
   if (!response || typeof response !== 'object') {
     badge.textContent = 'Error';
@@ -601,16 +648,16 @@ function renderResult(response, reqHeaders) {
     return;
   }
 
-  badge.textContent = status != null ? status : '?';
+  badge.textContent = status !== null && status !== undefined ? status : '?';
   badge.className = 'odata-status-badge ' + statusBadgeClass(status, ok);
   stText.textContent = statusText || '';
-  latEl.textContent = latency != null ? latency + ' ms' : '';
+  latEl.textContent = latency !== null && latency !== undefined ? latency + ' ms' : '';
 
   // Show inline error summary for 4xx/5xx
   errEl.classList.add('hidden');
   errEl.textContent = '';
   if (status >= 400) {
-    errEl.textContent = statusText || ('HTTP ' + status);
+    errEl.textContent = statusText || 'HTTP ' + status;
     errEl.classList.remove('hidden');
   }
 
@@ -633,27 +680,42 @@ function renderResult(response, reqHeaders) {
   const tbody = document.getElementById('odataResponseHeaders');
   tbody.innerHTML = '';
   const hdrCount = document.getElementById('odataHeaderCount');
-  const headerEntries = headers ? Object.entries(headers).sort(([a], [b]) => a.localeCompare(b)) : [];
-  if (hdrCount) hdrCount.textContent = headerEntries.length > 0 ? '(' + headerEntries.length + ')' : '';
+  const headerEntries = headers
+    ? Object.entries(headers).sort(([a], [b]) => a.localeCompare(b))
+    : [];
+  if (hdrCount)
+    hdrCount.textContent = headerEntries.length > 0 ? '(' + headerEntries.length + ')' : '';
   headerEntries.forEach(([key, val]) => {
     const tr = document.createElement('tr');
     tr.innerHTML =
-      '<td class="odata-hdr-key">' + escapeHtml(key) + '</td>' +
-      '<td class="odata-hdr-val">' + escapeHtml(val) + '</td>';
+      '<td class="odata-hdr-key">' +
+      escapeHtml(key) +
+      '</td>' +
+      '<td class="odata-hdr-val">' +
+      escapeHtml(val) +
+      '</td>';
     tbody.appendChild(tr);
   });
 }
 
 function prettyPrint(text, headers) {
   if (!text) return '';
-  const ct = headers && (headers['content-type'] || headers['Content-Type']) || '';
+  const ct = (headers && (headers['content-type'] || headers['Content-Type'])) || '';
   const looksJson = /json/i.test(ct) || text.trim().startsWith('{') || text.trim().startsWith('[');
   if (looksJson) {
-    try { return JSON.stringify(JSON.parse(text), null, 2); } catch { /* fall through */ }
+    try {
+      return JSON.stringify(JSON.parse(text), null, 2);
+    } catch {
+      /* fall through */
+    }
   }
   const looksXml = /xml/i.test(ct) || text.trim().startsWith('<');
   if (looksXml) {
-    try { return prettyXml(text); } catch { /* fall through */ }
+    try {
+      return prettyXml(text);
+    } catch {
+      /* fall through */
+    }
   }
   return text;
 }
@@ -663,19 +725,27 @@ function prettyXml(xml) {
   const reg = /(>)(<)(\/*)/g;
   const cleaned = xml.replace(reg, '$1\n$2$3').replace(/^\s*\n/gm, '');
   let pad = 0;
-  return cleaned.split('\n').map((line) => {
-    let indent = 0;
-    if (/^<\/[^>]+>/.test(line.trim())) { pad = Math.max(pad - 1, 0); }
-    else if (/^<[^!?][^>]*[^/]>$/.test(line.trim())) { indent = 1; }
-    const out = PADDING.repeat(pad) + line.trim();
-    pad += indent;
-    return out;
-  }).join('\n');
+  return cleaned
+    .split('\n')
+    .map((line) => {
+      let indent = 0;
+      if (/^<\/[^>]+>/.test(line.trim())) {
+        pad = Math.max(pad - 1, 0);
+      } else if (/^<[^!?][^>]*[^/]>$/.test(line.trim())) {
+        indent = 1;
+      }
+      const out = PADDING.repeat(pad) + line.trim();
+      pad += indent;
+      return out;
+    })
+    .join('\n');
 }
 
 function escapeHtml(s) {
-  return String(s).replace(/[&<>"']/g, (c) =>
-    ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+  return String(s).replace(
+    /[&<>"']/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]
+  );
 }
 
 // ── Syntax Highlighting ───────────────────────────────
@@ -684,7 +754,7 @@ function syntaxHighlightJson(json) {
   // Tokenise the already-pretty-printed JSON and wrap tokens in spans.
   // Each token's text is individually HTML-escaped to prevent XSS.
   return json.replace(
-    /("(?:[^"\\]|\\.)*")(\s*:)?|(\btrue\b|\bfalse\b|\bnull\b)|(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)|([\[\]{},])|(:)|(\s+)|(.)/g,
+    /("(?:[^"\\]|\\.)*")(\s*:)?|(\btrue\b|\bfalse\b|\bnull\b)|(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)|([[\]{},])|(:)|(\s+)|(.)/g,
     (_, str, colon, kw, num, brace, colon2, ws, other) => {
       if (ws) return ws;
       if (str !== undefined) {
@@ -726,9 +796,13 @@ function formatXmlTag(tag) {
     while ((am = attrRe.exec(attrStr)) !== null) {
       if (am.index > lastIdx) result += escapeHtml(attrStr.slice(lastIdx, am.index));
       result += ' <span class="hl-xml-attr">' + escapeHtml(am[1]) + '</span>';
-      const dq = am[2], sq = am[3], nq = am[4];
-      if (dq !== undefined) result += '=<span class="hl-xml-string">' + escapeHtml('"' + dq + '"') + '</span>';
-      else if (sq !== undefined) result += "=<span class=\"hl-xml-string\">" + escapeHtml("'" + sq + "'") + '</span>';
+      const dq = am[2],
+        sq = am[3],
+        nq = am[4];
+      if (dq !== undefined)
+        result += '=<span class="hl-xml-string">' + escapeHtml('"' + dq + '"') + '</span>';
+      else if (sq !== undefined)
+        result += '=<span class="hl-xml-string">' + escapeHtml("'" + sq + "'") + '</span>';
       else if (nq !== undefined) result += '=' + escapeHtml(nq);
       lastIdx = am.index + am[0].length;
     }
@@ -742,7 +816,8 @@ function formatXmlTag(tag) {
 function syntaxHighlightXml(text) {
   const parts = [];
   // Match XML tags (simplified: <...> blocks)
-  const tagRe = /<(!--[\s\S]*?--|!\[CDATA\[[\s\S]*?\]\]|!DOCTYPE[^>]*|\?[\s\S]*?\?|\/?\s*[\w:]+[^>]*)>/g;
+  const tagRe =
+    /<(!--[\s\S]*?--|!\[CDATA\[[\s\S]*?\]\]|!DOCTYPE[^>]*|\?[\s\S]*?\?|\/?\s*[\w:]+[^>]*)>/g;
   let last = 0;
   let m;
   while ((m = tagRe.exec(text)) !== null) {
@@ -772,7 +847,12 @@ function syntaxHighlight(text, headers) {
   const looksJson = /json/i.test(ct) || text.trim().startsWith('{') || text.trim().startsWith('[');
   if (looksJson) {
     // Only highlight if it's valid JSON (prettyPrint already verified this)
-    try { JSON.parse(text); return syntaxHighlightJson(text); } catch { /* fall through */ }
+    try {
+      JSON.parse(text);
+      return syntaxHighlightJson(text);
+    } catch {
+      /* fall through */
+    }
   }
   const looksXml = /xml/i.test(ct) || text.trim().startsWith('<');
   if (looksXml) return syntaxHighlightXml(text);
@@ -780,10 +860,57 @@ function syntaxHighlight(text, headers) {
 }
 
 function setupToolbar() {
-  document.getElementById('btnODataMetadata').addEventListener('click', () => quickAction('metadata'));
+  document
+    .getElementById('btnODataMetadata')
+    .addEventListener('click', () => quickAction('metadata'));
   document.getElementById('btnODataCsrf').addEventListener('click', () => quickAction('csrf'));
-  document.getElementById('btnODataServiceRoot').addEventListener('click', () => quickAction('root'));
+  document.getElementById('btnODataNavigator').addEventListener('click', openNavigator);
   document.getElementById('btnODataClear').addEventListener('click', clearAll);
+}
+
+function openNavigator() {
+  const base = currentContextOrigin();
+  if (!base) {
+    Toast.error('Select a system or provide a full URL first');
+    return;
+  }
+  const root = getServiceRoot();
+  if (!root) {
+    Toast.error('Enter a service path first');
+    return;
+  }
+  const absolute = base + (root.startsWith('/') ? root : '/' + root);
+  openEntityNavigator(absolute);
+}
+
+/**
+ * Called by entity-navigator when the user clicks "Apply to Request".
+ * Replaces the path and merges $select / $expand into the params list.
+ */
+function applyNavigatorResult({ path, select, expand }) {
+  if (!path) return;
+
+  const serviceRoot = getServiceRoot();
+  const fullPath = serviceRoot ? serviceRoot.replace(/\/$/, '') + path : path;
+
+  const pathInput = document.getElementById('odataPath');
+  pathInput.value = fullPath;
+
+  // Merge $select / $expand into the existing param list (replace if present)
+  const existing = collectKvRows('odataParamList');
+  delete existing.$select;
+  delete existing.$expand;
+  const merged = { ...existing };
+  if (select) merged.$select = select;
+  if (expand) merged.$expand = expand;
+
+  clearKvList('odataParamList');
+  Object.entries(merged).forEach(([k, v]) => addKvRow('odataParamList', k, v));
+  if (Object.keys(merged).length === 0) addKvRow('odataParamList');
+
+  updateUrlPreview();
+  scheduleDraftSave();
+  Toast.success('Applied to request');
 }
 
 function getServiceRoot() {
@@ -813,23 +940,33 @@ function getServiceRoot() {
 
 async function quickAction(kind) {
   const base = currentContextOrigin();
-  if (!base) { Toast.error('Select a system or provide a full URL first'); return; }
+  if (!base) {
+    Toast.error('Select a system or provide a full URL first');
+    return;
+  }
   const root = getServiceRoot();
-  if (!root) { Toast.error('Enter a service path first'); return; }
+  if (!root) {
+    Toast.error('Enter a service path first');
+    return;
+  }
 
   if (kind === 'metadata') {
     const url = base + (root.startsWith('/') ? root : '/' + root) + '/$metadata';
-    await sendRequest({ url, method: 'GET', headers: { 'Accept': 'application/xml, text/xml, */*' } });
-    return;
-  }
-  if (kind === 'root') {
-    const url = base + (root.startsWith('/') ? root : '/' + root) + '/';
-    await sendRequest({ url, method: 'GET' });
+    await sendRequest({
+      url,
+      method: 'GET',
+      headers: { Accept: 'application/xml, text/xml, */*' },
+    });
     return;
   }
   if (kind === 'csrf') {
     const url = base + (root.startsWith('/') ? root : '/' + root) + '/';
-    const response = await sendRequest({ url, method: 'GET', headers: { 'X-CSRF-Token': 'Fetch' }, skipHistory: true });
+    const response = await sendRequest({
+      url,
+      method: 'GET',
+      headers: { 'X-CSRF-Token': 'Fetch' },
+      skipHistory: true,
+    });
     const headers = response?.headers || {};
     const token = headers['x-csrf-token'] || headers['X-CSRF-Token'] || '';
     if (token && token.toLowerCase() !== 'unsafe') {
@@ -854,7 +991,9 @@ function clearAll() {
   addKvRow('odataParamList');
   addKvRow('odataHeaderList');
   // Reset format to 'auto'
-  document.querySelectorAll('.odata-format-btn-request').forEach((b) => b.classList.remove('active'));
+  document
+    .querySelectorAll('.odata-format-btn-request')
+    .forEach((b) => b.classList.remove('active'));
   document.querySelector('.odata-format-btn-request[data-fmt="auto"]').classList.add('active');
   document.getElementById('odataResult').classList.add('hidden');
   rawResponseBody = '';
@@ -877,7 +1016,9 @@ async function loadStore() {
       storeCache.saved = Array.isArray(data.saved) ? data.saved : [];
       storeCache.history = Array.isArray(data.history) ? data.history : [];
     }
-  } catch { /* ignore */ }
+  } catch {
+    /* ignore */
+  }
 }
 
 async function persistStore() {
@@ -936,7 +1077,10 @@ function applyRequest(req) {
   const targetOrigin = extractOrigin(req.systemUrl || req.fullUrl || '');
   let matched = false;
   Array.from(sysSel.options).forEach((opt) => {
-    if (opt.value && opt.value === targetOrigin) { sysSel.value = opt.value; matched = true; }
+    if (opt.value && opt.value === targetOrigin) {
+      sysSel.value = opt.value;
+      matched = true;
+    }
   });
   if (!matched && req.systemUrl && !req.fullUrl) {
     Toast.warning('System not found — pick a system to send');
@@ -949,51 +1093,39 @@ function applyRequest(req) {
   document.getElementById('odataPath').value = req.path || '';
   document.getElementById('odataBody').value = req.body || '';
   restoreAuthState(req);
-  
+
   // Set format toggle
   const fmt = req.format || 'auto';
-  document.querySelectorAll('.odata-format-btn-request').forEach((b) => b.classList.remove('active'));
+  document
+    .querySelectorAll('.odata-format-btn-request')
+    .forEach((b) => b.classList.remove('active'));
   const btnToActivate = document.querySelector(`.odata-format-btn-request[data-fmt="${fmt}"]`);
   if (btnToActivate) btnToActivate.classList.add('active');
 
   clearKvList('odataParamList');
   const savedParams = req.params || {};
   const savedParamsEnabled = req.paramsEnabled || {};
-  Object.entries(savedParams).forEach(([k, v]) => addKvRow('odataParamList', k, v, savedParamsEnabled[k] !== false));
+  Object.entries(savedParams).forEach(([k, v]) =>
+    addKvRow('odataParamList', k, v, savedParamsEnabled[k] !== false)
+  );
   if (Object.keys(savedParams).length === 0) addKvRow('odataParamList');
 
   clearKvList('odataHeaderList');
   const savedHeaders = req.headers || {};
   const savedHeadersEnabled = req.headersEnabled || {};
-  Object.entries(savedHeaders).forEach(([k, v]) => addKvRow('odataHeaderList', k, v, savedHeadersEnabled[k] !== false));
+  Object.entries(savedHeaders).forEach(([k, v]) =>
+    addKvRow('odataHeaderList', k, v, savedHeadersEnabled[k] !== false)
+  );
   if (Object.keys(savedHeaders).length === 0) addKvRow('odataHeaderList');
 
   updateTabBadges();
   updateUrlPreview();
 }
 
-function scrubSensitiveHeaders(headers) {
-  if (!headers || typeof headers !== 'object') return headers;
-  const out = {};
-  const lowerSensitive = new Set(ODATA_SENSITIVE_HEADERS.map((h) => h.toLowerCase()));
-  Object.entries(headers).forEach(([k, v]) => {
-    out[k] = lowerSensitive.has(String(k).toLowerCase()) ? '«redacted»' : v;
-  });
-  return out;
-}
-
-function scrubRequestForStorage(req) {
-  if (!req) return req;
-  return {
-    ...req,
-    headers: scrubSensitiveHeaders(req.headers),
-  };
-}
-
 function recordHistory(req, response) {
   const entry = {
     ts: Date.now(),
-    request: scrubRequestForStorage(req),
+    request: req,
     status: response?.status || null,
     ok: !!response?.ok,
   };
@@ -1035,7 +1167,9 @@ function setupSavePopover() {
     }
   });
 
-  document.getElementById('btnODataSaveCancel').addEventListener('click', () => popover.classList.add('hidden'));
+  document
+    .getElementById('btnODataSaveCancel')
+    .addEventListener('click', () => popover.classList.add('hidden'));
   confirmBtn.addEventListener('click', confirmSave);
   input.addEventListener('input', refreshOverwriteState);
   input.addEventListener('keydown', (e) => {
@@ -1055,10 +1189,17 @@ function suggestSaveName() {
 function confirmSave() {
   const input = document.getElementById('odataSaveName');
   const name = input.value.trim();
-  if (!name) { Toast.error('Enter a name'); input.focus(); return; }
+  if (!name) {
+    Toast.error('Enter a name');
+    input.focus();
+    return;
+  }
 
   const path = document.getElementById('odataPath').value.trim();
-  if (!path) { Toast.error('Nothing to save — enter a path'); return; }
+  if (!path) {
+    Toast.error('Nothing to save — enter a path');
+    return;
+  }
 
   const existing = storeCache.saved.find((s) => s.name === name);
   if (existing) {
@@ -1070,7 +1211,9 @@ function confirmSave() {
       const warn = document.getElementById('odataSaveOverwriteWarn');
       if (warn) warn.classList.remove('hidden');
       Toast.warning('Click "Replace" again to overwrite "' + name + '"');
-      setTimeout(() => { delete confirmBtn.dataset.confirm; }, 4000);
+      setTimeout(() => {
+        delete confirmBtn.dataset.confirm;
+      }, 4000);
       return;
     }
     delete confirmBtn.dataset.confirm;
@@ -1095,7 +1238,7 @@ let loadSearchQuery = '';
 
 function openLoadModal(activeTab = 'odataLoadSavedPanel') {
   const modal = document.getElementById('odataLoadModal');
-  modal.classList.add('active');
+  openModal(modal);
   document.getElementById('odataLoadSearch').value = '';
   loadSearchQuery = '';
   document.getElementById('btnODataLoadSearchClear').classList.add('hidden');
@@ -1106,17 +1249,25 @@ function openLoadModal(activeTab = 'odataLoadSavedPanel') {
 }
 
 function closeLoadModal() {
-  document.getElementById('odataLoadModal').classList.remove('active');
+  closeModal(document.getElementById('odataLoadModal'));
 }
 
 function switchLoadTab(panelId) {
   document.querySelectorAll('.odata-load-modal-tab').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.panel === panelId);
   });
-  document.getElementById('odataLoadSavedPanel').classList.toggle('hidden', panelId !== 'odataLoadSavedPanel');
-  document.getElementById('odataLoadHistoryPanel').classList.toggle('hidden', panelId !== 'odataLoadHistoryPanel');
-  document.getElementById('odataLoadFooterSaved').classList.toggle('hidden', panelId !== 'odataLoadSavedPanel');
-  document.getElementById('odataLoadFooterHistory').classList.toggle('hidden', panelId !== 'odataLoadHistoryPanel');
+  document
+    .getElementById('odataLoadSavedPanel')
+    .classList.toggle('hidden', panelId !== 'odataLoadSavedPanel');
+  document
+    .getElementById('odataLoadHistoryPanel')
+    .classList.toggle('hidden', panelId !== 'odataLoadHistoryPanel');
+  document
+    .getElementById('odataLoadFooterSaved')
+    .classList.toggle('hidden', panelId !== 'odataLoadSavedPanel');
+  document
+    .getElementById('odataLoadFooterHistory')
+    .classList.toggle('hidden', panelId !== 'odataLoadHistoryPanel');
 }
 
 function setupLoadPopover() {
@@ -1149,7 +1300,10 @@ function setupLoadPopover() {
   });
 
   document.getElementById('btnODataClearHistory').addEventListener('click', () => {
-    if (storeCache.history.length === 0) { Toast.info('History already empty'); return; }
+    if (storeCache.history.length === 0) {
+      Toast.info('History already empty');
+      return;
+    }
     storeCache.history = [];
     persistStore();
     renderHistoryList();
@@ -1170,14 +1324,18 @@ function renderSavedList() {
 
   let items = storeCache.saved;
   if (loadSearchQuery) {
-    items = items.filter((entry) =>
-      entry.name.toLowerCase().includes(loadSearchQuery) ||
-      (entry.request?.path || '').toLowerCase().includes(loadSearchQuery)
+    items = items.filter(
+      (entry) =>
+        entry.name.toLowerCase().includes(loadSearchQuery) ||
+        (entry.request?.path || '').toLowerCase().includes(loadSearchQuery)
     );
   }
 
   countEl.textContent = storeCache.saved.length > 0 ? storeCache.saved.length : '';
-  if (items.length === 0) { empty.classList.remove('hidden'); return; }
+  if (items.length === 0) {
+    empty.classList.remove('hidden');
+    return;
+  }
   empty.classList.add('hidden');
 
   items.forEach((entry) => {
@@ -1187,16 +1345,26 @@ function renderSavedList() {
     card.className = 'odata-load-card';
     card.innerHTML =
       '<div class="odata-load-card-main">' +
-        '<span class="odata-load-card-method odata-load-method-' + method + '">' + escapeHtml(method) + '</span>' +
-        '<div class="odata-load-card-info">' +
-          '<span class="odata-load-card-name">' + escapeHtml(entry.name) + '</span>' +
-          '<span class="odata-load-card-path" title="' + escapeHtml(req.path || '') + '">' + escapeHtml(req.path || '—') + '</span>' +
-        '</div>' +
+      '<span class="odata-load-card-method odata-load-method-' +
+      method +
+      '">' +
+      escapeHtml(method) +
+      '</span>' +
+      '<div class="odata-load-card-info">' +
+      '<span class="odata-load-card-name">' +
+      escapeHtml(entry.name) +
+      '</span>' +
+      '<span class="odata-load-card-path" title="' +
+      escapeHtml(req.path || '') +
+      '">' +
+      escapeHtml(req.path || '—') +
+      '</span>' +
+      '</div>' +
       '</div>' +
       '<div class="odata-load-card-actions">' +
-        '<button class="btn btn-primary btn-sm odata-load-card-load" title="Load this request"><i class="fa-solid fa-arrow-right"></i> Load</button>' +
-        '<button class="btn btn-ghost btn-sm odata-load-card-rename" title="Rename"><i class="fa-solid fa-pen"></i></button>' +
-        '<button class="btn btn-ghost btn-sm odata-load-card-delete" title="Delete"><i class="fa-solid fa-trash"></i></button>' +
+      '<button class="btn btn-primary btn-sm odata-load-card-load" title="Load this request"><i class="fa-solid fa-arrow-right"></i> Load</button>' +
+      '<button class="btn btn-ghost btn-sm odata-load-card-rename" title="Rename"><i class="fa-solid fa-pen"></i></button>' +
+      '<button class="btn btn-ghost btn-sm odata-load-card-delete" title="Delete"><i class="fa-solid fa-trash"></i></button>' +
       '</div>';
 
     card.querySelector('.odata-load-card-load').addEventListener('click', () => {
@@ -1227,8 +1395,13 @@ function renderSavedList() {
       };
       input.addEventListener('blur', commit);
       input.addEventListener('keydown', (ke) => {
-        if (ke.key === 'Enter') { input.blur(); }
-        if (ke.key === 'Escape') { input.value = currentName; input.blur(); }
+        if (ke.key === 'Enter') {
+          input.blur();
+        }
+        if (ke.key === 'Escape') {
+          input.value = currentName;
+          input.blur();
+        }
       });
     });
 
@@ -1264,14 +1437,18 @@ function renderHistoryList() {
 
   let items = storeCache.history.map((entry, idx) => ({ ...entry, _idx: idx }));
   if (loadSearchQuery) {
-    items = items.filter((entry) =>
-      (entry.request?.path || '').toLowerCase().includes(loadSearchQuery) ||
-      (entry.request?.systemLabel || '').toLowerCase().includes(loadSearchQuery)
+    items = items.filter(
+      (entry) =>
+        (entry.request?.path || '').toLowerCase().includes(loadSearchQuery) ||
+        (entry.request?.systemLabel || '').toLowerCase().includes(loadSearchQuery)
     );
   }
 
   countEl.textContent = storeCache.history.length > 0 ? storeCache.history.length : '';
-  if (items.length === 0) { empty.classList.remove('hidden'); return; }
+  if (items.length === 0) {
+    empty.classList.remove('hidden');
+    return;
+  }
   empty.classList.add('hidden');
 
   items.forEach((entry) => {
@@ -1282,28 +1459,46 @@ function renderHistoryList() {
     const isToday = entryDate.toDateString() === now.toDateString();
     const isYesterday = entryDate.toDateString() === new Date(now - 864e5).toDateString();
     const timeStr = entryDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    const time = isToday ? timeStr
-      : isYesterday ? 'Yesterday ' + timeStr
-      : entryDate.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ' ' + timeStr;
+    const time = isToday
+      ? timeStr
+      : isYesterday
+        ? 'Yesterday ' + timeStr
+        : entryDate.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ' ' + timeStr;
     const statusClass = entry.ok ? 'odata-load-status-ok' : 'odata-load-status-err';
 
     const card = document.createElement('div');
     card.className = 'odata-load-card odata-load-card-history';
     card.innerHTML =
       '<div class="odata-load-card-main">' +
-        '<span class="odata-load-card-method odata-load-method-' + method + '">' + escapeHtml(method) + '</span>' +
-        '<div class="odata-load-card-info">' +
-          '<span class="odata-load-card-name odata-load-card-path-mono" title="' + escapeHtml(r.path || '') + '">' + escapeHtml(r.path || '(no path)') + '</span>' +
-          '<div class="odata-load-card-meta">' +
-            (r.systemLabel ? '<span class="odata-load-card-system">' + escapeHtml(r.systemLabel) + '</span>' : '') +
-            '<span class="odata-load-status ' + statusClass + '">' + (entry.status || '—') + '</span>' +
-            '<span class="odata-load-card-time">' + time + '</span>' +
-          '</div>' +
-        '</div>' +
+      '<span class="odata-load-card-method odata-load-method-' +
+      method +
+      '">' +
+      escapeHtml(method) +
+      '</span>' +
+      '<div class="odata-load-card-info">' +
+      '<span class="odata-load-card-name odata-load-card-path-mono" title="' +
+      escapeHtml(r.path || '') +
+      '">' +
+      escapeHtml(r.path || '(no path)') +
+      '</span>' +
+      '<div class="odata-load-card-meta">' +
+      (r.systemLabel
+        ? '<span class="odata-load-card-system">' + escapeHtml(r.systemLabel) + '</span>'
+        : '') +
+      '<span class="odata-load-status ' +
+      statusClass +
+      '">' +
+      (entry.status || '—') +
+      '</span>' +
+      '<span class="odata-load-card-time">' +
+      time +
+      '</span>' +
+      '</div>' +
+      '</div>' +
       '</div>' +
       '<div class="odata-load-card-actions">' +
-        '<button class="btn btn-primary btn-sm odata-load-card-load" title="Load this request"><i class="fa-solid fa-arrow-right"></i> Load</button>' +
-        '<button class="btn btn-ghost btn-sm odata-load-card-delete" title="Remove from history"><i class="fa-solid fa-xmark"></i></button>' +
+      '<button class="btn btn-primary btn-sm odata-load-card-load" title="Load this request"><i class="fa-solid fa-arrow-right"></i> Load</button>' +
+      '<button class="btn btn-ghost btn-sm odata-load-card-delete" title="Remove from history"><i class="fa-solid fa-xmark"></i></button>' +
       '</div>';
 
     card.querySelector('.odata-load-card-load').addEventListener('click', () => {
@@ -1352,8 +1547,20 @@ function setupQueryHelper() {
 
     // Merge with existing params: replace any matching $-keys, add new
     const existing = collectKvRows('odataParamList');
-    const queryKeys = ['$top','$skip','$select','$expand','$filter','$orderby','$search','$inlinecount','$count'];
-    queryKeys.forEach((k) => { delete existing[k]; });
+    const queryKeys = [
+      '$top',
+      '$skip',
+      '$select',
+      '$expand',
+      '$filter',
+      '$orderby',
+      '$search',
+      '$inlinecount',
+      '$count',
+    ];
+    queryKeys.forEach((k) => {
+      delete existing[k];
+    });
     const merged = { ...existing, ...updates };
 
     clearKvList('odataParamList');
@@ -1394,10 +1601,16 @@ function closeAllPopovers(except) {
 
 function updateTabBadges() {
   const checks = {
-    odataReqParams:  () => Array.from(document.querySelectorAll('#odataParamList .odata-kv-key')).some((k) => k.value.trim()),
-    odataReqHeaders: () => Array.from(document.querySelectorAll('#odataHeaderList .odata-kv-key')).some((k) => k.value.trim()),
-    odataReqBody:    () => !!document.getElementById('odataBody').value.trim(),
-    odataReqAuth:    () => getActiveAuthType() !== 'none',
+    odataReqParams: () =>
+      Array.from(document.querySelectorAll('#odataParamList .odata-kv-key')).some((k) =>
+        k.value.trim()
+      ),
+    odataReqHeaders: () =>
+      Array.from(document.querySelectorAll('#odataHeaderList .odata-kv-key')).some((k) =>
+        k.value.trim()
+      ),
+    odataReqBody: () => !!document.getElementById('odataBody').value.trim(),
+    odataReqAuth: () => getActiveAuthType() !== 'none',
   };
   document.querySelectorAll('.odata-req-tab').forEach((tab) => {
     tab.dataset.filled = (checks[tab.dataset.panel]?.() ?? false) ? 'true' : 'false';
@@ -1406,9 +1619,19 @@ function updateTabBadges() {
 
 function setupTabBadges() {
   // Input event delegation on KV lists
-  document.getElementById('odataParamList').addEventListener('input', () => { updateTabBadges(); updateUrlPreview(); scheduleDraftSave(); });
-  document.getElementById('odataHeaderList').addEventListener('input', () => { updateTabBadges(); scheduleDraftSave(); });
-  document.getElementById('odataBody').addEventListener('input', () => { updateTabBadges(); scheduleDraftSave(); });
+  document.getElementById('odataParamList').addEventListener('input', () => {
+    updateTabBadges();
+    updateUrlPreview();
+    scheduleDraftSave();
+  });
+  document.getElementById('odataHeaderList').addEventListener('input', () => {
+    updateTabBadges();
+    scheduleDraftSave();
+  });
+  document.getElementById('odataBody').addEventListener('input', () => {
+    updateTabBadges();
+    scheduleDraftSave();
+  });
 
   // Watch for rows being added / removed
   const obs = new MutationObserver(updateTabBadges);
@@ -1443,39 +1666,121 @@ function setupKeyboardShortcuts() {
 // ── Request Templates ─────────────────────────────────
 
 const REQUEST_TEMPLATES = [
-  { name: 'GET EntitySet – top 10',   method: 'GET',    path: '/sap/opu/odata/sap/SERVICE/EntitySet',        params: { '$top': '10' },                                                                    body: '' },
-  { name: 'GET by Key',               method: 'GET',    path: "/sap/opu/odata/sap/SERVICE/EntitySet('KEY')",  params: {},                                                                                  body: '' },
-  { name: 'GET $metadata',            method: 'GET',    path: '/sap/opu/odata/sap/SERVICE/$metadata',         params: {},                                                                                  body: '' },
-  { name: 'GET with $filter',         method: 'GET',    path: '/sap/opu/odata/sap/SERVICE/EntitySet',         params: { '$filter': "Field eq 'VALUE'", '$top': '100' },                                   body: '' },
-  { name: 'GET with $expand',         method: 'GET',    path: '/sap/opu/odata/sap/SERVICE/EntitySet',         params: { '$expand': 'NavProperty', '$top': '10' },                                        body: '' },
-  { name: 'GET with $select',         method: 'GET',    path: '/sap/opu/odata/sap/SERVICE/EntitySet',         params: { '$select': 'Field1,Field2', '$top': '10' },                                      body: '' },
-  { name: 'POST (Create Entity)',     method: 'POST',   path: '/sap/opu/odata/sap/SERVICE/EntitySet',         params: {},    headers: { 'Content-Type': 'application/json' },                            body: '{\n  "Field": "Value"\n}' },
-  { name: 'PATCH (Update Entity)',    method: 'PATCH',  path: "/sap/opu/odata/sap/SERVICE/EntitySet('KEY')",  params: {},    headers: { 'Content-Type': 'application/json', 'If-Match': '*' },           body: '{\n  "Field": "NewValue"\n}' },
-  { name: 'PUT (Replace Entity)',     method: 'PUT',    path: "/sap/opu/odata/sap/SERVICE/EntitySet('KEY')",  params: {},    headers: { 'Content-Type': 'application/json', 'If-Match': '*' },           body: '{\n  "Field": "Value"\n}' },
-  { name: 'DELETE Entity',            method: 'DELETE', path: "/sap/opu/odata/sap/SERVICE/EntitySet('KEY')",  params: {},    headers: { 'If-Match': '*' },                                                body: '' },
-  { name: 'GET Service Root',         method: 'GET',    path: '/sap/opu/odata/sap/SERVICE/',                  params: {},                                                                                  body: '' },
-  { name: 'GET with $count=true',     method: 'GET',    path: '/sap/opu/odata/sap/SERVICE/EntitySet',         params: { '$count': 'true', '$top': '0' },                                                 body: '' },
+  {
+    name: 'GET EntitySet – top 10',
+    method: 'GET',
+    path: '/sap/opu/odata/sap/SERVICE/EntitySet',
+    params: { $top: '10' },
+    body: '',
+  },
+  {
+    name: 'GET by Key',
+    method: 'GET',
+    path: "/sap/opu/odata/sap/SERVICE/EntitySet('KEY')",
+    params: {},
+    body: '',
+  },
+  {
+    name: 'GET $metadata',
+    method: 'GET',
+    path: '/sap/opu/odata/sap/SERVICE/$metadata',
+    params: {},
+    body: '',
+  },
+  {
+    name: 'GET with $filter',
+    method: 'GET',
+    path: '/sap/opu/odata/sap/SERVICE/EntitySet',
+    params: { $filter: "Field eq 'VALUE'", $top: '100' },
+    body: '',
+  },
+  {
+    name: 'GET with $expand',
+    method: 'GET',
+    path: '/sap/opu/odata/sap/SERVICE/EntitySet',
+    params: { $expand: 'NavProperty', $top: '10' },
+    body: '',
+  },
+  {
+    name: 'GET with $select',
+    method: 'GET',
+    path: '/sap/opu/odata/sap/SERVICE/EntitySet',
+    params: { $select: 'Field1,Field2', $top: '10' },
+    body: '',
+  },
+  {
+    name: 'POST (Create Entity)',
+    method: 'POST',
+    path: '/sap/opu/odata/sap/SERVICE/EntitySet',
+    params: {},
+    headers: { 'Content-Type': 'application/json' },
+    body: '{\n  "Field": "Value"\n}',
+  },
+  {
+    name: 'PATCH (Update Entity)',
+    method: 'PATCH',
+    path: "/sap/opu/odata/sap/SERVICE/EntitySet('KEY')",
+    params: {},
+    headers: { 'Content-Type': 'application/json', 'If-Match': '*' },
+    body: '{\n  "Field": "NewValue"\n}',
+  },
+  {
+    name: 'PUT (Replace Entity)',
+    method: 'PUT',
+    path: "/sap/opu/odata/sap/SERVICE/EntitySet('KEY')",
+    params: {},
+    headers: { 'Content-Type': 'application/json', 'If-Match': '*' },
+    body: '{\n  "Field": "Value"\n}',
+  },
+  {
+    name: 'DELETE Entity',
+    method: 'DELETE',
+    path: "/sap/opu/odata/sap/SERVICE/EntitySet('KEY')",
+    params: {},
+    headers: { 'If-Match': '*' },
+    body: '',
+  },
+  {
+    name: 'GET Service Root',
+    method: 'GET',
+    path: '/sap/opu/odata/sap/SERVICE/',
+    params: {},
+    body: '',
+  },
+  {
+    name: 'GET with $count=true',
+    method: 'GET',
+    path: '/sap/opu/odata/sap/SERVICE/EntitySet',
+    params: { $count: 'true', $top: '0' },
+    body: '',
+  },
 ];
 
 function setupTemplates() {
   const popover = document.getElementById('odataTemplatesPopover');
-  const list    = document.getElementById('odataTemplatesList');
+  const list = document.getElementById('odataTemplatesList');
 
   // Render template rows once
   REQUEST_TEMPLATES.forEach((tpl) => {
     const row = document.createElement('div');
     row.className = 'odata-tpl-row';
     row.innerHTML =
-      '<span class="odata-tpl-method odata-load-method-' + tpl.method + '">' + tpl.method + '</span>' +
-      '<span class="odata-tpl-name">' + escapeHtml(tpl.name) + '</span>';
+      '<span class="odata-tpl-method odata-load-method-' +
+      tpl.method +
+      '">' +
+      tpl.method +
+      '</span>' +
+      '<span class="odata-tpl-name">' +
+      escapeHtml(tpl.name) +
+      '</span>';
     row.addEventListener('click', () => {
       applyRequest({
-        method:  tpl.method,
-        path:    tpl.path,
-        params:  tpl.params  || {},
+        method: tpl.method,
+        path: tpl.path,
+        params: tpl.params || {},
         headers: tpl.headers || {},
-        body:    tpl.body    || '',
-        format:  'auto',
+        body: tpl.body || '',
+        format: 'auto',
       });
       popover.classList.add('hidden');
       Toast.success('Template loaded — customise the path before sending');
@@ -1493,15 +1798,21 @@ function setupTemplates() {
 // ── Export / Import saved requests ───────────────────
 
 function exportSaved() {
-  if (storeCache.saved.length === 0) { Toast.info('Nothing to export'); return; }
+  if (storeCache.saved.length === 0) {
+    Toast.info('Nothing to export');
+    return;
+  }
   const json = JSON.stringify({ version: 1, saved: storeCache.saved }, null, 2);
   const blob = new Blob([json], { type: 'application/json' });
-  const url  = URL.createObjectURL(blob);
-  chrome.downloads.download({
-    url,
-    filename: 'odata-requests.json',
-    saveAs: true,
-  }, () => URL.revokeObjectURL(url));
+  const url = URL.createObjectURL(blob);
+  chrome.downloads.download(
+    {
+      url,
+      filename: 'odata-requests.json',
+      saveAs: true,
+    },
+    () => URL.revokeObjectURL(url)
+  );
 }
 
 function setupExportImport() {
@@ -1517,8 +1828,11 @@ function setupExportImport() {
     reader.onload = (ev) => {
       try {
         const data = JSON.parse(ev.target.result);
-        const incoming = Array.isArray(data.saved) ? data.saved : (Array.isArray(data) ? data : null);
-        if (!incoming) { Toast.error('Invalid import file'); return; }
+        const incoming = Array.isArray(data.saved) ? data.saved : Array.isArray(data) ? data : null;
+        if (!incoming) {
+          Toast.error('Invalid import file');
+          return;
+        }
         let added = 0;
         incoming.forEach((entry) => {
           if (!entry?.name || !entry?.request) return;
@@ -1549,7 +1863,7 @@ function scheduleDraftSave() {
 
 async function saveDraft() {
   try {
-    const snap = scrubRequestForStorage(snapshotRequest());
+    const snap = snapshotRequest();
     await chrome.storage.local.set({ [STORAGE_KEYS.ODATA_DRAFT]: snap });
     // Show draft indicator
     const ind = document.getElementById('odataDraftIndicator');
@@ -1558,7 +1872,9 @@ async function saveDraft() {
       clearTimeout(ind._hideTimer);
       ind._hideTimer = setTimeout(() => ind.classList.remove('visible'), 3000);
     }
-  } catch { /* ignore */ }
+  } catch {
+    /* ignore */
+  }
 }
 
 async function loadDraft() {
@@ -1568,13 +1884,17 @@ async function loadDraft() {
     if (!draft || !draft.path) return; // nothing worth restoring
     applyRequest(draft);
     Toast.info('Draft restored', 2500);
-  } catch { /* ignore */ }
+  } catch {
+    /* ignore */
+  }
 }
 
 async function clearDraft() {
   try {
     await chrome.storage.local.remove(STORAGE_KEYS.ODATA_DRAFT);
-  } catch { /* ignore */ }
+  } catch {
+    /* ignore */
+  }
 }
 
 function setupAutosaveDraft() {
@@ -1594,7 +1914,9 @@ async function loadEnvVars() {
       envVars = { __global: {}, ...data };
       if (typeof envVars.__global !== 'object' || !envVars.__global) envVars.__global = {};
     }
-  } catch { /* ignore */ }
+  } catch {
+    /* ignore */
+  }
 }
 
 async function persistEnvVars() {
@@ -1616,7 +1938,7 @@ function varsForSystem(systemUrl) {
 }
 
 function resolveVars(text, systemUrl) {
-  if (text == null || text === '') return text;
+  if (text === null || text === undefined || text === '') return text;
   const vars = varsForSystem(systemUrl);
   return String(text).replace(/\{\{\s*([A-Za-z0-9_\-.]+)\s*\}\}/g, (m, name) =>
     Object.prototype.hasOwnProperty.call(vars, name) ? String(vars[name]) : m
@@ -1625,7 +1947,9 @@ function resolveVars(text, systemUrl) {
 
 function resolveHeaderVars(headers, systemUrl) {
   const out = {};
-  Object.entries(headers).forEach(([k, v]) => { out[k] = resolveVars(v, systemUrl); });
+  Object.entries(headers).forEach(([k, v]) => {
+    out[k] = resolveVars(v, systemUrl);
+  });
   return out;
 }
 
@@ -1645,7 +1969,9 @@ function setupEnvModal() {
   btn.addEventListener('click', openEnvModal);
   document.getElementById('btnCloseEnvModal').addEventListener('click', closeEnvModal);
   document.getElementById('btnODataEnvCancel').addEventListener('click', closeEnvModal);
-  modal.addEventListener('click', (e) => { if (e.target === modal) closeEnvModal(); });
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) closeEnvModal();
+  });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && modal.classList.contains('active')) closeEnvModal();
   });
@@ -1703,11 +2029,11 @@ function openEnvModal() {
   if (Object.keys(envVars.__global || {}).length === 0) addKvRow('odataEnvGlobalList');
 
   switchEnvTab(sys ? 'system' : 'global');
-  modal.classList.add('active');
+  openModal(modal);
 }
 
 function closeEnvModal() {
-  document.getElementById('odataEnvModal').classList.remove('active');
+  closeModal(document.getElementById('odataEnvModal'));
 }
 
 function switchEnvTab(which) {
@@ -1739,51 +2065,17 @@ async function refreshPathSuggestions() {
 
   const serviceRootPath = getServiceRoot();
   if (!serviceRootPath) return;
-  const absolute = base + (serviceRootPath.startsWith('/') ? serviceRootPath : '/' + serviceRootPath);
+  const absolute =
+    base + (serviceRootPath.startsWith('/') ? serviceRootPath : '/' + serviceRootPath);
 
-  let entry = metadataCache.get(absolute);
-  if (!entry) {
-    entry = { entitySets: [], fetchedAt: 0, fetching: false };
-    metadataCache.set(absolute, entry);
-  }
-  // Throttle to once per 5 minutes per service
-  const STALE_MS = 5 * 60 * 1000;
-  if (entry.fetching || (entry.fetchedAt && Date.now() - entry.fetchedAt < STALE_MS)) {
-    updateDatalist(entry.entitySets, serviceRootPath);
-    return;
-  }
-  entry.fetching = true;
+  // Render whatever's already cached immediately, then refresh in the background.
+  updateDatalist(getCachedEntitySetNames(absolute), serviceRootPath);
   try {
-    const res = await chrome.runtime.sendMessage({
-      message: 'ODataRequest',
-      url: absolute + '/$metadata',
-      method: 'GET',
-      headers: { 'Accept': 'application/xml, text/xml, */*' },
-    });
-    if (res?.ok && res.body) {
-      entry.entitySets = parseEntitySets(res.body);
-      entry.fetchedAt = Date.now();
-    }
-  } catch { /* ignore */ }
-  finally {
-    entry.fetching = false;
-  }
-  updateDatalist(entry.entitySets, serviceRootPath);
-}
-
-function parseEntitySets(xmlText) {
-  try {
-    const doc = new DOMParser().parseFromString(xmlText, 'text/xml');
-    if (doc.querySelector('parsererror')) return [];
-    const names = new Set();
-    doc.querySelectorAll('EntitySet').forEach((el) => {
-      const n = el.getAttribute('Name');
-      if (n) names.add(n);
-    });
-    return [...names].sort();
+    await getOrFetchMetadata(absolute);
   } catch {
-    return [];
+    /* ignore — autocomplete is best-effort */
   }
+  updateDatalist(getCachedEntitySetNames(absolute), serviceRootPath);
 }
 
 function updateDatalist(entitySets, serviceRootPath) {
@@ -1824,7 +2116,8 @@ function setupResponseSearch() {
   input.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      if (e.shiftKey) stepSearch(-1); else stepSearch(1);
+      if (e.shiftKey) stepSearch(-1);
+      else stepSearch(1);
     } else if (e.key === 'Escape') {
       input.value = '';
       clearBtn.classList.add('hidden');
@@ -1859,7 +2152,8 @@ function runResponseSearch(query) {
   const nextBtn = document.getElementById('btnODataResSearchNext');
   const prevBtn = document.getElementById('btnODataResSearchPrev');
   if (!q) {
-    nextBtn.disabled = true; prevBtn.disabled = true;
+    nextBtn.disabled = true;
+    prevBtn.disabled = true;
     return;
   }
   const container = document.getElementById('odataResponseBody');
@@ -1909,7 +2203,9 @@ function stepSearch(dir) {
 }
 
 function focusCurrentMatch() {
-  searchMatches.forEach((m, idx) => m.classList.toggle('odata-search-hit-active', idx === searchActiveIndex));
+  searchMatches.forEach((m, idx) =>
+    m.classList.toggle('odata-search-hit-active', idx === searchActiveIndex)
+  );
   const el = searchMatches[searchActiveIndex];
   if (el) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
@@ -1920,7 +2216,7 @@ function updateSearchCount() {
   if (!searchMatches.length) {
     el.textContent = document.getElementById('odataResSearch')?.value ? '0' : '';
   } else {
-    el.textContent = (searchActiveIndex + 1) + ' / ' + searchMatches.length;
+    el.textContent = searchActiveIndex + 1 + ' / ' + searchMatches.length;
   }
 }
 
@@ -1939,9 +2235,15 @@ function setupCopyAs() {
     item.addEventListener('click', () => {
       const kind = item.dataset.copyas;
       const text = buildCopyAs(kind);
-      if (!text) { Toast.error('Nothing to copy yet — send a request first'); return; }
+      if (!text) {
+        Toast.error('Nothing to copy yet — send a request first');
+        return;
+      }
       navigator.clipboard.writeText(text).then(
-        () => Toast.success('Copied as ' + (kind === 'curl' ? 'cURL' : kind === 'fetch' ? 'fetch' : 'PowerShell')),
+        () =>
+          Toast.success(
+            'Copied as ' + (kind === 'curl' ? 'cURL' : kind === 'fetch' ? 'fetch' : 'PowerShell')
+          ),
         () => Toast.error('Clipboard blocked')
       );
       pop.classList.add('hidden');
@@ -1962,9 +2264,10 @@ function buildCopyAs(kind) {
     const accept = acceptHeaderForFormat();
     if (accept) headers['Accept'] = accept;
   }
-  const rawBody = method !== 'GET' && method !== 'DELETE'
-    ? document.getElementById('odataBody').value.trim()
-    : '';
+  const rawBody =
+    method !== 'GET' && method !== 'DELETE'
+      ? document.getElementById('odataBody').value.trim()
+      : '';
   const body = rawBody ? resolveVars(rawBody, sysUrl) : '';
 
   if (kind === 'curl') {
@@ -1979,17 +2282,34 @@ function buildCopyAs(kind) {
   if (kind === 'fetch') {
     const init = { method, headers, credentials: 'include' };
     if (body) init.body = body;
-    return 'fetch(' + JSON.stringify(url) + ', ' + JSON.stringify(init, null, 2) + ')\n' +
-      '  .then(r => r.text())\n  .then(console.log);';
+    return (
+      'fetch(' +
+      JSON.stringify(url) +
+      ', ' +
+      JSON.stringify(init, null, 2) +
+      ')\n' +
+      '  .then(r => r.text())\n  .then(console.log);'
+    );
   }
   if (kind === 'powershell') {
     const lines = ['$headers = @{'];
     Object.entries(headers).forEach(([k, v]) => {
-      lines.push('  \'' + psSingleQuote(k) + '\' = \'' + psSingleQuote(v) + '\'');
+      lines.push("  '" + psSingleQuote(k) + "' = '" + psSingleQuote(v) + "'");
     });
     lines.push('}');
-    let cmd = 'Invoke-RestMethod -Uri \'' + psSingleQuote(url) + '\' -Method ' + method + ' -Headers $headers';
-    if (body) cmd += ' -Body \'' + psSingleQuote(body) + '\' -ContentType \'' + (headers['Content-Type'] || 'application/json') + '\'';
+    let cmd =
+      "Invoke-RestMethod -Uri '" +
+      psSingleQuote(url) +
+      "' -Method " +
+      method +
+      ' -Headers $headers';
+    if (body)
+      cmd +=
+        " -Body '" +
+        psSingleQuote(body) +
+        "' -ContentType '" +
+        (headers['Content-Type'] || 'application/json') +
+        "'";
     lines.push(cmd);
     return lines.join('\n');
   }
@@ -2021,16 +2341,15 @@ function setupImportModal() {
     detectedEl.className = 'odata-import-detected';
     previewEl.textContent = '';
     applyBtn.disabled = true;
-    modal.classList.add('active');
+    openModal(modal);
     setTimeout(() => input.focus(), 30);
   });
 
-  const close = () => modal.classList.remove('active');
+  const close = () => closeModal(modal);
   document.getElementById('btnCloseImportModal').addEventListener('click', close);
   document.getElementById('btnODataImportCancel').addEventListener('click', close);
-  modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && modal.classList.contains('active')) close();
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) close();
   });
 
   let tmr;
@@ -2041,7 +2360,9 @@ function setupImportModal() {
       if (!parsed) {
         detectedEl.textContent = '';
         detectedEl.className = 'odata-import-detected';
-        previewEl.textContent = input.value.trim() ? 'Could not detect a supported request format.' : '';
+        previewEl.textContent = input.value.trim()
+          ? 'Could not detect a supported request format.'
+          : '';
         applyBtn.disabled = true;
         return;
       }
@@ -2060,9 +2381,17 @@ function setupImportModal() {
         displayPath = parsed.path || '(no path)';
       }
       previewEl.textContent =
-        parsed.method + ' ' + displayPath +
-        ' · ' + paramCount + ' param' + (paramCount === 1 ? '' : 's') +
-        ' · ' + hdrCount + ' header' + (hdrCount === 1 ? '' : 's') +
+        parsed.method +
+        ' ' +
+        displayPath +
+        ' · ' +
+        paramCount +
+        ' param' +
+        (paramCount === 1 ? '' : 's') +
+        ' · ' +
+        hdrCount +
+        ' header' +
+        (hdrCount === 1 ? '' : 's') +
         (parsed.body ? ' · body ' + parsed.body.length + ' chars' : '') +
         (parsed._origin ? ' · origin ' + parsed._origin : '');
       applyBtn.disabled = false;
@@ -2071,7 +2400,10 @@ function setupImportModal() {
 
   applyBtn.addEventListener('click', () => {
     const parsed = parseRequestText(input.value);
-    if (!parsed) { Toast.error('Nothing to import'); return; }
+    if (!parsed) {
+      Toast.error('Nothing to import');
+      return;
+    }
     const replace = document.getElementById('odataImportReplace').checked;
     applyParsedRequest(parsed, replace);
     close();
@@ -2107,7 +2439,10 @@ function applyParsedRequest(parsed, replace) {
   scheduleDraftSave();
   if (prefixed.prepended) {
     if (prefixed.placeholder) {
-      Toast.warning('Prepended ' + prefixed.serviceRoot + '/ — replace "SERVICE" with your service name', 6000);
+      Toast.warning(
+        'Prepended ' + prefixed.serviceRoot + '/ — replace "SERVICE" with your service name',
+        6000
+      );
     } else {
       Toast.info('Prepended service root: ' + prefixed.serviceRoot, 4500);
     }
@@ -2129,7 +2464,8 @@ function maybePrependServiceRoot(importedPath) {
   const stripped = importedPath.replace(/^\//, '');
   // Bare entity / function import: an identifier optionally followed by (...)
   // possibly with trailing navigation segments, e.g. Entity('k')/Nav, Entity/$count
-  const bareEntity = /^[A-Za-z_$][\w$]*(?:\([^)]*\))?(?:\/[A-Za-z_$][\w$]*(?:\([^)]*\))?)*(?:\/\$[A-Za-z]+)?$/;
+  const bareEntity =
+    /^[A-Za-z_$][\w$]*(?:\([^)]*\))?(?:\/[A-Za-z_$][\w$]*(?:\([^)]*\))?)*(?:\/\$[A-Za-z]+)?$/;
   if (!bareEntity.test(stripped)) return result;
 
   // 1. Try to lift the service root from the current path field.
@@ -2139,7 +2475,12 @@ function maybePrependServiceRoot(importedPath) {
     const m = noQuery.match(/^(.*\/sap\/opu\/odata\/[^/]+\/[^/]+)(\/.*)?$/);
     if (m) {
       const root = m[1].replace(/\/$/, '');
-      return { path: root + '/' + stripped, prepended: true, serviceRoot: root, placeholder: false };
+      return {
+        path: root + '/' + stripped,
+        prepended: true,
+        serviceRoot: root,
+        placeholder: false,
+      };
     }
   }
 
@@ -2196,7 +2537,10 @@ function parseRawHttp(text) {
   let i = 0;
   for (; i < lines.length; i++) {
     const ln = lines[i];
-    if (!ln.trim()) { i++; break; }
+    if (!ln.trim()) {
+      i++;
+      break;
+    }
     const c = ln.indexOf(':');
     if (c > 0) headers[ln.slice(0, c).trim()] = ln.slice(c + 1).trim();
   }
@@ -2208,7 +2552,10 @@ function splitPathAndQuery(target) {
   let path = target;
   let query = '';
   const q = target.indexOf('?');
-  if (q !== -1) { path = target.slice(0, q); query = target.slice(q + 1); }
+  if (q !== -1) {
+    path = target.slice(0, q);
+    query = target.slice(q + 1);
+  }
 
   let origin = null;
   try {
@@ -2217,7 +2564,9 @@ function splitPathAndQuery(target) {
       origin = u.origin;
       path = u.pathname;
     }
-  } catch { /* ignore */ }
+  } catch {
+    /* ignore */
+  }
   if (path && !path.startsWith('/')) path = '/' + path;
 
   const params = {};
@@ -2228,8 +2577,16 @@ function splitPathAndQuery(target) {
       const rawK = eq === -1 ? pair : pair.slice(0, eq);
       const rawV = eq === -1 ? '' : pair.slice(eq + 1);
       let k, v;
-      try { k = decodeURIComponent(rawK.replace(/\+/g, ' ')); } catch { k = rawK; }
-      try { v = decodeURIComponent(rawV.replace(/\+/g, ' ')); } catch { v = rawV; }
+      try {
+        k = decodeURIComponent(rawK.replace(/\+/g, ' '));
+      } catch {
+        k = rawK;
+      }
+      try {
+        v = decodeURIComponent(rawV.replace(/\+/g, ' '));
+      } catch {
+        v = rawV;
+      }
       params[k] = v;
     });
   }
@@ -2248,8 +2605,14 @@ function parseCurl(text) {
   for (let i = 1; i < tokens.length; i++) {
     const t = tokens[i];
     // Support short form grouped like -XPOST or --data-raw=...
-    if (t === '-X' || t === '--request') { method = (tokens[++i] || 'GET').toUpperCase(); continue; }
-    if (/^-X[A-Z]/.test(t)) { method = t.slice(2).toUpperCase(); continue; }
+    if (t === '-X' || t === '--request') {
+      method = (tokens[++i] || 'GET').toUpperCase();
+      continue;
+    }
+    if (/^-X[A-Z]/.test(t)) {
+      method = t.slice(2).toUpperCase();
+      continue;
+    }
 
     if (t === '-H' || t === '--header') {
       const h = tokens[++i] || '';
@@ -2258,7 +2621,13 @@ function parseCurl(text) {
       continue;
     }
 
-    if (t === '-d' || t === '--data' || t === '--data-raw' || t === '--data-binary' || t === '--data-ascii') {
+    if (
+      t === '-d' ||
+      t === '--data' ||
+      t === '--data-raw' ||
+      t === '--data-binary' ||
+      t === '--data-ascii'
+    ) {
       body += (body ? '&' : '') + (tokens[++i] || '');
       continue;
     }
@@ -2268,19 +2637,44 @@ function parseCurl(text) {
     }
 
     // Flags we ignore but whose next token is a value
-    if (t === '-u' || t === '--user' || t === '-e' || t === '--referer' || t === '-A' || t === '--user-agent' ||
-        t === '--url' || t === '--compressed-ssh' || t === '-b' || t === '--cookie' || t === '-o' || t === '--output') {
-      if (t === '--url') { url = tokens[++i] || url; continue; }
+    if (
+      t === '-u' ||
+      t === '--user' ||
+      t === '-e' ||
+      t === '--referer' ||
+      t === '-A' ||
+      t === '--user-agent' ||
+      t === '--url' ||
+      t === '--compressed-ssh' ||
+      t === '-b' ||
+      t === '--cookie' ||
+      t === '-o' ||
+      t === '--output'
+    ) {
+      if (t === '--url') {
+        url = tokens[++i] || url;
+        continue;
+      }
       i++;
       continue;
     }
     // Single-char boolean flags we skip
-    if (/^-[a-zA-Z]$/.test(t) || t === '--compressed' || t === '--location' || t === '-L' || t === '-k' || t === '--insecure') {
+    if (
+      /^-[a-zA-Z]$/.test(t) ||
+      t === '--compressed' ||
+      t === '--location' ||
+      t === '-L' ||
+      t === '-k' ||
+      t === '--insecure'
+    ) {
       continue;
     }
 
     // First non-flag positional is the URL
-    if (!url && !t.startsWith('-')) { url = t; continue; }
+    if (!url && !t.startsWith('-')) {
+      url = t;
+      continue;
+    }
   }
 
   if (!url) return null;
@@ -2298,32 +2692,83 @@ function tokenizeCurl(text) {
   let inSingle = false;
   let inDouble = false;
   let has = false;
-  const push = () => { if (has) { tokens.push(cur); cur = ''; has = false; } };
+  const push = () => {
+    if (has) {
+      tokens.push(cur);
+      cur = '';
+      has = false;
+    }
+  };
   while (i < text.length) {
     const ch = text[i];
     if (inSingle) {
-      if (ch === "'") { inSingle = false; i++; continue; }
-      cur += ch; has = true; i++; continue;
+      if (ch === "'") {
+        inSingle = false;
+        i++;
+        continue;
+      }
+      cur += ch;
+      has = true;
+      i++;
+      continue;
     }
     if (inDouble) {
       if (ch === '\\' && i + 1 < text.length) {
         const nx = text[i + 1];
-        if (nx === '"' || nx === '\\' || nx === '$' || nx === '`') { cur += nx; i += 2; continue; }
-        cur += ch; i++; continue;
+        if (nx === '"' || nx === '\\' || nx === '$' || nx === '`') {
+          cur += nx;
+          i += 2;
+          continue;
+        }
+        cur += ch;
+        i++;
+        continue;
       }
-      if (ch === '"') { inDouble = false; i++; continue; }
-      cur += ch; has = true; i++; continue;
+      if (ch === '"') {
+        inDouble = false;
+        i++;
+        continue;
+      }
+      cur += ch;
+      has = true;
+      i++;
+      continue;
     }
-    if (ch === "'") { inSingle = true; has = true; i++; continue; }
-    if (ch === '"') { inDouble = true; has = true; i++; continue; }
+    if (ch === "'") {
+      inSingle = true;
+      has = true;
+      i++;
+      continue;
+    }
+    if (ch === '"') {
+      inDouble = true;
+      has = true;
+      i++;
+      continue;
+    }
     if (ch === '\\') {
       const nx = text[i + 1];
-      if (nx === '\n' || nx === '\r') { i += 2; continue; } // line continuation
-      if (nx !== undefined) { cur += nx; has = true; i += 2; continue; }
-      i++; continue;
+      if (nx === '\n' || nx === '\r') {
+        i += 2;
+        continue;
+      } // line continuation
+      if (nx !== undefined) {
+        cur += nx;
+        has = true;
+        i += 2;
+        continue;
+      }
+      i++;
+      continue;
     }
-    if (ch === ' ' || ch === '\t' || ch === '\n' || ch === '\r') { push(); i++; continue; }
-    cur += ch; has = true; i++;
+    if (ch === ' ' || ch === '\t' || ch === '\n' || ch === '\r') {
+      push();
+      i++;
+      continue;
+    }
+    cur += ch;
+    has = true;
+    i++;
   }
   push();
   return tokens;
@@ -2352,7 +2797,10 @@ function setupPrettifyBody() {
   btn.addEventListener('click', () => {
     const textarea = document.getElementById('odataBody');
     const raw = textarea.value.trim();
-    if (!raw) { Toast.info('Body is empty'); return; }
+    if (!raw) {
+      Toast.info('Body is empty');
+      return;
+    }
 
     // Try JSON first
     try {
@@ -2362,7 +2810,9 @@ function setupPrettifyBody() {
       scheduleDraftSave();
       Toast.success('Formatted as JSON');
       return;
-    } catch { /* not JSON */ }
+    } catch {
+      /* not JSON */
+    }
 
     // Try XML
     if (raw.startsWith('<')) {
@@ -2373,7 +2823,9 @@ function setupPrettifyBody() {
         scheduleDraftSave();
         Toast.success('Formatted as XML');
         return;
-      } catch { /* not valid XML */ }
+      } catch {
+        /* not valid XML */
+      }
     }
 
     Toast.error('Body is not valid JSON or XML');
@@ -2390,7 +2842,9 @@ function setupAuthTab() {
 
   document.querySelectorAll('.odata-auth-type-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('.odata-auth-type-btn').forEach((b) => b.classList.remove('active'));
+      document
+        .querySelectorAll('.odata-auth-type-btn')
+        .forEach((b) => b.classList.remove('active'));
       btn.classList.add('active');
       switchAuthSection(btn.dataset.auth);
       updateTabBadges();
@@ -2419,8 +2873,13 @@ function setupAuthTab() {
   });
 
   // Auto-save draft on auth field changes
-  ['odataAuthBasicUser', 'odataAuthBearerToken',
-   'odataAuthOAuthTokenUrl', 'odataAuthOAuthClientId', 'odataAuthOAuthScope'].forEach((id) => {
+  [
+    'odataAuthBasicUser',
+    'odataAuthBearerToken',
+    'odataAuthOAuthTokenUrl',
+    'odataAuthOAuthClientId',
+    'odataAuthOAuthScope',
+  ].forEach((id) => {
     document.getElementById(id)?.addEventListener('input', scheduleDraftSave);
   });
 }
@@ -2444,7 +2903,12 @@ function populateSavedUsersDropdown() {
 }
 
 function switchAuthSection(type) {
-  const sections = { none: 'odataAuthNone', basic: 'odataAuthBasic', bearer: 'odataAuthBearer', oauth2: 'odataAuthOAuth2' };
+  const sections = {
+    none: 'odataAuthNone',
+    basic: 'odataAuthBasic',
+    bearer: 'odataAuthBearer',
+    oauth2: 'odataAuthOAuth2',
+  };
   Object.entries(sections).forEach(([key, id]) => {
     document.getElementById(id)?.classList.toggle('hidden', key !== type);
   });
@@ -2458,7 +2922,10 @@ function getActiveAuthType() {
 function applyBasicAuth() {
   const user = document.getElementById('odataAuthBasicUser').value.trim();
   const pass = document.getElementById('odataAuthBasicPass').value;
-  if (!user) { Toast.error('Enter a username'); return; }
+  if (!user) {
+    Toast.error('Enter a username');
+    return;
+  }
   // Use TextEncoder-safe base64 to handle non-ASCII credentials
   const encoded = btoa(unescape(encodeURIComponent(user + ':' + pass)));
   upsertHeaderRow('Authorization', 'Basic ' + encoded);
@@ -2467,7 +2934,10 @@ function applyBasicAuth() {
 
 function applyBearerAuth() {
   const token = document.getElementById('odataAuthBearerToken').value.trim();
-  if (!token) { Toast.error('Enter a token'); return; }
+  if (!token) {
+    Toast.error('Enter a token');
+    return;
+  }
   upsertHeaderRow('Authorization', 'Bearer ' + token);
   Toast.success('Bearer token applied to Headers');
 }
@@ -2475,15 +2945,21 @@ function applyBearerAuth() {
 async function fetchOAuth2Token() {
   const tokenUrl = document.getElementById('odataAuthOAuthTokenUrl').value.trim();
   const clientId = document.getElementById('odataAuthOAuthClientId').value.trim();
-  const secret   = document.getElementById('odataAuthOAuthSecret').value.trim();
-  const scope    = document.getElementById('odataAuthOAuthScope').value.trim();
+  const secret = document.getElementById('odataAuthOAuthSecret').value.trim();
+  const scope = document.getElementById('odataAuthOAuthScope').value.trim();
 
-  if (!tokenUrl) { Toast.error('Enter the Token URL'); return; }
-  if (!clientId) { Toast.error('Enter a Client ID'); return; }
+  if (!tokenUrl) {
+    Toast.error('Enter the Token URL');
+    return;
+  }
+  if (!clientId) {
+    Toast.error('Enter a Client ID');
+    return;
+  }
 
-  const statusEl  = document.getElementById('odataAuthOAuthStatus');
-  const fetchBtn  = document.getElementById('btnODataAuthFetchToken');
-  const applyBtn  = document.getElementById('btnODataAuthApplyOAuth2');
+  const statusEl = document.getElementById('odataAuthOAuthStatus');
+  const fetchBtn = document.getElementById('btnODataAuthFetchToken');
+  const applyBtn = document.getElementById('btnODataAuthApplyOAuth2');
 
   statusEl.textContent = 'Fetching token…';
   statusEl.className = 'odata-auth-oauth-status odata-auth-oauth-pending';
@@ -2492,9 +2968,12 @@ async function fetchOAuth2Token() {
   oauthFetchedToken = null;
   applyBtn.disabled = true;
 
-  let formBody = 'grant_type=client_credentials'
-    + '&client_id=' + encodeURIComponent(clientId)
-    + '&client_secret=' + encodeURIComponent(secret);
+  let formBody =
+    'grant_type=client_credentials' +
+    '&client_id=' +
+    encodeURIComponent(clientId) +
+    '&client_secret=' +
+    encodeURIComponent(secret);
   if (scope) formBody += '&scope=' + encodeURIComponent(scope);
 
   try {
@@ -2502,18 +2981,25 @@ async function fetchOAuth2Token() {
       message: 'ODataRequest',
       url: tokenUrl,
       method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'Accept': 'application/json' },
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
       body: formBody,
     });
 
     if (!response?.ok) {
-      statusEl.textContent = 'Failed: ' + (response?.status || 'no response') + (response?.statusText ? ' ' + response.statusText : '');
+      statusEl.textContent =
+        'Failed: ' +
+        (response?.status || 'no response') +
+        (response?.statusText ? ' ' + response.statusText : '');
       statusEl.className = 'odata-auth-oauth-status odata-auth-oauth-error';
       return;
     }
 
     let data;
-    try { data = JSON.parse(response.body); } catch { data = {}; }
+    try {
+      data = JSON.parse(response.body);
+    } catch {
+      data = {};
+    }
     const token = data.access_token;
     if (!token) {
       statusEl.textContent = 'No access_token in response';
@@ -2522,7 +3008,7 @@ async function fetchOAuth2Token() {
     }
 
     oauthFetchedToken = token;
-    const expiry    = data.expires_in ? ' · expires in ' + data.expires_in + 's' : '';
+    const expiry = data.expires_in ? ' · expires in ' + data.expires_in + 's' : '';
     const tokenType = data.token_type || 'Bearer';
     statusEl.textContent = 'Token fetched (' + tokenType + expiry + ')';
     statusEl.className = 'odata-auth-oauth-status odata-auth-oauth-ok';
@@ -2536,7 +3022,10 @@ async function fetchOAuth2Token() {
 }
 
 function applyOAuth2Auth() {
-  if (!oauthFetchedToken) { Toast.error('Fetch a token first'); return; }
+  if (!oauthFetchedToken) {
+    Toast.error('Fetch a token first');
+    return;
+  }
   upsertHeaderRow('Authorization', 'Bearer ' + oauthFetchedToken);
   Toast.success('OAuth2 token applied to Headers');
 }
@@ -2544,12 +3033,12 @@ function applyOAuth2Auth() {
 function snapshotAuthState() {
   // Never persist passwords, secrets, or tokens
   return {
-    authType:          getActiveAuthType(),
-    authBasicUser:     document.getElementById('odataAuthBasicUser')?.value  || '',
-    authBearerHint:    document.getElementById('odataAuthBearerToken')?.value ? '(token set)' : '',
+    authType: getActiveAuthType(),
+    authBasicUser: document.getElementById('odataAuthBasicUser')?.value || '',
+    authBearerHint: document.getElementById('odataAuthBearerToken')?.value ? '(token set)' : '',
     authOAuthTokenUrl: document.getElementById('odataAuthOAuthTokenUrl')?.value || '',
     authOAuthClientId: document.getElementById('odataAuthOAuthClientId')?.value || '',
-    authOAuthScope:    document.getElementById('odataAuthOAuthScope')?.value   || '',
+    authOAuthScope: document.getElementById('odataAuthOAuthScope')?.value || '',
   };
 }
 
@@ -2560,46 +3049,61 @@ function restoreAuthState(snap) {
     b.classList.toggle('active', b.dataset.auth === type);
   });
   switchAuthSection(type);
-  if (snap.authBasicUser)     document.getElementById('odataAuthBasicUser').value     = snap.authBasicUser;
-  if (snap.authOAuthTokenUrl) document.getElementById('odataAuthOAuthTokenUrl').value = snap.authOAuthTokenUrl;
-  if (snap.authOAuthClientId) document.getElementById('odataAuthOAuthClientId').value = snap.authOAuthClientId;
-  if (snap.authOAuthScope)    document.getElementById('odataAuthOAuthScope').value     = snap.authOAuthScope;
+  if (snap.authBasicUser) document.getElementById('odataAuthBasicUser').value = snap.authBasicUser;
+  if (snap.authOAuthTokenUrl)
+    document.getElementById('odataAuthOAuthTokenUrl').value = snap.authOAuthTokenUrl;
+  if (snap.authOAuthClientId)
+    document.getElementById('odataAuthOAuthClientId').value = snap.authOAuthClientId;
+  if (snap.authOAuthScope)
+    document.getElementById('odataAuthOAuthScope').value = snap.authOAuthScope;
   // Passwords/tokens are never persisted, so no restore needed for those fields
   updateTabBadges();
 }
 
 function clearAuthState() {
-  document.querySelectorAll('.odata-auth-type-btn').forEach((b) => b.classList.toggle('active', b.dataset.auth === 'none'));
+  document
+    .querySelectorAll('.odata-auth-type-btn')
+    .forEach((b) => b.classList.toggle('active', b.dataset.auth === 'none'));
   switchAuthSection('none');
-  ['odataAuthBasicUser', 'odataAuthBasicPass', 'odataAuthBearerToken',
-   'odataAuthOAuthTokenUrl', 'odataAuthOAuthClientId', 'odataAuthOAuthSecret', 'odataAuthOAuthScope'].forEach((id) => {
+  [
+    'odataAuthBasicUser',
+    'odataAuthBasicPass',
+    'odataAuthBearerToken',
+    'odataAuthOAuthTokenUrl',
+    'odataAuthOAuthClientId',
+    'odataAuthOAuthSecret',
+    'odataAuthOAuthScope',
+  ].forEach((id) => {
     const el = document.getElementById(id);
     if (el) el.value = '';
   });
   oauthFetchedToken = null;
   const statusEl = document.getElementById('odataAuthOAuthStatus');
-  if (statusEl) { statusEl.textContent = ''; statusEl.classList.add('hidden'); }
+  if (statusEl) {
+    statusEl.textContent = '';
+    statusEl.classList.add('hidden');
+  }
   document.getElementById('btnODataAuthApplyOAuth2')?.setAttribute('disabled', '');
 }
 
 // ── $filter Builder ────────────────────────────────────
 
 const FILTER_OPERATORS = [
-  { value: 'eq',          label: 'eq  — equals' },
-  { value: 'ne',          label: 'ne  — not equals' },
-  { value: 'gt',          label: 'gt  — greater than' },
-  { value: 'ge',          label: 'ge  — ≥' },
-  { value: 'lt',          label: 'lt  — less than' },
-  { value: 'le',          label: 'le  — ≤' },
-  { value: 'startswith',  label: 'startswith()' },
-  { value: 'endswith',    label: 'endswith()' },
-  { value: 'contains',    label: 'contains()' },
+  { value: 'eq', label: 'eq  — equals' },
+  { value: 'ne', label: 'ne  — not equals' },
+  { value: 'gt', label: 'gt  — greater than' },
+  { value: 'ge', label: 'ge  — ≥' },
+  { value: 'lt', label: 'lt  — less than' },
+  { value: 'le', label: 'le  — ≤' },
+  { value: 'startswith', label: 'startswith()' },
+  { value: 'endswith', label: 'endswith()' },
+  { value: 'contains', label: 'contains()' },
   { value: 'substringof', label: 'substringof()' },
 ];
 
 function setupFilterBuilder() {
   const builderEl = document.getElementById('odataFilterBuilder');
-  const openBtn   = document.getElementById('btnODataFilterBuilder');
+  const openBtn = document.getElementById('btnODataFilterBuilder');
   if (!builderEl || !openBtn) return;
 
   openBtn.addEventListener('click', () => {
@@ -2619,7 +3123,10 @@ function setupFilterBuilder() {
 
   document.getElementById('btnFilterBuilderApply').addEventListener('click', () => {
     const filter = buildFilterExpression();
-    if (!filter) { Toast.error('Add at least one complete condition'); return; }
+    if (!filter) {
+      Toast.error('Add at least one complete condition');
+      return;
+    }
     const filterInput = document.querySelector('[data-query="$filter"]');
     if (filterInput) filterInput.value = filter;
     builderEl.classList.add('hidden');
@@ -2630,27 +3137,32 @@ function setupFilterBuilder() {
 
 function addFilterRow() {
   const rows = document.getElementById('odataFilterRows');
-  const idx  = rows.children.length;
-  const row  = document.createElement('div');
+  const idx = rows.children.length;
+  const row = document.createElement('div');
   row.className = 'odata-filter-row';
 
-  const connectorHtml = idx === 0
-    ? '<span class="odata-filter-where">WHERE</span>'
-    : '<select class="odata-filter-connector">'
-      + '<option value="and">AND</option><option value="or">OR</option>'
-      + '</select>';
+  const connectorHtml =
+    idx === 0
+      ? '<span class="odata-filter-where">WHERE</span>'
+      : '<select class="odata-filter-connector">' +
+        '<option value="and">AND</option><option value="or">OR</option>' +
+        '</select>';
 
-  const opOptions = FILTER_OPERATORS.map((o) =>
-    '<option value="' + o.value + '">' + escapeHtml(o.label) + '</option>'
+  const opOptions = FILTER_OPERATORS.map(
+    (o) => '<option value="' + o.value + '">' + escapeHtml(o.label) + '</option>'
   ).join('');
 
   row.innerHTML =
-    '<div class="odata-filter-row-conn">' + connectorHtml + '</div>'
-    + '<input type="text" class="odata-filter-field" placeholder="Field" autocomplete="off" spellcheck="false" />'
-    + '<select class="odata-filter-op">' + opOptions + '</select>'
-    + '<input type="text" class="odata-filter-value" placeholder="Value" autocomplete="off" spellcheck="false" />'
-    + '<button type="button" class="btn btn-ghost btn-sm odata-filter-row-rm" title="Remove">'
-    + '<i class="fa-solid fa-xmark"></i></button>';
+    '<div class="odata-filter-row-conn">' +
+    connectorHtml +
+    '</div>' +
+    '<input type="text" class="odata-filter-field" placeholder="Field" autocomplete="off" spellcheck="false" />' +
+    '<select class="odata-filter-op">' +
+    opOptions +
+    '</select>' +
+    '<input type="text" class="odata-filter-value" placeholder="Value" autocomplete="off" spellcheck="false" />' +
+    '<button type="button" class="btn btn-ghost btn-sm odata-filter-row-rm" title="Remove">' +
+    '<i class="fa-solid fa-xmark"></i></button>';
 
   row.querySelector('.odata-filter-row-rm').addEventListener('click', () => {
     row.remove();
@@ -2668,32 +3180,38 @@ function renumberFilterRows() {
     if (idx === 0) {
       connEl.innerHTML = '<span class="odata-filter-where">WHERE</span>';
     } else if (!connEl.querySelector('select')) {
-      connEl.innerHTML = '<select class="odata-filter-connector">'
-        + '<option value="and">AND</option><option value="or">OR</option>'
-        + '</select>';
+      connEl.innerHTML =
+        '<select class="odata-filter-connector">' +
+        '<option value="and">AND</option><option value="or">OR</option>' +
+        '</select>';
     }
   });
 }
 
 function buildFilterExpression() {
-  const rows  = Array.from(document.getElementById('odataFilterRows').children);
+  const rows = Array.from(document.getElementById('odataFilterRows').children);
   const parts = [];
   for (const row of rows) {
     const field = row.querySelector('.odata-filter-field').value.trim();
-    const op    = row.querySelector('.odata-filter-op').value;
+    const op = row.querySelector('.odata-filter-op').value;
     const value = row.querySelector('.odata-filter-value').value.trim();
     if (!field || !value) continue;
 
-    const isFn        = ['startswith', 'endswith', 'contains', 'substringof'].includes(op);
-    const needsQuote  = !/^-?\d+(?:\.\d+)?$/.test(value)
-                     && !/^(true|false|null)$/i.test(value)
-                     && !/^(guid|datetime|datetimeoffset)'/.test(value);
-    const quotedVal   = needsQuote ? "'" + value.replace(/'/g, "''") + "'" : value;
+    const isFn = ['startswith', 'endswith', 'contains', 'substringof'].includes(op);
+    const needsQuote =
+      !/^-?\d+(?:\.\d+)?$/.test(value) &&
+      !/^(true|false|null)$/i.test(value) &&
+      !/^(guid|datetime|datetimeoffset)'/.test(value);
+    const quotedVal = needsQuote ? "'" + value.replace(/'/g, "''") + "'" : value;
 
     let expr;
-    if (op === 'substringof') { expr = 'substringof(' + quotedVal + ',' + field + ')'; }
-    else if (isFn)            { expr = op + '(' + field + ',' + quotedVal + ')'; }
-    else                      { expr = field + ' ' + op + ' ' + quotedVal; }
+    if (op === 'substringof') {
+      expr = 'substringof(' + quotedVal + ',' + field + ')';
+    } else if (isFn) {
+      expr = op + '(' + field + ',' + quotedVal + ')';
+    } else {
+      expr = field + ' ' + op + ' ' + quotedVal;
+    }
 
     if (parts.length > 0) {
       const connector = row.querySelector('.odata-filter-connector')?.value || 'and';

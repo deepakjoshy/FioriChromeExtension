@@ -13,7 +13,13 @@
       "Bash(npm test *)",
       "Bash(npx --no-install eslint script/odatatester.js service-worker.js script/constants.js)",
       "Bash(npx --no-install eslint script/odatatester.js)",
-      "Bash(npx --no-install eslint script/odatatester.js index.html)"
+      "Bash(npx --no-install eslint script/odatatester.js index.html)",
+      "Bash(npx jest *)",
+      "Bash(git stash *)",
+      "Bash(node --check script/odata/metadata-parser.js)",
+      "Bash(node --check script/odata/metadata-cache.js)",
+      "Bash(node --check script/odata/url-composer.js)",
+      "Bash(node --check script/odata/entity-navigator.js)"
     ]
   }
 }

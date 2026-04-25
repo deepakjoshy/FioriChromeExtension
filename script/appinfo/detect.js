@@ -4,7 +4,6 @@
  * candidates for api.lookupAppIdFromCandidates.
  */
 
-
 export function findDirectAppId(...values) {
   for (const value of values) {
     if (!value) continue;

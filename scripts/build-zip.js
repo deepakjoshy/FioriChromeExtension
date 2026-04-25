@@ -57,7 +57,11 @@ include.forEach(function (entry) {
   }
   const stat = fs.statSync(fullPath);
   if (stat.isDirectory()) {
-    archive.directory(fullPath, entry);
+    archive.directory(fullPath, entry, (data) => {
+      // Exclude test directories and files from the extension package
+      if (data.name.includes('__tests__')) return false;
+      return data;
+    });
   } else {
     archive.file(fullPath, { name: entry });
   }

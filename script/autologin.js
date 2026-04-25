@@ -27,6 +27,10 @@ export const AutoLoginModule = {
   },
 };
 
+function emitAutoLoginSettingsUpdated() {
+  document.dispatchEvent(new CustomEvent('autologin:settings-updated'));
+}
+
 export function initAutoLogin() {
   refreshAutoLogin();
 
@@ -271,6 +275,7 @@ export async function refreshAutoLogin() {
       Logger.error('Default settings fetch failed', error);
     }
     updateAutoLoginButtonState();
+    emitAutoLoginSettingsUpdated();
     return;
   }
 
@@ -283,10 +288,12 @@ export async function refreshAutoLogin() {
     Logger.info('Settings loaded successfully', {
       systemCount: localusersettings.system.length,
     });
+    emitAutoLoginSettingsUpdated();
   } catch {
     Toast.error('Failed to decrypt settings. Please re-upload your settings file.');
     Logger.error('Settings decryption failed');
     chrome.storage.local.remove(STORAGE_KEYS.SETTINGS);
+    emitAutoLoginSettingsUpdated();
   }
 }
 

@@ -9,8 +9,13 @@ import { Logger } from './logger.js';
 import { AutoLoginModule } from './autologin.js';
 
 const PING_TIMEOUT_MS = 8000;
+let isInitialized = false;
+let didInitialAutoCheck = false;
 
 export function initSystemHealth() {
+  if (isInitialized) return;
+  isInitialized = true;
+
   const tabBtn = document.getElementById('tab-health-btn');
   const checkAllBtn = document.getElementById('btnCheckAllHealth');
   const listEl = document.getElementById('healthSystemsList');
@@ -29,6 +34,23 @@ export function initSystemHealth() {
     const index = parseInt(btn.dataset.index, 10);
     if (!Number.isNaN(index)) checkSystem(index);
   });
+
+  // Initial paint on popup load; run check immediately when systems exist.
+  renderHealthList();
+  maybeRunInitialCheck();
+
+  // AutoLogin data is async; refresh health when settings finish loading.
+  document.addEventListener('autologin:settings-updated', () => {
+    renderHealthList();
+    maybeRunInitialCheck();
+  });
+}
+
+function maybeRunInitialCheck() {
+  if (didInitialAutoCheck) return;
+  if (getSystems().length === 0) return;
+  didInitialAutoCheck = true;
+  runCheckAll();
 }
 
 function getSystems() {
@@ -143,9 +165,6 @@ async function checkSystem(index) {
     } else {
       const reason = response && response.error ? response.error : 'Unreachable';
       setRowStatus(index, 'down', reason === 'timeout' ? 'Timeout' : 'Down');
-      Logger.warn(
-        'System unreachable: ' + (sys.sys_id || 'unknown') + ' [' + sys.url + '] → ' + reason
-      );
     }
   } catch (err) {
     setRowStatus(index, 'down', 'Error');

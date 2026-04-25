@@ -7,7 +7,6 @@
 import { esc } from './appinfo/html-utils.js';
 import { Toast } from './notification.js';
 
-let paramCounter = 0;
 let lastParsed = null;
 
 export function initIntentBuilder() {
@@ -20,12 +19,18 @@ export function initIntentBuilder() {
   document.getElementById('btnIntentDecode').addEventListener('click', runDecode);
   document.getElementById('btnIntentCurrentTab').addEventListener('click', readCurrentTab);
   decodeInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); runDecode(); }
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      runDecode();
+    }
   });
 
   decodeResult.addEventListener('click', (e) => {
     const copyBtn = e.target.closest('[data-copy]');
-    if (copyBtn) { copyText(copyBtn.dataset.copy); return; }
+    if (copyBtn) {
+      copyText(copyBtn.dataset.copy);
+      return;
+    }
 
     if (e.target.closest('#btnIntentEditInBuilder') && lastParsed) {
       loadIntoBuildMode(lastParsed);
@@ -161,16 +166,21 @@ function renderDecodeResult(container, parsed) {
   const bizParams = params.filter((p) => !p.key.startsWith('sap-'));
 
   const hashOnly = buildHash(semanticObject, action, params);
-  const fullUrl = baseUrl ? baseUrl + '#' + hashOnly : '';
 
   const paramRows = (list) =>
     list
       .map(
         (p) =>
           '<div class="intent-param-display-row">' +
-          '<span class="intent-param-key-label">' + esc(p.key) + '</span>' +
-          '<span class="intent-param-val-label">' + esc(p.value) + '</span>' +
-          '<button class="btn btn-ghost btn-sm intent-copy-icon" data-copy="' + esc(p.value) + '" title="Copy value">' +
+          '<span class="intent-param-key-label">' +
+          esc(p.key) +
+          '</span>' +
+          '<span class="intent-param-val-label">' +
+          esc(p.value) +
+          '</span>' +
+          '<button class="btn btn-ghost btn-sm intent-copy-icon" data-copy="' +
+          esc(p.value) +
+          '" title="Copy value">' +
           '<i class="fa-solid fa-copy"></i></button>' +
           '</div>'
       )
@@ -178,48 +188,57 @@ function renderDecodeResult(container, parsed) {
 
   container.innerHTML =
     '<div class="card intent-result-card">' +
-
     '<div class="intent-result-intent">' +
-      '<div class="intent-result-field">' +
-        '<span class="intent-result-label">Semantic Object</span>' +
-        '<span class="intent-result-value">' + esc(semanticObject) + '</span>' +
-      '</div>' +
-      '<span class="intent-result-dash">-</span>' +
-      '<div class="intent-result-field">' +
-        '<span class="intent-result-label">Action</span>' +
-        '<span class="intent-result-value">' + (esc(action) || '<em>none</em>') + '</span>' +
-      '</div>' +
+    '<div class="intent-result-field">' +
+    '<span class="intent-result-label">Semantic Object</span>' +
+    '<span class="intent-result-value">' +
+    esc(semanticObject) +
+    '</span>' +
     '</div>' +
-
+    '<span class="intent-result-dash">-</span>' +
+    '<div class="intent-result-field">' +
+    '<span class="intent-result-label">Action</span>' +
+    '<span class="intent-result-value">' +
+    (esc(action) || '<em>none</em>') +
+    '</span>' +
+    '</div>' +
+    '</div>' +
     (bizParams.length
       ? '<div class="intent-result-section"><p class="section-label">Parameters</p>' +
-        '<div class="intent-params-display">' + paramRows(bizParams) + '</div></div>'
+        '<div class="intent-params-display">' +
+        paramRows(bizParams) +
+        '</div></div>'
       : '') +
-
     (sapParams.length
       ? '<div class="intent-result-section"><p class="section-label">SAP System Parameters</p>' +
-        '<div class="intent-params-display">' + paramRows(sapParams) + '</div></div>'
+        '<div class="intent-params-display">' +
+        paramRows(sapParams) +
+        '</div></div>'
       : '') +
-
     (baseUrl
       ? '<div class="intent-result-section"><p class="section-label">Base URL</p>' +
         '<div class="intent-base-url-row">' +
-        '<span class="intent-base-url-text">' + esc(baseUrl) + '</span>' +
-        '<button class="btn btn-ghost btn-sm intent-copy-icon" data-copy="' + esc(baseUrl) + '" title="Copy base URL">' +
+        '<span class="intent-base-url-text">' +
+        esc(baseUrl) +
+        '</span>' +
+        '<button class="btn btn-ghost btn-sm intent-copy-icon" data-copy="' +
+        esc(baseUrl) +
+        '" title="Copy base URL">' +
         '<i class="fa-solid fa-copy"></i></button></div></div>'
       : '') +
-
     '<div class="intent-result-section"><p class="section-label">Hash URL</p>' +
-      '<div class="intent-base-url-row">' +
-      '<span class="intent-base-url-text">' + esc('#' + hashOnly) + '</span>' +
-      '<button class="btn btn-ghost btn-sm intent-copy-icon" data-copy="' + esc('#' + hashOnly) + '" title="Copy hash URL">' +
-      '<i class="fa-solid fa-copy"></i></button></div></div>' +
-
+    '<div class="intent-base-url-row">' +
+    '<span class="intent-base-url-text">' +
+    esc('#' + hashOnly) +
+    '</span>' +
+    '<button class="btn btn-ghost btn-sm intent-copy-icon" data-copy="' +
+    esc('#' + hashOnly) +
+    '" title="Copy hash URL">' +
+    '<i class="fa-solid fa-copy"></i></button></div></div>' +
     '<div class="intent-result-actions">' +
-      '<button id="btnIntentEditInBuilder" class="btn btn-primary btn-sm" title="Load into Build mode">' +
-        '<i class="fa-solid fa-pen-to-square"></i> Edit in Builder</button>' +
+    '<button id="btnIntentEditInBuilder" class="btn btn-primary btn-sm" title="Load into Build mode">' +
+    '<i class="fa-solid fa-pen-to-square"></i> Edit in Builder</button>' +
     '</div>' +
-
     '</div>';
 
   container.classList.remove('hidden');
@@ -229,12 +248,16 @@ function renderDecodeResult(container, parsed) {
 
 function addParamRow(key = '', value = '') {
   const list = document.getElementById('intentParamList');
-  paramCounter++;
+
   const row = document.createElement('div');
   row.className = 'intent-param-row';
   row.innerHTML =
-    '<input type="text" class="field-input intent-param-key-input" placeholder="Key" value="' + esc(key) + '" autocomplete="off" spellcheck="false" aria-label="Parameter key"/>' +
-    '<input type="text" class="field-input intent-param-val-input" placeholder="Value" value="' + esc(value) + '" autocomplete="off" spellcheck="false" aria-label="Parameter value"/>' +
+    '<input type="text" class="field-input intent-param-key-input" placeholder="Key" value="' +
+    esc(key) +
+    '" autocomplete="off" spellcheck="false" aria-label="Parameter key"/>' +
+    '<input type="text" class="field-input intent-param-val-input" placeholder="Value" value="' +
+    esc(value) +
+    '" autocomplete="off" spellcheck="false" aria-label="Parameter value"/>' +
     '<button type="button" class="btn btn-ghost btn-sm btn-remove-param" title="Remove row"><i class="fa-solid fa-xmark"></i></button>';
   list.appendChild(row);
 }
@@ -254,7 +277,9 @@ function buildHash(semanticObject, action, params) {
   if (action) hash += '-' + action;
   const valid = params.filter((p) => p.key);
   if (valid.length) {
-    hash += '?' + valid.map((p) => encodeURIComponent(p.key) + '=' + encodeURIComponent(p.value)).join('&');
+    hash +=
+      '?' +
+      valid.map((p) => encodeURIComponent(p.key) + '=' + encodeURIComponent(p.value)).join('&');
   }
   return hash;
 }
@@ -266,7 +291,10 @@ function regenerate() {
   const resultCard = document.getElementById('intentBuildResult');
   const output = document.getElementById('intentBuiltUrl');
 
-  if (!obj) { resultCard.classList.add('hidden'); return; }
+  if (!obj) {
+    resultCard.classList.add('hidden');
+    return;
+  }
 
   const hash = buildHash(obj, act, collectParams());
   output.value = base ? base + '#' + hash : '#' + hash;
@@ -279,7 +307,6 @@ function loadIntoBuildMode({ semanticObject, action, params, baseUrl }) {
 
   const list = document.getElementById('intentParamList');
   list.innerHTML = '';
-  paramCounter = 0;
 
   if (params.length) {
     params.forEach((p) => addParamRow(p.key, p.value));
@@ -296,17 +323,20 @@ function loadIntoBuildMode({ semanticObject, action, params, baseUrl }) {
 // ── Clipboard ─────────────────────────────────────────
 
 function copyText(text) {
-  navigator.clipboard.writeText(text).then(() => {
-    Toast.success('Copied to clipboard');
-  }).catch(() => {
-    const ta = Object.assign(document.createElement('textarea'), {
-      value: text,
-      style: 'position:fixed;opacity:0',
+  navigator.clipboard
+    .writeText(text)
+    .then(() => {
+      Toast.success('Copied to clipboard');
+    })
+    .catch(() => {
+      const ta = Object.assign(document.createElement('textarea'), {
+        value: text,
+        style: 'position:fixed;opacity:0',
+      });
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      Toast.success('Copied to clipboard');
     });
-    document.body.appendChild(ta);
-    ta.select();
-    document.execCommand('copy');
-    ta.remove();
-    Toast.success('Copied to clipboard');
-  });
 }

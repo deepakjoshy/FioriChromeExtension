@@ -24,6 +24,21 @@ const FOCUSABLE = [
 
 const stack = [];
 
+function initializeModalAriaState() {
+  document.querySelectorAll('.modal-overlay').forEach((overlay) => {
+    const isActive = overlay.classList.contains('active');
+    overlay.setAttribute('aria-hidden', isActive ? 'false' : 'true');
+    if (!overlay.getAttribute('role')) overlay.setAttribute('role', 'dialog');
+    if (!overlay.getAttribute('aria-modal')) overlay.setAttribute('aria-modal', 'true');
+  });
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initializeModalAriaState, { once: true });
+} else {
+  initializeModalAriaState();
+}
+
 function getFocusable(root) {
   return Array.from(root.querySelectorAll(FOCUSABLE)).filter(
     (el) => el.offsetParent !== null || el === document.activeElement
@@ -70,6 +85,7 @@ export function openModal(overlay) {
   // Ensure ARIA attributes are present even if HTML author forgot them.
   if (!overlay.getAttribute('role')) overlay.setAttribute('role', 'dialog');
   overlay.setAttribute('aria-modal', 'true');
+  overlay.setAttribute('aria-hidden', 'false');
 
   stack.push({ overlay, previouslyFocused });
 
@@ -94,7 +110,7 @@ export function closeModal(overlay) {
 
   const [entry] = stack.splice(idx, 1);
   overlay.classList.remove('active');
-  overlay.setAttribute('aria-modal', 'false');
+  overlay.setAttribute('aria-hidden', 'true');
 
   if (stack.length === 0) {
     document.removeEventListener('keydown', onKeydown, true);

@@ -5,7 +5,6 @@ import globals from 'globals';
 const sharedRules = {
   'semi': ['error', 'always'],
   'quotes': ['error', 'single', { avoidEscape: true }],
-  'indent': ['error', 2],
   'prefer-const': 'error',
   'no-unused-vars': ['warn', { argsIgnorePattern: '^_' }],
   'eqeqeq': ['error', 'always'],
@@ -38,6 +37,23 @@ export default [
       'no-console': ['warn', { allow: ['warn', 'error'] }],
       'no-implicit-globals': 'error',
       'guard-for-in': 'error',
+    },
+  },
+
+  /* ── Jest tests ─────────────────────────────────── */
+  {
+    files: ['script/**/__tests__/**/*.js'],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: 'module',
+      globals: {
+        ...globals.browser,
+        ...globals.jest,
+      },
+    },
+    rules: {
+      ...sharedRules,
+      'no-var': 'error',
     },
   },
 
