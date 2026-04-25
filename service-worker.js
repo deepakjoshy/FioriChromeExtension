@@ -332,12 +332,18 @@ function executeLogonScript(config) {
     var loginButton = document.getElementById('LOGIN_LINK');
 
     if (loginButton && usernameInput && passwordInput) {
+      // When a language is configured, LANGUAGE_SELECT must also be in the DOM
+      // before we submit — otherwise the form posts with the default language.
+      if (config.language && !languageSelect) return false;
       setNativeValue(usernameInput, config.username);
       setNativeValue(passwordInput, config.password);
       if (config.language && languageSelect) {
         setNativeSelect(languageSelect, config.language);
+        // Give the login page time to process the language change before submit.
+        setTimeout(function () { loginButton.click(); }, 1500);
+      } else {
+        loginButton.click();
       }
-      loginButton.click();
       return true;
     }
 
