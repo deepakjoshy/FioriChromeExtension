@@ -4751,7 +4751,9 @@ mark.odata-search-hit-active {
   border: none;
   border-radius: calc(var(--r-sm) - 2px);
   cursor: pointer;
-  transition: background var(--dur), color var(--dur);
+  transition:
+    background var(--dur),
+    color var(--dur);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -4769,7 +4771,7 @@ mark.odata-search-hit-active {
 .debug-subtab.active {
   background: var(--surface);
   color: var(--brand);
-  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
 .debug-subtab .debug-active-count {
@@ -5020,7 +5022,9 @@ mark.odata-search-hit-active {
   height: 6px;
   background: var(--accent);
   border-radius: 50%;
-  box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px rgba(23, 149, 156, 0.28);
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 3px rgba(23, 149, 156, 0.28);
 }
 
 /* ── Disabled-panel state when current tab is not a Fiori page ───────── */
@@ -5074,7 +5078,9 @@ mark.odata-search-hit-active {
   padding: 10px 12px;
   border: 1px solid var(--border);
   border-radius: var(--r-sm);
-  transition: border-color var(--dur), background var(--dur);
+  transition:
+    border-color var(--dur),
+    background var(--dur);
 }
 
 .debug-tool-btn:hover:not([disabled]) {

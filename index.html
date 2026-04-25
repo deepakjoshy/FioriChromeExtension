@@ -745,7 +745,9 @@
         >
           <h2 class="tab-title">
             Debug Fiori
-            <span class="tab-subtitle">Debug params, UI5 inspector &amp; cache tools for the active tab</span>
+            <span class="tab-subtitle"
+              >Debug params, UI5 inspector &amp; cache tools for the active tab</span
+            >
             <button
               id="btnDebugRefresh"
               type="button"
@@ -808,19 +810,44 @@
             <div class="debug-section">
               <p class="section-label">Quick presets</p>
               <div class="debug-presets">
-                <button type="button" class="btn btn-ghost btn-sm" data-preset="full" title="UI5 sources + caches off + statistics">
+                <button
+                  type="button"
+                  class="btn btn-ghost btn-sm"
+                  data-preset="full"
+                  title="UI5 sources + caches off + statistics"
+                >
                   <i class="fa-solid fa-rocket"></i> Full Debug
                 </button>
-                <button type="button" class="btn btn-ghost btn-sm" data-preset="ui5" title="UI5 unminified sources only">
+                <button
+                  type="button"
+                  class="btn btn-ghost btn-sm"
+                  data-preset="ui5"
+                  title="UI5 unminified sources only"
+                >
                   <i class="fa-solid fa-code"></i> UI5 Sources
                 </button>
-                <button type="button" class="btn btn-ghost btn-sm" data-preset="perf" title="sap-statistics + bypass FLP cache">
+                <button
+                  type="button"
+                  class="btn btn-ghost btn-sm"
+                  data-preset="perf"
+                  title="sap-statistics + bypass FLP cache"
+                >
                   <i class="fa-solid fa-gauge-high"></i> Performance
                 </button>
-                <button type="button" class="btn btn-ghost btn-sm" data-preset="noAnim" title="Disable UI5 animations">
+                <button
+                  type="button"
+                  class="btn btn-ghost btn-sm"
+                  data-preset="noAnim"
+                  title="Disable UI5 animations"
+                >
                   <i class="fa-solid fa-stop"></i> No Animations
                 </button>
-                <button type="button" class="btn btn-ghost btn-sm" data-preset="clear" title="Uncheck every parameter">
+                <button
+                  type="button"
+                  class="btn btn-ghost btn-sm"
+                  data-preset="clear"
+                  title="Uncheck every parameter"
+                >
                   <i class="fa-solid fa-eraser"></i> Clear
                 </button>
               </div>
@@ -931,7 +958,9 @@
                     <i class="fa-solid fa-rotate cache-action-icon"></i>
                     <span class="cache-action-label">Bypass-cache reload</span>
                   </div>
-                  <p class="cache-action-desc">Reload skipping the browser's HTTP cache. Quickest fix for stale assets.</p>
+                  <p class="cache-action-desc">
+                    Reload skipping the browser's HTTP cache. Quickest fix for stale assets.
+                  </p>
                 </button>
 
                 <button
@@ -944,7 +973,10 @@
                     <i class="fa-solid fa-bolt cache-action-icon"></i>
                     <span class="cache-action-label">UI5 / FLP cache buster</span>
                   </div>
-                  <p class="cache-action-desc">Adds <code>sap-ui-xx-cache-buster</code> and <code>sap-ushell-nocache=true</code>, then reloads.</p>
+                  <p class="cache-action-desc">
+                    Adds <code>sap-ui-xx-cache-buster</code> and
+                    <code>sap-ushell-nocache=true</code>, then reloads.
+                  </p>
                 </button>
 
                 <button
@@ -957,7 +989,10 @@
                     <i class="fa-solid fa-palette cache-action-icon"></i>
                     <span class="cache-action-label">Theme cache reload</span>
                   </div>
-                  <p class="cache-action-desc">Re-applies the active theme with a cache buster. Use after Theme Designer changes.</p>
+                  <p class="cache-action-desc">
+                    Re-applies the active theme with a cache buster. Use after Theme Designer
+                    changes.
+                  </p>
                 </button>
 
                 <button
@@ -970,7 +1005,10 @@
                     <i class="fa-solid fa-database cache-action-icon"></i>
                     <span class="cache-action-label">Clear page storage</span>
                   </div>
-                  <p class="cache-action-desc">Wipes localStorage, sessionStorage and IndexedDB for this origin. Resets FLP personalization in the browser.</p>
+                  <p class="cache-action-desc">
+                    Wipes localStorage, sessionStorage and IndexedDB for this origin. Resets FLP
+                    personalization in the browser.
+                  </p>
                 </button>
               </div>
             </div>
@@ -2979,19 +3017,14 @@
         <div class="modal-body help-body">
           <p class="help-lead">
             Debug Fiori operates on the page in your <strong>active browser tab</strong>. It is
-            organized into four sub-tabs:
-            <strong>Parameters</strong>,
-            <strong>Quick Actions</strong>,
-            <strong>UI5 Inspector</strong>,
-            and <strong>Cache Tools</strong>. The
-            <i class="fa-solid fa-arrows-rotate"></i> Refresh icon in the tab header re-reads the
-            active tab; the UI5 Inspector and Cache Tools sub-tabs re-read automatically each time
-            you open them.
+            organized into four sub-tabs: <strong>Parameters</strong>,
+            <strong>Quick Actions</strong>, <strong>UI5 Inspector</strong>, and
+            <strong>Cache Tools</strong>. The <i class="fa-solid fa-arrows-rotate"></i> Refresh icon
+            in the tab header re-reads the active tab; the UI5 Inspector and Cache Tools sub-tabs
+            re-read automatically each time you open them.
           </p>
 
-          <h3 class="help-section-title">
-            <i class="fa-solid fa-sliders"></i> Parameters
-          </h3>
+          <h3 class="help-section-title"><i class="fa-solid fa-sliders"></i> Parameters</h3>
           <p class="help-text">
             Build a debug URL by toggling <code>sap-*</code> query parameters, then reload the
             active tab with them applied.
@@ -3018,8 +3051,8 @@
           <p class="help-text">
             Action buttons at the bottom of the Parameters panel:
             <strong>Apply &amp; Reload</strong> opens the previewed URL in the active tab;
-            <strong>Remove all sap-* params</strong> strips every <code>sap-*</code> query
-            parameter and reloads.
+            <strong>Remove all sap-* params</strong> strips every <code>sap-*</code> query parameter
+            and reloads.
           </p>
 
           <h3 class="help-section-title">
@@ -3033,12 +3066,10 @@
             keystroke, and where possible also calls the underlying UI5 API directly.
           </p>
 
-          <h3 class="help-section-title">
-            <i class="fa-solid fa-microscope"></i> UI5 Inspector
-          </h3>
+          <h3 class="help-section-title"><i class="fa-solid fa-microscope"></i> UI5 Inspector</h3>
           <p class="help-text">
-            Read-only diagnostic snapshot of the running UI5 runtime. Useful for support tickets
-            and for spotting library/version drift.
+            Read-only diagnostic snapshot of the running UI5 runtime. Useful for support tickets and
+            for spotting library/version drift.
           </p>
           <ul class="help-list">
             <li>
@@ -3054,8 +3085,9 @@
               libraries and data sources of the currently running app.
             </li>
             <li>
-              <strong>Bootstrap</strong> — the <code>&lt;script id="sap-ui-bootstrap"&gt;</code>
-              source URL and every <code>data-sap-ui-*</code> attribute.
+              <strong>Bootstrap</strong> — the
+              <code>&lt;script id="sap-ui-bootstrap"&gt;</code> source URL and every
+              <code>data-sap-ui-*</code> attribute.
             </li>
             <li>
               <strong>FLP Shell Config</strong> — platform, uShell version, default renderer,
@@ -3068,8 +3100,8 @@
               mismatch.
             </li>
             <li>
-              <strong>Resources &amp; Performance</strong> — total / UI5-only resource counts,
-              cache hits, transferred bytes, and the five slowest UI5 fetches.
+              <strong>Resources &amp; Performance</strong> — total / UI5-only resource counts, cache
+              hits, transferred bytes, and the five slowest UI5 fetches.
             </li>
             <li>
               <strong>Copy report</strong> serializes everything as markdown for pasting into a
@@ -3077,9 +3109,7 @@
             </li>
           </ul>
 
-          <h3 class="help-section-title">
-            <i class="fa-solid fa-broom"></i> Cache Tools
-          </h3>
+          <h3 class="help-section-title"><i class="fa-solid fa-broom"></i> Cache Tools</h3>
           <p class="help-text">
             Cache-busting actions for the active Fiori tab. The state card at the top shows the
             host, URL and current <code>sap-client</code> / <code>sap-language</code> /
@@ -3097,12 +3127,12 @@
               <code>sap-ushell-nocache=true</code>, then reloads.
             </li>
             <li>
-              <strong>Theme cache reload</strong> — re-asserts the active theme with a fresh
-              buster. Use after Theme Designer changes.
+              <strong>Theme cache reload</strong> — re-asserts the active theme with a fresh buster.
+              Use after Theme Designer changes.
             </li>
             <li>
-              <strong>Clear page storage</strong> — wipes localStorage, sessionStorage and
-              IndexedDB for this origin, then reloads. Resets browser-side FLP personalization.
+              <strong>Clear page storage</strong> — wipes localStorage, sessionStorage and IndexedDB
+              for this origin, then reloads. Resets browser-side FLP personalization.
             </li>
           </ul>
 
@@ -3112,8 +3142,8 @@
           <p class="help-text">
             Debug Fiori only acts on recognized SAP Fiori / UI5 pages. If the tab-level hint is
             visible and buttons are greyed out, navigate the active browser tab to the relevant
-            Fiori page, then either click <strong>Refresh</strong> in the tab header or re-open
-            the UI5 Inspector / Cache Tools sub-tab to re-read the page.
+            Fiori page, then either click <strong>Refresh</strong> in the tab header or re-open the
+            UI5 Inspector / Cache Tools sub-tab to re-read the page.
           </p>
         </div>
       </div>

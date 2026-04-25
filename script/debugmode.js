@@ -33,21 +33,50 @@ const KNOWN_PARAMS = [
   { key: 'sap-ushell-nocache', val: 'true', label: 'Bypass FLP cache' },
   { key: 'sap-ui-animation', val: 'false', label: 'Disable animations' },
   { key: 'sap-ui-rtl', val: 'true', label: 'Right-to-left layout' },
-  { key: 'sap-client', val: '100', label: 'SAP client', editable: true,
-    suggestions: ['100', '200', '300', '400'] },
-  { key: 'sap-ui-language', val: 'EN', label: 'UI5 language', editable: true,
-    suggestions: ['EN', 'DE', 'FR', 'ES', 'IT', 'JA', 'ZH', 'PT', 'RU', 'KO'] },
-  { key: 'sap-ui-theme', val: 'sap_horizon', label: 'Theme', editable: true,
+  {
+    key: 'sap-client',
+    val: '100',
+    label: 'SAP client',
+    editable: true,
+    suggestions: ['100', '200', '300', '400'],
+  },
+  {
+    key: 'sap-ui-language',
+    val: 'EN',
+    label: 'UI5 language',
+    editable: true,
+    suggestions: ['EN', 'DE', 'FR', 'ES', 'IT', 'JA', 'ZH', 'PT', 'RU', 'KO'],
+  },
+  {
+    key: 'sap-ui-theme',
+    val: 'sap_horizon',
+    label: 'Theme',
+    editable: true,
     suggestions: [
-      'sap_horizon', 'sap_horizon_dark', 'sap_horizon_hcw', 'sap_horizon_hcb',
-      'sap_fiori_3', 'sap_fiori_3_dark', 'sap_fiori_3_hcw', 'sap_fiori_3_hcb',
-      'sap_belize', 'sap_belize_plus', 'sap_belize_hcb', 'sap_belize_hcw',
-    ] },
+      'sap_horizon',
+      'sap_horizon_dark',
+      'sap_horizon_hcw',
+      'sap_horizon_hcb',
+      'sap_fiori_3',
+      'sap_fiori_3_dark',
+      'sap_fiori_3_hcw',
+      'sap_fiori_3_hcb',
+      'sap_belize',
+      'sap_belize_plus',
+      'sap_belize_hcb',
+      'sap_belize_hcw',
+    ],
+  },
 ];
 
 const PRESETS = {
-  full: ['sap-ui-debug', 'sap-ui-xx-componentPreload', 'sap-ui-xx-viewCache',
-         'sap-statistics', 'sap-ushell-nocache'],
+  full: [
+    'sap-ui-debug',
+    'sap-ui-xx-componentPreload',
+    'sap-ui-xx-viewCache',
+    'sap-statistics',
+    'sap-ushell-nocache',
+  ],
   ui5: ['sap-ui-debug', 'sap-ui-xx-componentPreload'],
   perf: ['sap-statistics', 'sap-ushell-nocache'],
   noAnim: ['sap-ui-animation'],
@@ -60,7 +89,9 @@ const UI5_SHORTCUTS = {
     desc: 'Runs automated checks on the UI5 app and reports rule violations with fix hints.',
     icon: 'fa-wand-magic-sparkles',
     combo: 'Ctrl+Alt+Shift+S',
-    key: 'S', code: 'KeyS', keyCode: 83,
+    key: 'S',
+    code: 'KeyS',
+    keyCode: 83,
     modifiers: { ctrlKey: true, altKey: true, shiftKey: true },
   },
   'tech-info': {
@@ -68,30 +99,36 @@ const UI5_SHORTCUTS = {
     desc: 'Shows loaded libraries, UI5 version, bootstrap config and loaded modules.',
     icon: 'fa-circle-info',
     combo: 'Ctrl+Alt+Shift+P',
-    key: 'P', code: 'KeyP', keyCode: 80,
+    key: 'P',
+    code: 'KeyP',
+    keyCode: 80,
     modifiers: { ctrlKey: true, altKey: true, shiftKey: true },
   },
-  'diagnostics': {
+  diagnostics: {
     label: 'Diagnostics',
     desc: 'Opens the UI5 support popup with performance metrics and control tree inspector.',
     icon: 'fa-stethoscope',
     combo: 'Ctrl+Alt+Shift+T',
-    key: 'T', code: 'KeyT', keyCode: 84,
+    key: 'T',
+    code: 'KeyT',
+    keyCode: 84,
     modifiers: { ctrlKey: true, altKey: true, shiftKey: true },
   },
-  'inspector': {
+  inspector: {
     label: 'UI5 Inspector hooks',
     desc: 'Triggers the UI5 Inspector extension hook to inspect control properties and bindings.',
     icon: 'fa-magnifying-glass-chart',
     combo: 'Ctrl+Shift+Alt+D',
-    key: 'D', code: 'KeyD', keyCode: 68,
+    key: 'D',
+    code: 'KeyD',
+    keyCode: 68,
     modifiers: { ctrlKey: true, altKey: true, shiftKey: true },
   },
 };
 
-let currentTab = null;     // { id, url }
-let workingParams = {};    // { paramKey: value } — current edits
-let customParams = [];     // [{ key, value }] — user-added custom rows
+let currentTab = null; // { id, url }
+let workingParams = {}; // { paramKey: value } — current edits
+let customParams = []; // [{ key, value }] — user-added custom rows
 
 export function initDebugMode() {
   loadCurrentTab().then(renderAll);
@@ -130,7 +167,7 @@ export function initDebugMode() {
     if (!url) return;
     navigator.clipboard.writeText(url).then(
       () => Toast.success('URL copied'),
-      () => Toast.error('Copy failed'),
+      () => Toast.error('Copy failed')
     );
   });
   document.getElementById('btnDebugAddCustom').addEventListener('click', () => {
@@ -197,9 +234,11 @@ async function loadCurrentTab() {
 
 function isFioriUrl(url) {
   if (!url) return false;
-  return url.includes('/sap/bc/ui2/flp') ||
-         url.includes('/sap/bc/ui5_ui5/') ||
-         url.includes('/sap/bc/ui2/');
+  return (
+    url.includes('/sap/bc/ui2/flp') ||
+    url.includes('/sap/bc/ui5_ui5/') ||
+    url.includes('/sap/bc/ui2/')
+  );
 }
 
 function parseSapParamsFromUrl(url) {
@@ -524,11 +563,19 @@ function renderTools() {
     btn.dataset.tool = id;
     btn.innerHTML =
       '<div class="debug-tool-header">' +
-        '<i class="fa-solid ' + sc.icon + ' debug-tool-icon"></i>' +
-        '<span class="debug-tool-label">' + sc.label + '</span>' +
-        '<kbd class="debug-tool-combo">' + sc.combo + '</kbd>' +
+      '<i class="fa-solid ' +
+      sc.icon +
+      ' debug-tool-icon"></i>' +
+      '<span class="debug-tool-label">' +
+      sc.label +
+      '</span>' +
+      '<kbd class="debug-tool-combo">' +
+      sc.combo +
+      '</kbd>' +
       '</div>' +
-      '<p class="debug-tool-desc">' + sc.desc + '</p>';
+      '<p class="debug-tool-desc">' +
+      sc.desc +
+      '</p>';
     btn.addEventListener('click', () => triggerUI5Shortcut(id));
     host.appendChild(btn);
   });
@@ -541,8 +588,8 @@ function renderPreview() {
   previewEl.title = target;
 
   const countEl = document.getElementById('debugActiveCount');
-  const total = Object.keys(workingParams).length +
-                customParams.filter((r) => (r.key || '').trim()).length;
+  const total =
+    Object.keys(workingParams).length + customParams.filter((r) => (r.key || '').trim()).length;
   if (total === 0) {
     countEl.textContent = '';
   } else {
@@ -681,13 +728,14 @@ async function triggerUI5Shortcut(toolId) {
       func: async (cfg) => {
         const out = { ok: true, hasUI5: false, dispatched: false, apiCalled: false };
 
-        const requireUi5 = (modules) => new Promise((resolve, reject) => {
-          window.sap.ui.require(
-            modules,
-            (...loaded) => resolve(loaded),
-            (err) => reject(err || new Error('sap.ui.require failed')),
-          );
-        });
+        const requireUi5 = (modules) =>
+          new Promise((resolve, reject) => {
+            window.sap.ui.require(
+              modules,
+              (...loaded) => resolve(loaded),
+              (err) => reject(err || new Error('sap.ui.require failed'))
+            );
+          });
 
         const loadSupportLibrary = () => {
           const core = window.sap.ui.getCore && window.sap.ui.getCore();
@@ -726,9 +774,10 @@ async function triggerUI5Shortcut(toolId) {
           out.dispatchError = String(e && e.message);
         }
 
-        out.hasUI5 = typeof window.sap !== 'undefined' &&
-                     typeof window.sap.ui !== 'undefined' &&
-                     typeof window.sap.ui.require === 'function';
+        out.hasUI5 =
+          typeof window.sap !== 'undefined' &&
+          typeof window.sap.ui !== 'undefined' &&
+          typeof window.sap.ui.require === 'function';
 
         if (out.hasUI5) {
           try {
@@ -793,15 +842,17 @@ async function triggerUI5Shortcut(toolId) {
 
         return out;
       },
-      args: [{
-        toolId,
-        key: sc.key,
-        code: sc.code,
-        keyCode: sc.keyCode,
-        ctrlKey: sc.modifiers.ctrlKey,
-        altKey: sc.modifiers.altKey,
-        shiftKey: sc.modifiers.shiftKey,
-      }],
+      args: [
+        {
+          toolId,
+          key: sc.key,
+          code: sc.code,
+          keyCode: sc.keyCode,
+          ctrlKey: sc.modifiers.ctrlKey,
+          altKey: sc.modifiers.altKey,
+          shiftKey: sc.modifiers.shiftKey,
+        },
+      ],
     });
 
     if (!result) {

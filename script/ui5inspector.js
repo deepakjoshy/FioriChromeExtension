@@ -38,7 +38,8 @@ async function runInspect() {
   const host = document.getElementById('ui5InspectorBody');
 
   copyBtn.disabled = true;
-  host.innerHTML = '<div class="ui5-loading"><i class="fa-solid fa-spinner fa-spin"></i> Probing active tab...</div>';
+  host.innerHTML =
+    '<div class="ui5-loading"><i class="fa-solid fa-spinner fa-spin"></i> Probing active tab...</div>';
 
   try {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
@@ -86,7 +87,7 @@ function renderEmpty(host, message) {
   lastReport = null;
   host.innerHTML =
     '<div class="ui5-empty ui5-empty-block"><i class="fa-solid fa-circle-info"></i> ' +
-    String(message).replace(/[<>&]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c])) +
+    String(message).replace(/[<>&]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' })[c]) +
     '</div>';
   document.getElementById('btnUI5Copy').disabled = true;
 }
@@ -127,12 +128,18 @@ function collectUI5Snapshot() {
     if (cfg) {
       out.config.theme = safeCall(() => cfg.getTheme());
       out.config.language = safeCall(() => cfg.getLanguage());
-      out.config.languageTag = safeCall(() => cfg.getLanguageTag && cfg.getLanguageTag().toString());
+      out.config.languageTag = safeCall(
+        () => cfg.getLanguageTag && cfg.getLanguageTag().toString()
+      );
       out.config.locale = safeCall(() => cfg.getLocale && cfg.getLocale().toString());
       out.config.rtl = safeCall(() => cfg.getRTL());
       out.config.calendarType = safeCall(() => cfg.getCalendarType && cfg.getCalendarType());
-      out.config.compatVersion = safeCall(() => cfg.getCompatibilityVersion && String(cfg.getCompatibilityVersion()));
-      out.config.formatLocale = safeCall(() => cfg.getFormatSettings && cfg.getFormatSettings().getFormatLocale().toString());
+      out.config.compatVersion = safeCall(
+        () => cfg.getCompatibilityVersion && String(cfg.getCompatibilityVersion())
+      );
+      out.config.formatLocale = safeCall(
+        () => cfg.getFormatSettings && cfg.getFormatSettings().getFormatLocale().toString()
+      );
       out.config.animation = safeCall(() => cfg.getAnimation && cfg.getAnimation());
       out.config.debug = safeCall(() => cfg.getDebug && cfg.getDebug());
     }
@@ -235,8 +242,8 @@ function collectUI5Snapshot() {
     const entries = performance.getEntriesByType('resource');
     let ui5Bytes = 0;
     let cached = 0;
-    const ui5Entries = entries.filter((e) =>
-      /\/(resources|sap-ui-core)/.test(e.name) || /sap-ui-/.test(e.name)
+    const ui5Entries = entries.filter(
+      (e) => /\/(resources|sap-ui-core)/.test(e.name) || /sap-ui-/.test(e.name)
     );
     ui5Entries.forEach((e) => {
       ui5Bytes += e.transferSize || 0;
@@ -326,7 +333,9 @@ function sectionConfig(r) {
   s.appendChild(row('Calendar', r.config.calendarType));
   s.appendChild(row('RTL', r.config.rtl === true ? 'true' : r.config.rtl === false ? 'false' : ''));
   s.appendChild(row('Animation', r.config.animation));
-  s.appendChild(row('Debug', r.config.debug === true ? 'true' : r.config.debug === false ? 'false' : ''));
+  s.appendChild(
+    row('Debug', r.config.debug === true ? 'true' : r.config.debug === false ? 'false' : '')
+  );
   s.appendChild(row('Compat. version', r.config.compatVersion));
   s.appendChild(row('sap-client', r.config.sapClient));
   s.appendChild(row('sap-language (URL)', r.config.urlLanguage));
@@ -446,7 +455,9 @@ function sectionResources(r) {
     slowHeader.textContent = 'Slowest UI5 fetches';
     s.appendChild(slowHeader);
     r.resources.slowest.forEach((e) => {
-      s.appendChild(row(e.duration + ' ms · ' + formatBytes(e.size), e.name, { mono: true, title: true }));
+      s.appendChild(
+        row(e.duration + ' ms · ' + formatBytes(e.size), e.name, { mono: true, title: true })
+      );
     });
   }
   return s;
@@ -475,8 +486,21 @@ function copyReport() {
   lines.push('- Build: ' + (r.core.buildTimestamp || '—'));
   lines.push('');
   lines.push('### Configuration');
-  ['theme', 'language', 'locale', 'rtl', 'calendarType', 'animation', 'debug', 'compatVersion', 'sapClient', 'urlLanguage'].forEach((k) => {
-    lines.push('- ' + k + ': ' + (r.config[k] === '' || r.config[k] === undefined ? '—' : r.config[k]));
+  [
+    'theme',
+    'language',
+    'locale',
+    'rtl',
+    'calendarType',
+    'animation',
+    'debug',
+    'compatVersion',
+    'sapClient',
+    'urlLanguage',
+  ].forEach((k) => {
+    lines.push(
+      '- ' + k + ': ' + (r.config[k] === '' || r.config[k] === undefined ? '—' : r.config[k])
+    );
   });
   lines.push('');
   lines.push('### Active Component');
