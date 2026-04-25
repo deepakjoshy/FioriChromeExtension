@@ -121,7 +121,6 @@ export function initDebugMode() {
   });
 
   document.getElementById('btnDebugApply').addEventListener('click', applyAndReload);
-  document.getElementById('btnDebugHardReload').addEventListener('click', emptyCacheAndReload);
   document.getElementById('btnDebugRemove').addEventListener('click', removeAndReload);
   document.getElementById('btnDebugRefresh').addEventListener('click', () => {
     loadCurrentTab().then(renderAll);
@@ -574,13 +573,11 @@ function updatePresetButtons() {
 function renderEnabledState() {
   const fiori = isFioriUrl(currentTab?.url);
   const apply = document.getElementById('btnDebugApply');
-  const hardReload = document.getElementById('btnDebugHardReload');
   const remove = document.getElementById('btnDebugRemove');
   const hint = document.getElementById('debugHint');
   const panel = document.getElementById('tab-debug');
 
   apply.disabled = !fiori;
-  if (hardReload) hardReload.disabled = !fiori;
   remove.disabled = !fiori;
   const copyBtn = document.getElementById('btnDebugCopyUrl');
   if (copyBtn) copyBtn.disabled = !fiori;
@@ -607,12 +604,10 @@ function renderEnabledState() {
   if (!fiori) {
     hint.classList.remove('hidden');
     apply.title = 'Open a Fiori Launchpad page to apply debug parameters';
-    if (hardReload) hardReload.title = apply.title;
     remove.title = apply.title;
   } else {
     hint.classList.add('hidden');
     apply.title = 'Reload the current tab with the selected parameters';
-    if (hardReload) hardReload.title = 'Clear browser cache and force-reload this tab';
     remove.title = 'Reload the current tab with all sap-* parameters removed';
   }
 }
@@ -661,32 +656,6 @@ async function removeAndReload() {
   renderCustom();
   renderPreview();
   await applyAndReload();
-}
-
-async function emptyCacheAndReload() {
-  if (!currentTab?.id) {
-    Toast.error('No active tab to reload');
-    return;
-  }
-
-  try {
-    if (chrome.browsingData?.remove) {
-      await chrome.browsingData.remove(
-        { since: 0 },
-        { cache: true, cacheStorage: true, serviceWorkers: true },
-      );
-      Logger.info('Debug cache clear complete');
-    } else {
-      Logger.warn('browsingData API unavailable; doing bypass-cache reload only');
-    }
-
-    await chrome.tabs.reload(currentTab.id, { bypassCache: true });
-    Toast.success('Cache cleared. Reloading tab');
-    setTimeout(() => window.close(), 250);
-  } catch (err) {
-    Toast.error('Could not clear cache and reload');
-    Logger.error('Debug hard reload failed', err);
-  }
 }
 
 /**

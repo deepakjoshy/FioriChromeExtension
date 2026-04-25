@@ -15,11 +15,10 @@ let isInitialized = false;
 export function initCacheTools() {
   if (!isInitialized) {
     isInitialized = true;
-    document.getElementById('btnCacheBypassReload').addEventListener('click', bypassCacheReload);
-    document.getElementById('btnCacheBrowserClear').addEventListener('click', clearBrowserCacheAndReload);
-    document.getElementById('btnCacheBustReload').addEventListener('click', ui5CacheBusterReload);
-    document.getElementById('btnCacheThemeReload').addEventListener('click', themeReload);
-    document.getElementById('btnCacheStorageClear').addEventListener('click', clearPageStorage);
+    document.getElementById('btnCacheBypassReload')?.addEventListener('click', bypassCacheReload);
+    document.getElementById('btnCacheBustReload')?.addEventListener('click', ui5CacheBusterReload);
+    document.getElementById('btnCacheThemeReload')?.addEventListener('click', themeReload);
+    document.getElementById('btnCacheStorageClear')?.addEventListener('click', clearPageStorage);
   }
   void loadAndRender();
 }
@@ -127,27 +126,6 @@ async function bypassCacheReload() {
   } catch (err) {
     Toast.error('Reload failed');
     Logger.error('Bypass-cache reload failed', err);
-  }
-}
-
-async function clearBrowserCacheAndReload() {
-  if (!ensureTab()) return;
-  try {
-    if (chrome.browsingData?.remove) {
-      await chrome.browsingData.remove(
-        { since: 0 },
-        { cache: true, cacheStorage: true, serviceWorkers: true }
-      );
-      Logger.info('Cache: browser cache cleared');
-    } else {
-      Logger.warn('browsingData API unavailable; doing bypass-cache reload only');
-    }
-    await chrome.tabs.reload(currentTab.id, { bypassCache: true });
-    Toast.success('Browser cache cleared. Reloading');
-    setTimeout(() => window.close(), 250);
-  } catch (err) {
-    Toast.error('Could not clear cache');
-    Logger.error('Browser cache clear failed', err);
   }
 }
 

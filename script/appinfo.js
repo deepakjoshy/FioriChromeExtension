@@ -30,7 +30,6 @@ import {
   showInlineError,
   showPartialWarning,
 } from './appinfo/render.js';
-import { esc } from './appinfo/html-utils.js';
 
 export function initAppInfo() {
   const appIdInput = document.getElementById('appIdInput');
@@ -353,13 +352,13 @@ export function initAppInfo() {
     for (const app of apps) {
       const item = document.createElement('div');
       item.className = 'app-search-item';
-      item.innerHTML =
-        '<span class="app-search-id">' +
-        esc(app.appId) +
-        '</span>' +
-        '<span class="app-search-name">' +
-        esc(app.appName) +
-        '</span>';
+      const idSpan = document.createElement('span');
+      idSpan.className = 'app-search-id';
+      idSpan.textContent = app.appId;
+      const nameSpan = document.createElement('span');
+      nameSpan.className = 'app-search-name';
+      nameSpan.textContent = app.appName;
+      item.append(idSpan, nameSpan);
       item.addEventListener('mousedown', (e) => {
         e.preventDefault();
         appIdInput.value = app.appId;

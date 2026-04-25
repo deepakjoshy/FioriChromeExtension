@@ -831,7 +831,7 @@
               <div id="debugParamCatalog" class="debug-catalog"></div>
             </div>
 
-            <details class="debug-section debug-custom-section">
+            <details class="debug-section debug-custom-section" open>
               <summary>Custom parameters</summary>
               <div id="debugCustomList" class="debug-custom-list"></div>
               <button id="btnDebugAddCustom" type="button" class="btn btn-ghost btn-sm">
@@ -875,9 +875,6 @@
               </button>
               <button id="btnDebugRemove" class="btn btn-ghost btn-sm" disabled>
                 <i class="fa-solid fa-broom"></i> Remove all sap-* params
-              </button>
-              <button id="btnDebugHardReload" class="btn btn-ghost btn-warn btn-sm ml-auto" disabled>
-                <i class="fa-solid fa-trash-arrow-up"></i> Empty Cache &amp; Reload
               </button>
             </div>
           </div>
@@ -961,19 +958,6 @@
                     <span class="cache-action-label">Theme cache reload</span>
                   </div>
                   <p class="cache-action-desc">Re-applies the active theme with a cache buster. Use after Theme Designer changes.</p>
-                </button>
-
-                <button
-                  id="btnCacheBrowserClear"
-                  type="button"
-                  class="btn btn-ghost btn-warn cache-action-btn"
-                  title="Clear browser HTTP cache, cacheStorage and service workers, then reload"
-                >
-                  <div class="cache-action-header">
-                    <i class="fa-solid fa-trash-arrow-up cache-action-icon"></i>
-                    <span class="cache-action-label">Empty browser cache</span>
-                  </div>
-                  <p class="cache-action-desc">Clears browser cache, cache storage and service workers globally, then reloads the tab.</p>
                 </button>
 
                 <button
@@ -3034,11 +3018,8 @@
           <p class="help-text">
             Action buttons at the bottom of the Parameters panel:
             <strong>Apply &amp; Reload</strong> opens the previewed URL in the active tab;
-            <strong>Remove all sap-* params</strong> strips every <code>sap-*</code> query parameter
-            and reloads;
-            <strong>Empty Cache &amp; Reload</strong> clears the browser HTTP cache, cacheStorage
-            and service workers, then bypass-cache reloads (same effect as
-            <em>Cache Tools → Empty browser cache</em>).
+            <strong>Remove all sap-* params</strong> strips every <code>sap-*</code> query
+            parameter and reloads.
           </p>
 
           <h3 class="help-section-title">
@@ -3118,11 +3099,6 @@
             <li>
               <strong>Theme cache reload</strong> — re-asserts the active theme with a fresh
               buster. Use after Theme Designer changes.
-            </li>
-            <li>
-              <strong>Empty browser cache</strong> — clears HTTP cache, cacheStorage and service
-              workers globally, then reloads. Same action as the Parameters panel's
-              <em>Empty Cache &amp; Reload</em>.
             </li>
             <li>
               <strong>Clear page storage</strong> — wipes localStorage, sessionStorage and

@@ -69,7 +69,15 @@ async function runInspect() {
     renderReport(host, lastReport);
     copyBtn.disabled = false;
   } catch (err) {
-    Logger.error('UI5 inspector failed', err);
+    const msg = err?.message ?? '';
+    const isExpected =
+      msg.includes('chrome://') ||
+      msg.includes('extensions gallery') ||
+      msg.includes('Cannot access a chrome') ||
+      msg.includes('Cannot access contents of url');
+    if (!isExpected) {
+      Logger.error('UI5 inspector failed', err);
+    }
     renderEmpty(host, 'Could not access the active tab. Try reopening the popup.');
   }
 }
