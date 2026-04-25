@@ -308,7 +308,14 @@ export function displayDetailedAppInfo(els, args) {
     appDetailsContent.innerHTML = `
       <div class="details-header">
         <h3><a href="${appLibHref}" target="_blank" rel="noopener noreferrer" class="app-name-link">${esc(appName)}</a></h3>
-        ${bookmarkHash ? `<button class="btn btn-ghost btn-sm btn-bookmark-app" data-appname="${esc(appName)}" data-apphash="${esc(bookmarkHash)}" data-description="${esc(bookmarkDesc)}"><i class="fa-solid fa-bookmark"></i> Add to Bookmarks</button>` : ''}
+        ${bookmarkHash ? `<div class="details-header-actions">
+          <div class="appinfo-open-wrap">
+            <button class="btn btn-ghost btn-sm btn-open-in-system" data-hash="${esc(bookmarkHash)}">
+              <i class="fa-solid fa-arrow-up-right-from-square"></i> Open in System
+            </button>
+          </div>
+          <button class="btn btn-ghost btn-sm btn-bookmark-app" data-appname="${esc(appName)}" data-apphash="${esc(bookmarkHash)}" data-description="${esc(bookmarkDesc)}"><i class="fa-solid fa-bookmark"></i> Add to Bookmarks</button>
+        </div>` : ''}
       </div>
 
       <div class="details-section">

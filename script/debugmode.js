@@ -11,6 +11,15 @@
 
 import { Toast } from './notification.js';
 import { Logger } from './logger.js';
+import { initUI5Inspector } from './ui5inspector.js';
+import { initCacheTools } from './cachetools.js';
+
+// Sub-tab → init function. Each init is idempotent and re-fetches data on
+// every call, so the user gets a fresh read every time the sub-tab opens.
+const SUBPANEL_INITS = {
+  debugPanelUI5: initUI5Inspector,
+  debugPanelCache: initCacheTools,
+};
 
 // Catalog of well-known UI5 / FLP debug parameters.
 // `editable: true` exposes the value as a text input; otherwise the value is fixed.
@@ -99,8 +108,11 @@ export function initDebugMode() {
       });
       btn.classList.add('active');
       btn.setAttribute('aria-selected', 'true');
-      const panel = document.getElementById(btn.dataset.target);
+      const target = btn.dataset.target;
+      const panel = document.getElementById(target);
       if (panel) panel.classList.add('active');
+      const subInit = SUBPANEL_INITS[target];
+      if (subInit) subInit();
     });
   });
 

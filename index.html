@@ -745,7 +745,7 @@
         >
           <h2 class="tab-title">
             Debug Fiori
-            <span class="tab-subtitle">Apply UI5 debug flags &amp; quick actions on the active tab</span>
+            <span class="tab-subtitle">Debug params, UI5 inspector &amp; cache tools for the active tab</span>
             <button
               id="btnDebugRefresh"
               type="button"
@@ -759,7 +759,7 @@
 
           <div id="debugHint" class="inline-warning hidden" role="status">
             <i class="fa-solid fa-circle-info"></i>
-            <span>Open a Fiori Launchpad page in the active tab, then come back to apply parameters.</span>
+            <span>Active tab is not a Fiori or UI5 page. Navigate to one and click Refresh.</span>
           </div>
 
           <!-- Inner sub-tabs -->
@@ -782,6 +782,24 @@
               data-target="debugPanelActions"
             >
               <i class="fa-solid fa-wand-magic-sparkles"></i> Quick Actions
+            </button>
+            <button
+              class="debug-subtab"
+              aria-selected="false"
+              aria-controls="debugPanelUI5"
+              id="debugSubtabUI5"
+              data-target="debugPanelUI5"
+            >
+              <i class="fa-solid fa-microscope"></i> UI5 Inspector
+            </button>
+            <button
+              class="debug-subtab"
+              aria-selected="false"
+              aria-controls="debugPanelCache"
+              id="debugSubtabCache"
+              data-target="debugPanelCache"
+            >
+              <i class="fa-solid fa-broom"></i> Cache Tools
             </button>
           </div>
 
@@ -870,6 +888,108 @@
               Trigger UI5's built-in shortcut tools without leaving the popup.
             </p>
             <div id="debugToolsList" class="debug-tools-list"></div>
+          </div>
+
+          <!-- Panel: UI5 Inspector -->
+          <div id="debugPanelUI5" class="debug-subpanel">
+            <div class="toolbar debug-subpanel-toolbar">
+              <button
+                id="btnUI5Copy"
+                type="button"
+                class="btn btn-ghost btn-sm ml-auto"
+                title="Copy report as markdown"
+                disabled
+              >
+                <i class="fa-regular fa-copy"></i> Copy report
+              </button>
+            </div>
+
+            <div id="ui5InspectorBody" class="ui5-body"></div>
+          </div>
+
+          <!-- Panel: Cache Tools -->
+          <div id="debugPanelCache" class="debug-subpanel">
+            <div class="card cache-state-card">
+              <div class="cache-state-row">
+                <span class="cache-state-label">Host</span>
+                <code id="cacheCurrentHost" class="cache-state-value">—</code>
+              </div>
+              <div class="cache-state-row">
+                <span class="cache-state-label">URL</span>
+                <code id="cacheCurrentUrl" class="cache-state-value cache-state-url">—</code>
+              </div>
+              <div id="cacheCurrentParams" class="cache-params"></div>
+            </div>
+
+            <div class="cache-section">
+              <p class="section-label">Reload actions</p>
+              <div class="cache-actions">
+                <button
+                  id="btnCacheBypassReload"
+                  type="button"
+                  class="btn btn-ghost cache-action-btn"
+                  title="Reload the tab without using the HTTP cache"
+                >
+                  <div class="cache-action-header">
+                    <i class="fa-solid fa-rotate cache-action-icon"></i>
+                    <span class="cache-action-label">Bypass-cache reload</span>
+                  </div>
+                  <p class="cache-action-desc">Reload skipping the browser's HTTP cache. Quickest fix for stale assets.</p>
+                </button>
+
+                <button
+                  id="btnCacheBustReload"
+                  type="button"
+                  class="btn btn-ghost cache-action-btn"
+                  title="Append sap-ui-xx-cache-buster + sap-ushell-nocache and reload"
+                >
+                  <div class="cache-action-header">
+                    <i class="fa-solid fa-bolt cache-action-icon"></i>
+                    <span class="cache-action-label">UI5 / FLP cache buster</span>
+                  </div>
+                  <p class="cache-action-desc">Adds <code>sap-ui-xx-cache-buster</code> and <code>sap-ushell-nocache=true</code>, then reloads.</p>
+                </button>
+
+                <button
+                  id="btnCacheThemeReload"
+                  type="button"
+                  class="btn btn-ghost cache-action-btn"
+                  title="Re-assert current theme with a fresh cache buster"
+                >
+                  <div class="cache-action-header">
+                    <i class="fa-solid fa-palette cache-action-icon"></i>
+                    <span class="cache-action-label">Theme cache reload</span>
+                  </div>
+                  <p class="cache-action-desc">Re-applies the active theme with a cache buster. Use after Theme Designer changes.</p>
+                </button>
+
+                <button
+                  id="btnCacheBrowserClear"
+                  type="button"
+                  class="btn btn-ghost btn-warn cache-action-btn"
+                  title="Clear browser HTTP cache, cacheStorage and service workers, then reload"
+                >
+                  <div class="cache-action-header">
+                    <i class="fa-solid fa-trash-arrow-up cache-action-icon"></i>
+                    <span class="cache-action-label">Empty browser cache</span>
+                  </div>
+                  <p class="cache-action-desc">Clears browser cache, cache storage and service workers globally, then reloads the tab.</p>
+                </button>
+
+                <button
+                  id="btnCacheStorageClear"
+                  type="button"
+                  class="btn btn-ghost btn-warn cache-action-btn"
+                  title="Clear localStorage, sessionStorage and IndexedDB on the active page, then reload"
+                >
+                  <div class="cache-action-header">
+                    <i class="fa-solid fa-database cache-action-icon"></i>
+                    <span class="cache-action-label">Clear page storage</span>
+                  </div>
+                  <p class="cache-action-desc">Wipes localStorage, sessionStorage and IndexedDB for this origin. Resets FLP personalization in the browser.</p>
+                </button>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -2874,73 +2994,150 @@
 
         <div class="modal-body help-body">
           <p class="help-lead">
-            Debug Fiori helps you reload the active Fiori page with common UI5 debug parameters,
-            quickly open built-in support tools, and perform cache-clearing reloads without editing
-            the URL by hand.
+            Debug Fiori operates on the page in your <strong>active browser tab</strong>. It is
+            organized into four sub-tabs:
+            <strong>Parameters</strong>,
+            <strong>Quick Actions</strong>,
+            <strong>UI5 Inspector</strong>,
+            and <strong>Cache Tools</strong>. The
+            <i class="fa-solid fa-arrows-rotate"></i> Refresh icon in the tab header re-reads the
+            active tab; the UI5 Inspector and Cache Tools sub-tabs re-read automatically each time
+            you open them.
           </p>
 
           <h3 class="help-section-title">
-            <i class="fa-solid fa-sliders"></i> Parameters tab
+            <i class="fa-solid fa-sliders"></i> Parameters
           </h3>
+          <p class="help-text">
+            Build a debug URL by toggling <code>sap-*</code> query parameters, then reload the
+            active tab with them applied.
+          </p>
           <ul class="help-list">
             <li>
-              Use <strong>Quick presets</strong> for common setups like full debug, UI5 sources,
-              performance analysis, or disabling animations.
+              <strong>Quick presets</strong> apply common combinations: full debug, UI5 sources,
+              performance, no animations, or clear all.
             </li>
             <li>
-              Tick individual parameters to include them in the next reload. Unticking a parameter
-              removes it from the target URL.
+              Tick a parameter to include it in the next reload; untick to strip it. The
+              <strong>Theme</strong> field uses a dropdown of well-known SAP themes;
+              <strong>client</strong>, <strong>language</strong> and similar values are free-text.
             </li>
             <li>
-              The <strong>Theme</strong> field uses a dropdown for common SAP themes, while values
-              like <strong>client</strong> and <strong>language</strong> can still be adjusted
-              directly.
+              Use <strong>Custom parameters</strong> for any <code>sap-*</code> option that is not
+              in the built-in catalog.
             </li>
             <li>
-              Use <strong>Custom parameters</strong> when you need a sap-* option that is not part
-              of the built-in list.
+              The <strong>Will load</strong> preview shows the exact URL that will be opened, and
+              the copy icon next to it puts that URL on the clipboard.
+            </li>
+          </ul>
+          <p class="help-text">
+            Action buttons at the bottom of the Parameters panel:
+            <strong>Apply &amp; Reload</strong> opens the previewed URL in the active tab;
+            <strong>Remove all sap-* params</strong> strips every <code>sap-*</code> query parameter
+            and reloads;
+            <strong>Empty Cache &amp; Reload</strong> clears the browser HTTP cache, cacheStorage
+            and service workers, then bypass-cache reloads (same effect as
+            <em>Cache Tools → Empty browser cache</em>).
+          </p>
+
+          <h3 class="help-section-title">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> Quick Actions
+          </h3>
+          <p class="help-text">
+            One-click triggers for UI5's built-in support shortcuts on the active page —
+            <strong>Support Assistant</strong>, <strong>Technical Info</strong>,
+            <strong>Diagnostics</strong>, and <strong>UI5 Inspector hooks</strong> — so you don't
+            have to remember the keyboard combos. The popup focuses the page, dispatches the
+            keystroke, and where possible also calls the underlying UI5 API directly.
+          </p>
+
+          <h3 class="help-section-title">
+            <i class="fa-solid fa-microscope"></i> UI5 Inspector
+          </h3>
+          <p class="help-text">
+            Read-only diagnostic snapshot of the running UI5 runtime. Useful for support tickets
+            and for spotting library/version drift.
+          </p>
+          <ul class="help-list">
+            <li>
+              <strong>UI5 Core</strong> — <code>sap.ui.version</code>, build timestamp, page host.
+            </li>
+            <li>
+              <strong>Configuration</strong> — theme, language, locale, calendar, RTL, animation,
+              debug flag, compatibility version, and the URL <code>sap-client</code> /
+              <code>sap-language</code>.
+            </li>
+            <li>
+              <strong>Active Component</strong> — manifest ID, title, app version, type, declared
+              libraries and data sources of the currently running app.
+            </li>
+            <li>
+              <strong>Bootstrap</strong> — the <code>&lt;script id="sap-ui-bootstrap"&gt;</code>
+              source URL and every <code>data-sap-ui-*</code> attribute.
+            </li>
+            <li>
+              <strong>FLP Shell Config</strong> — platform, uShell version, default renderer,
+              registered services, applications count, and bootstrap plugins (from
+              <code>window["sap-ushell-config"]</code>).
+            </li>
+            <li>
+              <strong>Loaded Libraries</strong> — every library with its version. Libraries whose
+              version differs from <code>sap.ui.core</code> are highlighted in amber as a likely
+              mismatch.
+            </li>
+            <li>
+              <strong>Resources &amp; Performance</strong> — total / UI5-only resource counts,
+              cache hits, transferred bytes, and the five slowest UI5 fetches.
+            </li>
+            <li>
+              <strong>Copy report</strong> serializes everything as markdown for pasting into a
+              support ticket.
             </li>
           </ul>
 
           <h3 class="help-section-title">
-            <i class="fa-solid fa-link"></i> Preview and reload actions
+            <i class="fa-solid fa-broom"></i> Cache Tools
           </h3>
+          <p class="help-text">
+            Cache-busting actions for the active Fiori tab. The state card at the top shows the
+            host, URL and current <code>sap-client</code> / <code>sap-language</code> /
+            <code>sap-theme</code> / <code>cache-buster</code> values that the actions will work
+            against.
+          </p>
           <ul class="help-list">
             <li>
-              <strong>Will load</strong> shows the exact URL that will be opened after applying the
-              selected parameters.
+              <strong>Bypass-cache reload</strong> — reload skipping the browser HTTP cache.
+              Quickest fix for stale assets.
             </li>
             <li>
-              <strong>Apply &amp; Reload</strong> reloads the current tab with the selected debug
-              parameters added to the URL.
+              <strong>UI5 / FLP cache buster</strong> — appends
+              <code>sap-ui-xx-cache-buster=&lt;timestamp&gt;</code> and
+              <code>sap-ushell-nocache=true</code>, then reloads.
             </li>
             <li>
-              <strong>Remove all sap-* params</strong> strips existing SAP debug parameters from the
-              URL and reloads the page.
+              <strong>Theme cache reload</strong> — re-asserts the active theme with a fresh
+              buster. Use after Theme Designer changes.
             </li>
             <li>
-              <strong>Empty Cache &amp; Reload</strong> clears browser cache for the session and then
-              forces a bypass-cache reload of the active tab.
+              <strong>Empty browser cache</strong> — clears HTTP cache, cacheStorage and service
+              workers globally, then reloads. Same action as the Parameters panel's
+              <em>Empty Cache &amp; Reload</em>.
+            </li>
+            <li>
+              <strong>Clear page storage</strong> — wipes localStorage, sessionStorage and
+              IndexedDB for this origin, then reloads. Resets browser-side FLP personalization.
             </li>
           </ul>
 
           <h3 class="help-section-title">
-            <i class="fa-solid fa-wand-magic-sparkles"></i> Quick Actions tab
+            <i class="fa-solid fa-circle-info"></i> When actions are disabled
           </h3>
           <p class="help-text">
-            The Quick Actions tab triggers UI5's built-in support shortcuts for the active page.
-            Use it to open tools like <strong>Support Assistant</strong>,
-            <strong>Technical Info</strong>, <strong>Diagnostics</strong>, and
-            <strong>UI5 Inspector hooks</strong> without having to remember the keyboard shortcuts.
-          </p>
-
-          <h3 class="help-section-title">
-            <i class="fa-solid fa-circle-info"></i> When the tab is disabled
-          </h3>
-          <p class="help-text">
-            Debug Fiori only works when the active browser tab is a recognized SAP Fiori / UI5
-            page. If the panel appears disabled, open the desired Fiori page first and then click
-            the <strong>Refresh</strong> icon in the tab header to re-detect it.
+            Debug Fiori only acts on recognized SAP Fiori / UI5 pages. If the tab-level hint is
+            visible and buttons are greyed out, navigate the active browser tab to the relevant
+            Fiori page, then either click <strong>Refresh</strong> in the tab header or re-open
+            the UI5 Inspector / Cache Tools sub-tab to re-read the page.
           </p>
         </div>
       </div>

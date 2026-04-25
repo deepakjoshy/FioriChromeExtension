@@ -12,6 +12,7 @@ import { Toast } from './notification.js';
 import { Logger } from './logger.js';
 import { FETCH_TIMEOUT_MS } from './constants.js';
 import { addBookmark } from './favoriteapps.js';
+import { AutoLoginModule } from './autologin.js';
 
 import { populateAppIdHistoryDatalist, addAppIdToHistory } from './appinfo/history.js';
 import {
@@ -45,17 +46,27 @@ export function initAppInfo() {
   let currentAppData = null;
   let activeAbortController = null;
 
-  // Delegated handler for the "Add to Bookmarks" button rendered inside app details
+  // Delegated handler for buttons rendered inside app details
   appDetailsContent.addEventListener('click', async (e) => {
-    const btn = e.target.closest('.btn-bookmark-app');
-    if (!btn || btn.disabled) return;
-    const { appname, apphash, description } = btn.dataset;
-    btn.disabled = true;
-    const result = await addBookmark({ appname, apphash, description });
-    if (result.success) {
-      btn.innerHTML = '<i class="fa-solid fa-check"></i> Bookmarked';
-    } else {
-      btn.disabled = false;
+    // "Add to Bookmarks"
+    const bookmarkBtn = e.target.closest('.btn-bookmark-app');
+    if (bookmarkBtn && !bookmarkBtn.disabled) {
+      const { appname, apphash, description } = bookmarkBtn.dataset;
+      bookmarkBtn.disabled = true;
+      const result = await addBookmark({ appname, apphash, description });
+      if (result.success) {
+        bookmarkBtn.innerHTML = '<i class="fa-solid fa-check"></i> Bookmarked';
+      } else {
+        bookmarkBtn.disabled = false;
+      }
+      return;
+    }
+
+    // "Open in System"
+    const openBtn = e.target.closest('.btn-open-in-system');
+    if (openBtn) {
+      handleOpenInSystem(openBtn.dataset.hash, openBtn);
+      return;
     }
   });
 
@@ -400,4 +411,62 @@ export function initAppInfo() {
       appNameSearch.value = '';
     }
   });
+}
+
+// ── Open in System helpers ─────────────────────────────
+
+function handleOpenInSystem(hash, triggerBtn) {
+  // Remove any existing picker first
+  document.querySelectorAll('.appinfo-system-picker').forEach((el) => el.remove());
+
+  const systems = (AutoLoginModule.allSystemsData?.system || []).filter((s) => s?.url);
+  if (systems.length === 0) {
+    Toast.error('No systems configured. Add a system on the Auto Login tab.');
+    return;
+  }
+
+  if (systems.length === 1) {
+    openAppInSystem(systems[0].url, hash);
+    return;
+  }
+
+  // Multiple systems — show picker popover
+  const wrap = triggerBtn.closest('.appinfo-open-wrap') || triggerBtn.parentElement;
+  const picker = document.createElement('div');
+  picker.className = 'appinfo-system-picker';
+  picker.setAttribute('role', 'listbox');
+  picker.setAttribute('aria-label', 'Select system to open app');
+
+  systems.forEach((sys) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'appinfo-picker-item';
+    btn.textContent = sys.sys_id;
+    btn.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      picker.remove();
+      openAppInSystem(sys.url, hash);
+    });
+    picker.appendChild(btn);
+  });
+
+  wrap.appendChild(picker);
+
+  const closeOnOutside = (ev) => {
+    if (!picker.contains(ev.target) && ev.target !== triggerBtn) {
+      picker.remove();
+      document.removeEventListener('click', closeOnOutside, true);
+    }
+  };
+  setTimeout(() => document.addEventListener('click', closeOnOutside, true), 0);
+}
+
+function openAppInSystem(systemUrl, hash) {
+  try {
+    const base = systemUrl.replace(/\/+$/, '');
+    const fullUrl = base + (hash.startsWith('#') ? hash : '#' + hash);
+    chrome.tabs.create({ url: fullUrl });
+  } catch {
+    Toast.error('Could not open the app. Check the system URL configuration.');
+  }
 }
