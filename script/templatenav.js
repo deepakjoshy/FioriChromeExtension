@@ -3,6 +3,8 @@
  * Manages active state switching between tab panels
  */
 
+import { STORAGE_KEYS } from './constants.js';
+
 export function initTabNav(options = {}) {
   const onTabActivated =
     typeof options.onTabActivated === 'function' ? options.onTabActivated : () => {};
@@ -11,7 +13,28 @@ export function initTabNav(options = {}) {
   const tabPanels = document.querySelectorAll('[role="tabpanel"]');
   if (tabButtons.length === 0) return;
 
-  function activateTab(button, setFocus = false) {
+  const hasStorage = typeof chrome !== 'undefined' && !!chrome.storage?.local;
+
+  async function getLastActiveTabId() {
+    if (!hasStorage) return null;
+    try {
+      const result = await chrome.storage.local.get(STORAGE_KEYS.LAST_ACTIVE_TAB);
+      return result?.[STORAGE_KEYS.LAST_ACTIVE_TAB] || null;
+    } catch {
+      return null;
+    }
+  }
+
+  async function setLastActiveTabId(panelId) {
+    if (!hasStorage || !panelId) return;
+    try {
+      await chrome.storage.local.set({ [STORAGE_KEYS.LAST_ACTIVE_TAB]: panelId });
+    } catch {
+      /* ignore storage failures */
+    }
+  }
+
+  function activateTab(button, setFocus = false, persist = true) {
     const targetPanelId = button.getAttribute('aria-controls');
     if (!targetPanelId) return;
 
@@ -30,6 +53,7 @@ export function initTabNav(options = {}) {
     if (targetPanel) {
       targetPanel.classList.add('active');
       onTabActivated(targetPanelId);
+      if (persist) void setLastActiveTabId(targetPanelId);
     }
 
     if (setFocus) button.focus();
@@ -84,5 +108,11 @@ export function initTabNav(options = {}) {
 
   const initiallyActive =
     tabButtons.find((btn) => btn.classList.contains('active')) || tabButtons[0];
-  activateTab(initiallyActive, false);
+
+  void getLastActiveTabId().then((savedPanelId) => {
+    const savedButton = savedPanelId
+      ? tabButtons.find((btn) => btn.getAttribute('aria-controls') === savedPanelId)
+      : null;
+    activateTab(savedButton || initiallyActive, false, false);
+  });
 }

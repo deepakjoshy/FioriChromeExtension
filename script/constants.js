@@ -9,6 +9,7 @@ export const STORAGE_KEYS = {
   FAV_APPS: 'favappsdata',
   APP_HISTORY: 'fioriAppInfoHistory',
   POPUP_SIZE: 'popupSize',
+  LAST_ACTIVE_TAB: 'lastActiveTab',
   ODATA_TESTER: 'odataTesterData',
   ODATA_DRAFT: 'odataTesterDraft',
   ODATA_ENV: 'odataEnvVars',

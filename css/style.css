@@ -4668,3 +4668,422 @@ mark.odata-search-hit-active {
   white-space: pre-wrap;
   line-height: 1.4;
 }
+
+/* ══════════════════════════════════════════════════════
+   Debug Params tab
+   ══════════════════════════════════════════════════════ */
+
+/* ── Debug inner sub-tabs ─────────────────────────────────────────────── */
+.debug-subtabs {
+  display: flex;
+  gap: 2px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 3px;
+  margin-bottom: 12px;
+}
+
+.debug-subtab {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-sub);
+  background: transparent;
+  border: none;
+  border-radius: calc(var(--r-sm) - 2px);
+  cursor: pointer;
+  transition: background var(--dur), color var(--dur);
+  white-space: nowrap;
+}
+
+.debug-subtab:hover:not(.active) {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.debug-subtab.active {
+  background: var(--surface);
+  color: var(--brand);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.debug-subtab .debug-active-count {
+  font-size: 9px;
+}
+
+.debug-subpanel {
+  display: none;
+}
+
+.debug-subpanel.active {
+  display: block;
+}
+
+.debug-current-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.debug-current-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.debug-current-label {
+  margin: 0;
+}
+
+.debug-url-display {
+  display: block;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 11px;
+  color: var(--text);
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 6px 8px;
+  word-break: break-all;
+  white-space: pre-wrap;
+  line-height: 1.4;
+  max-height: 60px;
+  overflow-y: auto;
+}
+
+.debug-preview-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.debug-preview-header .section-label {
+  margin: 0;
+}
+
+.debug-preview-url {
+  background: var(--brand-muted);
+  border-color: var(--border-focus);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-height: none;
+  overflow-y: visible;
+  cursor: default;
+}
+
+.debug-section {
+  margin-top: 12px;
+}
+
+.debug-section > .section-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.debug-active-count {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--accent);
+  background: var(--accent-bg);
+  border-radius: 999px;
+  padding: 1px 8px;
+}
+
+.debug-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.debug-presets .btn.is-active {
+  background: var(--accent-bg);
+  color: var(--accent);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.debug-catalog {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 6px;
+}
+
+.debug-param-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  border-radius: var(--r-sm);
+}
+
+.debug-param-row:hover {
+  background: var(--surface-alt);
+}
+
+.debug-param-row.is-active {
+  background: var(--accent-bg);
+  border-radius: var(--r-sm);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+.debug-param-check {
+  margin: 0;
+  cursor: pointer;
+}
+
+.debug-param-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  min-width: 0;
+}
+
+.debug-param-text {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.debug-param-key {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 10px;
+  color: var(--text-muted);
+  background: var(--surface-alt);
+  border-radius: 4px;
+  padding: 1px 5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.debug-param-val {
+  width: 110px;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 11px;
+}
+
+.debug-param-select {
+  width: 190px;
+}
+
+.debug-param-theme-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.debug-param-custom {
+  width: 140px;
+}
+
+.debug-param-val-fixed {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 11px;
+  color: var(--text-sub);
+  white-space: nowrap;
+}
+
+.debug-custom-section summary {
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-sub);
+  padding: 4px 0;
+  user-select: none;
+}
+
+.debug-custom-section[open] summary {
+  margin-bottom: 6px;
+}
+
+.debug-custom-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.debug-custom-empty {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-style: italic;
+  margin: 4px 0;
+}
+
+.debug-custom-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.debug-custom-key,
+.debug-custom-val {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 11px;
+}
+
+.debug-actions {
+  margin-top: 14px;
+  gap: 8px;
+}
+
+.debug-actions-sticky {
+  position: sticky;
+  bottom: 0;
+  background: var(--surface);
+  padding: 10px 0 14px;
+  margin-top: 8px;
+  border-top: 1px solid var(--border);
+  z-index: 2;
+}
+
+/* ── Active-debug indicator badge on the Debug Fiori tab nav ─────────── */
+#tab-debug-btn.has-active-debug i {
+  position: relative;
+}
+
+#tab-debug-btn.has-active-debug i::after {
+  content: '';
+  position: absolute;
+  top: -3px;
+  right: -6px;
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px rgba(23, 149, 156, 0.28);
+}
+
+/* ── Disabled-panel state when current tab is not a Fiori page ───────── */
+.debug-panel-disabled .debug-catalog,
+.debug-panel-disabled .debug-presets,
+.debug-panel-disabled .debug-custom-section,
+.debug-panel-disabled .debug-preview-url,
+.debug-panel-disabled .debug-tools-list {
+  opacity: 0.55;
+  filter: grayscale(0.4);
+}
+
+.debug-panel-disabled .debug-param-row:hover {
+  background: transparent;
+}
+
+/* ── Quick Actions as collapsible details ────────────── */
+/* (removed — quick actions now live in a sub-tab) */
+
+/* title-row refresh button */
+.debug-title-refresh {
+  flex-shrink: 0;
+}
+
+/* ── Quick Actions (UI5 shortcut buttons) ────────────────────────────── */
+.debug-tools-hint {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin: 0 0 12px 0;
+}
+
+.debug-tools-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (max-width: 720px) {
+  .debug-tools-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+.debug-tool-btn {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  text-align: left;
+  white-space: normal;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  transition: border-color var(--dur), background var(--dur);
+}
+
+.debug-tool-btn:hover:not([disabled]) {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+}
+
+.debug-tool-header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  min-width: 0;
+  gap: 8px;
+}
+
+.debug-tool-icon {
+  color: var(--accent);
+  width: 14px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.debug-tool-btn[disabled] .debug-tool-icon {
+  color: var(--text-muted);
+}
+
+.debug-tool-label {
+  font-weight: 600;
+  font-size: 12px;
+  color: var(--text);
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.debug-tool-combo {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 10px;
+  color: var(--text-muted);
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1px 5px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.debug-tool-btn[disabled] .debug-tool-combo {
+  background: transparent;
+  border-color: transparent;
+}
+
+.debug-tool-desc {
+  font-size: 11px;
+  color: var(--text-muted);
+  line-height: 1.4;
+  margin: 0;
+  padding-left: 22px;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 520px) {
+  .debug-tool-desc {
+    padding-left: 0;
+  }
+}

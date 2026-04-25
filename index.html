@@ -122,6 +122,18 @@
 
           <button
             type="button"
+            id="tab-debug-btn"
+            class="list-group-item"
+            role="tab"
+            aria-selected="false"
+            aria-controls="tab-debug"
+          >
+            <i class="fa-solid fa-bug" aria-hidden="true"></i>
+            <span>Debug Fiori</span>
+          </button>
+
+          <button
+            type="button"
             id="tab-health-btn"
             class="list-group-item"
             role="tab"
@@ -394,7 +406,7 @@
               <button id="btnCopyHashOnly" type="button" class="btn btn-ghost btn-sm">
                 <i class="fa-solid fa-hashtag"></i> Copy Hash Only
               </button>
-              <button id="btnOpenBuiltUrl" type="button" class="btn btn-ghost btn-sm">
+              <button id="btnOpenBuiltUrl" type="button" class="btn btn-primary btn-sm">
                 <i class="fa-solid fa-arrow-up-right-from-square"></i> Open in New Tab
               </button>
             </div>
@@ -719,6 +731,145 @@
                 >
               </a>
             </div>
+          </div>
+        </div>
+
+        <!-- ─────────────────────────────────────────────
+           Tab · Debug Params
+           ───────────────────────────────────────────── -->
+        <div
+          class="bhoechie-tab-content"
+          id="tab-debug"
+          role="tabpanel"
+          aria-labelledby="tab-debug-btn"
+        >
+          <h2 class="tab-title">
+            Debug Fiori
+            <span class="tab-subtitle">Apply UI5 debug flags &amp; quick actions on the active tab</span>
+            <button
+              id="btnDebugRefresh"
+              type="button"
+              class="btn btn-ghost btn-sm ml-auto debug-title-refresh"
+              title="Re-read the active tab"
+              aria-label="Refresh active tab"
+            >
+              <i class="fa-solid fa-arrows-rotate"></i>
+            </button>
+          </h2>
+
+          <div id="debugHint" class="inline-warning hidden" role="status">
+            <i class="fa-solid fa-circle-info"></i>
+            <span>Open a Fiori Launchpad page in the active tab, then come back to apply parameters.</span>
+          </div>
+
+          <!-- Inner sub-tabs -->
+          <div class="debug-subtabs" aria-label="Debug sections">
+            <button
+              class="debug-subtab active"
+              aria-selected="true"
+              aria-controls="debugPanelParams"
+              id="debugSubtabParams"
+              data-target="debugPanelParams"
+            >
+              <i class="fa-solid fa-sliders"></i> Parameters
+              <span id="debugActiveCount" class="debug-active-count"></span>
+            </button>
+            <button
+              class="debug-subtab"
+              aria-selected="false"
+              aria-controls="debugPanelActions"
+              id="debugSubtabActions"
+              data-target="debugPanelActions"
+            >
+              <i class="fa-solid fa-wand-magic-sparkles"></i> Quick Actions
+            </button>
+          </div>
+
+          <!-- Panel: Parameters -->
+          <div id="debugPanelParams" class="debug-subpanel active">
+            <div class="debug-section">
+              <p class="section-label">Quick presets</p>
+              <div class="debug-presets">
+                <button type="button" class="btn btn-ghost btn-sm" data-preset="full" title="UI5 sources + caches off + statistics">
+                  <i class="fa-solid fa-rocket"></i> Full Debug
+                </button>
+                <button type="button" class="btn btn-ghost btn-sm" data-preset="ui5" title="UI5 unminified sources only">
+                  <i class="fa-solid fa-code"></i> UI5 Sources
+                </button>
+                <button type="button" class="btn btn-ghost btn-sm" data-preset="perf" title="sap-statistics + bypass FLP cache">
+                  <i class="fa-solid fa-gauge-high"></i> Performance
+                </button>
+                <button type="button" class="btn btn-ghost btn-sm" data-preset="noAnim" title="Disable UI5 animations">
+                  <i class="fa-solid fa-stop"></i> No Animations
+                </button>
+                <button type="button" class="btn btn-ghost btn-sm" data-preset="clear" title="Uncheck every parameter">
+                  <i class="fa-solid fa-eraser"></i> Clear
+                </button>
+              </div>
+            </div>
+
+            <div class="debug-section">
+              <p class="section-label">Parameters</p>
+              <div id="debugParamCatalog" class="debug-catalog"></div>
+            </div>
+
+            <details class="debug-section debug-custom-section">
+              <summary>Custom parameters</summary>
+              <div id="debugCustomList" class="debug-custom-list"></div>
+              <button id="btnDebugAddCustom" type="button" class="btn btn-ghost btn-sm">
+                <i class="fa-solid fa-plus"></i> Add custom parameter
+              </button>
+            </details>
+
+            <div class="debug-section">
+              <div class="debug-preview-header">
+                <p class="section-label">Will load</p>
+                <button
+                  id="btnDebugCopyUrl"
+                  type="button"
+                  class="btn btn-ghost btn-sm"
+                  title="Copy preview URL to clipboard"
+                  aria-label="Copy preview URL"
+                >
+                  <i class="fa-regular fa-copy"></i>
+                </button>
+              </div>
+              <code id="debugPreviewUrl" class="debug-url-display debug-preview-url"></code>
+            </div>
+
+            <div class="toolbar">
+              <button
+                id="btnDebugHelp"
+                type="button"
+                class="btn btn-ghost btn-sm ml-auto"
+                title="Learn about Debug Fiori"
+                aria-label="Debug Fiori help"
+                aria-haspopup="dialog"
+                data-help-target="debugHelpModal"
+              >
+                <i class="fa-solid fa-circle-question"></i> Help
+              </button>
+            </div>
+
+            <div class="toolbar debug-actions debug-actions-sticky">
+              <button id="btnDebugApply" class="btn btn-primary" disabled>
+                <i class="fa-solid fa-rotate"></i> Apply &amp; Reload
+              </button>
+              <button id="btnDebugRemove" class="btn btn-ghost btn-sm" disabled>
+                <i class="fa-solid fa-broom"></i> Remove all sap-* params
+              </button>
+              <button id="btnDebugHardReload" class="btn btn-ghost btn-warn btn-sm ml-auto" disabled>
+                <i class="fa-solid fa-trash-arrow-up"></i> Empty Cache &amp; Reload
+              </button>
+            </div>
+          </div>
+
+          <!-- Panel: Quick Actions -->
+          <div id="debugPanelActions" class="debug-subpanel">
+            <p class="debug-tools-hint">
+              Trigger UI5's built-in shortcut tools without leaving the popup.
+            </p>
+            <div id="debugToolsList" class="debug-tools-list"></div>
           </div>
         </div>
 
@@ -2700,6 +2851,97 @@
           <div class="modal-footer-right">
             <button class="btn btn-primary" data-help-close>Got it</button>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <div
+      id="debugHelpModal"
+      class="modal-overlay help-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="debugHelpTitle"
+    >
+      <div class="modal-panel help-panel">
+        <div class="modal-header">
+          <span class="modal-title" id="debugHelpTitle">
+            <i class="fa-solid fa-circle-question"></i> About Debug Fiori
+          </span>
+          <button class="btn-close" title="Close" aria-label="Close help" data-help-close>
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <div class="modal-body help-body">
+          <p class="help-lead">
+            Debug Fiori helps you reload the active Fiori page with common UI5 debug parameters,
+            quickly open built-in support tools, and perform cache-clearing reloads without editing
+            the URL by hand.
+          </p>
+
+          <h3 class="help-section-title">
+            <i class="fa-solid fa-sliders"></i> Parameters tab
+          </h3>
+          <ul class="help-list">
+            <li>
+              Use <strong>Quick presets</strong> for common setups like full debug, UI5 sources,
+              performance analysis, or disabling animations.
+            </li>
+            <li>
+              Tick individual parameters to include them in the next reload. Unticking a parameter
+              removes it from the target URL.
+            </li>
+            <li>
+              The <strong>Theme</strong> field uses a dropdown for common SAP themes, while values
+              like <strong>client</strong> and <strong>language</strong> can still be adjusted
+              directly.
+            </li>
+            <li>
+              Use <strong>Custom parameters</strong> when you need a sap-* option that is not part
+              of the built-in list.
+            </li>
+          </ul>
+
+          <h3 class="help-section-title">
+            <i class="fa-solid fa-link"></i> Preview and reload actions
+          </h3>
+          <ul class="help-list">
+            <li>
+              <strong>Will load</strong> shows the exact URL that will be opened after applying the
+              selected parameters.
+            </li>
+            <li>
+              <strong>Apply &amp; Reload</strong> reloads the current tab with the selected debug
+              parameters added to the URL.
+            </li>
+            <li>
+              <strong>Remove all sap-* params</strong> strips existing SAP debug parameters from the
+              URL and reloads the page.
+            </li>
+            <li>
+              <strong>Empty Cache &amp; Reload</strong> clears browser cache for the session and then
+              forces a bypass-cache reload of the active tab.
+            </li>
+          </ul>
+
+          <h3 class="help-section-title">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> Quick Actions tab
+          </h3>
+          <p class="help-text">
+            The Quick Actions tab triggers UI5's built-in support shortcuts for the active page.
+            Use it to open tools like <strong>Support Assistant</strong>,
+            <strong>Technical Info</strong>, <strong>Diagnostics</strong>, and
+            <strong>UI5 Inspector hooks</strong> without having to remember the keyboard shortcuts.
+          </p>
+
+          <h3 class="help-section-title">
+            <i class="fa-solid fa-circle-info"></i> When the tab is disabled
+          </h3>
+          <p class="help-text">
+            Debug Fiori only works when the active browser tab is a recognized SAP Fiori / UI5
+            page. If the panel appears disabled, open the desired Fiori page first and then click
+            the <strong>Refresh</strong> icon in the tab header to re-detect it.
+          </p>
         </div>
       </div>
     </div>

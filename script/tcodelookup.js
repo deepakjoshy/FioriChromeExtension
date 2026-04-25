@@ -140,7 +140,7 @@ function renderCard(r) {
       : '') +
     '<div class="tcode-result-actions">' +
     (isFioriApp
-      ? '<button class="btn btn-ghost btn-sm btn-tcode-appinfo" data-fioriid="' +
+      ? '<button class="btn btn-primary btn-sm btn-tcode-appinfo" data-fioriid="' +
         fioriId +
         '" title="Open in Fiori App Info tab">' +
         '<i class="fa-solid fa-info-circle"></i> App Info</button>'
