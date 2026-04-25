@@ -23,7 +23,8 @@
       "Bash(node --check \"c:/Users/DJ/Desktop/Fiori Extension Claude/Fiori Extension Claude/script/ui5inspector.js\")",
       "Bash(node --check \"c:/Users/DJ/Desktop/Fiori Extension Claude/Fiori Extension Claude/script/cachetools.js\")",
       "Bash(node --check \"c:/Users/DJ/Desktop/Fiori Extension Claude/Fiori Extension Claude/script/main.js\")",
-      "Bash(node --check \"c:/Users/DJ/Desktop/Fiori Extension Claude/Fiori Extension Claude/script/debugmode.js\")"
+      "Bash(node --check \"c:/Users/DJ/Desktop/Fiori Extension Claude/Fiori Extension Claude/script/debugmode.js\")",
+      "Bash(node scripts/build-layout-export.js)"
     ]
   }
 }

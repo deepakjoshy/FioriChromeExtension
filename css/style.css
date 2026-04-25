@@ -386,6 +386,22 @@ div.bhoechie-tab div.bhoechie-tab-content:not(.active) {
   appearance: none;
 }
 
+/* All native <select> dropdowns render bold for consistency with custom-select */
+select,
+.field-select {
+  font-weight: 600;
+}
+
+select option {
+  font-weight: 600;
+}
+
+/* Fiori App ID and Transaction Code inputs render bold to match dropdown styling */
+#appIdInput,
+#tcodeInput {
+  font-weight: 600;
+}
+
 .field-select {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%239896b5'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
@@ -414,6 +430,7 @@ div.bhoechie-tab div.bhoechie-tab-content:not(.active) {
   justify-content: space-between;
   width: 100%;
   overflow: hidden;
+  font-weight: 600;
 }
 
 .custom-select-value .lang-tag {
@@ -454,6 +471,7 @@ div.bhoechie-tab div.bhoechie-tab-content:not(.active) {
   padding: 5px 9px;
   margin: 0 4px;
   font-size: 12px;
+  font-weight: 600;
   font-family: var(--font);
   color: var(--text);
   cursor: pointer;
