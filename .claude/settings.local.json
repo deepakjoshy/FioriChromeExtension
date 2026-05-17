@@ -24,7 +24,13 @@
       "Bash(node --check \"c:/Users/DJ/Desktop/Fiori Extension Claude/Fiori Extension Claude/script/cachetools.js\")",
       "Bash(node --check \"c:/Users/DJ/Desktop/Fiori Extension Claude/Fiori Extension Claude/script/main.js\")",
       "Bash(node --check \"c:/Users/DJ/Desktop/Fiori Extension Claude/Fiori Extension Claude/script/debugmode.js\")",
-      "Bash(node scripts/build-layout-export.js)"
+      "Bash(node scripts/build-layout-export.js)",
+      "Bash(npm audit *)",
+      "Bash(unzip -l dist/fiori-tools-extension-1.10.1.zip)",
+      "Bash(node -p \"require\\('./manifest.json'\\).version\")",
+      "Bash(node -p \"require\\('./package.json'\\).version\")",
+      "Bash(rm -f dist/fiori-tools-extension-*.zip)",
+      "Bash(node scripts/build-zip.js)"
     ]
   }
 }
